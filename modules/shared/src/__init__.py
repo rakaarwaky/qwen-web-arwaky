@@ -389,19 +389,6 @@ __all__ = [
     "error_response",
     "safe_handle",
     "success_response",
-    "extract_prompt_text",
-    "strip_input_from_output",
-    "should_process_file",
-    "list_input_files",
-    "cleanup_empty_dirs",
-    "validate_response_content",
-    "validate_file",
-    "strip_ui_noise",
-    "utc_now_iso",
-    "ErrorCategory",
-    "exit_code_for",
-    "should_treat_as_new_response",
-    "is_stability_satisfied",
 ]
 
 # ─── Flat module re-exports ─────────────────────────────────────────────────
