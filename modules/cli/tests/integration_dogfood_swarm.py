@@ -14,7 +14,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from modules.shared.src.common.utility_core_prompt_template import list_prompt_templates
+from modules.shared.src.utility_core_prompt_template import list_prompt_templates
 
 
 class TestSwarmPipelineStructure:
@@ -28,8 +28,8 @@ class TestSwarmPipelineStructure:
 
     def test_swarm_concurrency_config(self):
         """Verify swarm concurrency is capacity-derived and capped (issue #291)."""
-        from modules.shared.src.common.taxonomy_core_constant import DEFAULT_MAX_WORKERS
-        from modules.shared.src.common.utility_core_capacity import recommended_max_workers
+        from modules.shared.src.taxonomy_core_constant import DEFAULT_MAX_WORKERS
+        from modules.shared.src.utility_core_capacity import recommended_max_workers
         from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
         from modules.swarm.src.capabilities_swarm_runner import SwarmRunner
 

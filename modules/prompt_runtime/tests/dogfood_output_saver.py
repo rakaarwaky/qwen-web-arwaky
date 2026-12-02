@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 
 from modules.prompt_runtime.src.capabilities_output_saver import Saver
-from modules.shared.src.common.taxonomy_core_vo import RunContext
-from modules.shared.src.common.utility_io_writer import sidecar_path_for
+from modules.shared.src.taxonomy_core_vo import RunContext
+from modules.shared.src.utility_io_writer import sidecar_path_for
 
 
 def _save(saver: Saver, target: Path, source: Path, context: RunContext) -> None:

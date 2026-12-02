@@ -71,7 +71,7 @@ class TestCanonicalFailureGlyph:
 
     def test_the_cli_and_the_tui_read_the_same_glyph_object(self) -> None:
         from modules.cli.src.surface_cli_json_hook import STATUS_GLYPHS as CLI_GLYPHS
-        from modules.shared.src.common.taxonomy_core_constant import STATUS_GLYPHS as SHARED_GLYPHS
+        from modules.shared.src.taxonomy_core_constant import STATUS_GLYPHS as SHARED_GLYPHS
 
         assert CLI_GLYPHS is SHARED_GLYPHS, "the CLI surface must re-export the shared object"
         assert SHARED_GLYPHS["fail"] == "✗"

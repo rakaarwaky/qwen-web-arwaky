@@ -20,10 +20,10 @@ import logging
 import threading
 from collections.abc import Callable, Mapping
 
-from modules.shared.src.common.taxonomy_core_vo import CancelToken, FilePath, TaskExecutor
-from modules.shared.src.swarm.contract_swarm_protocol import ISwarmRegistryProtocol
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmId, SwarmSnapshot
-from modules.shared.src.swarm.utility_swarm_runner_base import write_manifest
+from modules.shared.src.taxonomy_core_vo import CancelToken, FilePath, TaskExecutor
+from modules.shared.src.contract_swarm_protocol import ISwarmRegistryProtocol
+from modules.shared.src.taxonomy_swarm_vo import SwarmId, SwarmSnapshot
+from modules.shared.src.utility_swarm_runner_base import write_manifest
 
 log = logging.getLogger(__name__)
 

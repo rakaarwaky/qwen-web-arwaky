@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from modules.shared.src.common.utility_response_normalizer import (
+from modules.shared.src.utility_response_normalizer import (
     detect_processing_failure,
     safe_handle,
     success_response,
@@ -57,8 +57,8 @@ def test_exit_code_for_auth_required():
 
 def test_exit_code_for_raised_auth_required_error():
     """A raised AuthRequiredError exits 3, leaving 2 to argparse (SA-3-02)."""
-    from modules.shared.src.common.taxonomy_core_error import AuthRequiredError
-    from modules.shared.src.common.utility_core_exit import exit_code_for
+    from modules.shared.src.taxonomy_core_error import AuthRequiredError
+    from modules.shared.src.utility_core_exit import exit_code_for
 
     assert exit_code_for(AuthRequiredError("Not authenticated to chat.qwen.ai")) == 3
 

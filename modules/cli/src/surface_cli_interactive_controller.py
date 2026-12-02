@@ -12,14 +12,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.common.utility_response_normalizer import error_response, safe_handle, success_response
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_response_normalizer import error_response, safe_handle, success_response
+from modules.shared.src.contract_config_aggregate import IConfigAggregate
+from modules.shared.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
+from modules.shared.src.contract_session_aggregate import ISessionAggregate
+from modules.shared.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.shared.src.contract_update_aggregate import IUpdateAggregate
 
 
 class InteractiveController:
@@ -125,7 +125,7 @@ class InteractiveController:
             if self._session_rotator is None:
                 return None
             try:
-                from modules.shared.src.session.taxonomy_session_vo import RotatorRequest
+                from modules.shared.src.taxonomy_session_vo import RotatorRequest
 
                 response = self._session_rotator.rotate_sync(RotatorRequest())
                 return response.session.path if response.session else None

@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from modules.jobs.src.capabilities_status_writer import StatusFileWriter
-from modules.shared.src.common.taxonomy_core_constant import STATUS_SCHEMA_VERSION
+from modules.shared.src.taxonomy_core_constant import STATUS_SCHEMA_VERSION
 
 #: Keys every status.json carries, whatever the run did.
 BASE_KEYS = frozenset(

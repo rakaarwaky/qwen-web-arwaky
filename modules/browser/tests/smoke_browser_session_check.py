@@ -11,9 +11,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from modules.shared.src.browser import utility_browser_session_check as session_check_util
-from modules.shared.src.common.taxonomy_core_constant import TEXTAREA_SELECTOR
-from modules.shared.src.common.taxonomy_core_error import AuthRequiredError
+from modules.shared.src import utility_browser_session_check as session_check_util
+from modules.shared.src.taxonomy_core_constant import TEXTAREA_SELECTOR
+from modules.shared.src.taxonomy_core_error import AuthRequiredError
 
 
 def _ready_page() -> MagicMock:

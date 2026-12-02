@@ -6,8 +6,8 @@ import stat
 from pathlib import Path
 
 from modules.config.src.capabilities_workspace_provisioner import WorkspaceProvisioner
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_SESSION
-from modules.shared.src.common.taxonomy_core_vo import FilePath
+from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION
+from modules.shared.src.taxonomy_core_vo import FilePath
 
 
 def test_init_workspace_hardens_session_dir(tmp_path: Path) -> None:

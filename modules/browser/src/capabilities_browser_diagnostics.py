@@ -18,10 +18,10 @@ from typing import Any
 
 from playwright.sync_api import BrowserContext, Page
 
-from modules.shared.src.browser.contract_browser_protocol import IBrowserDiagnosticsProtocol
-from modules.shared.src.browser.utility_browser_session_check import page_is_expired
-from modules.shared.src.common.taxonomy_core_constant import CHAT_URL
-from modules.shared.src.common.utility_logger_factory import get_logger
+from modules.shared.src.contract_browser_protocol import IBrowserDiagnosticsProtocol
+from modules.shared.src.utility_browser_session_check import page_is_expired
+from modules.shared.src.taxonomy_core_constant import CHAT_URL
+from modules.shared.src.utility_logger_factory import get_logger
 
 log = get_logger("browser")
 

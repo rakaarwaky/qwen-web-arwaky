@@ -11,10 +11,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from modules.shared.src.session.contract_session_protocol import ISessionBraveDiscoveryProtocol
-from modules.shared.src.session.taxonomy_session_brave_constant import FLATPAK_ROOT
-from modules.shared.src.session.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.session.utility_session_brave_paths import (
+from modules.shared.src.contract_session_protocol import ISessionBraveDiscoveryProtocol
+from modules.shared.src.taxonomy_session_brave_constant import FLATPAK_ROOT
+from modules.shared.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.shared.src.utility_session_brave_paths import (
     SOURCE_FLATPAK,
     SOURCE_SYSTEM,
     brave_profile_name,

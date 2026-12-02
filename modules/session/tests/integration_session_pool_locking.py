@@ -18,8 +18,8 @@ import pytest
 
 from modules.session.src import capabilities_session_manager as session_manager_module
 from modules.session.src.capabilities_session_manager import SessionManager
-from modules.shared.src.common import taxonomy_core_constant as constants
-from modules.shared.src.session.taxonomy_session_vo import SessionStatus
+from modules.shared.src import taxonomy_core_constant as constants
+from modules.shared.src.taxonomy_session_vo import SessionStatus
 
 
 @pytest.fixture()

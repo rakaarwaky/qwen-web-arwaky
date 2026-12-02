@@ -6,7 +6,7 @@ and the status-glyph vocabulary shared by the report surfaces. Glyphs are
 emitted unpainted; the Textual TUI layer owns all ANSI color.
 
 UX-3-002: ``STATUS_GLYPHS`` is declared once in the shared Taxonomy layer
-(:mod:`modules.shared.src.common.taxonomy_core_constant`) and re-exported
+(:mod:`modules.shared.src.taxonomy_core_constant`) and re-exported
 here so the CLI and the TUI read the same object instead of each carrying
 a literal that drifts.
 """
@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 
-from modules.shared.src.common.taxonomy_core_constant import STATUS_GLYPHS
+from modules.shared.src.taxonomy_core_constant import STATUS_GLYPHS
 
 #: Failure exit code shared by every ``--json`` surface: the fixed-key
 #: envelope and ``error_code`` never diverge in exit status.

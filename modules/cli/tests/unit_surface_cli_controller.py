@@ -163,7 +163,7 @@ def _healthy_pool_aggregate():
     """Test-side aggregate reporting one healthy session in the pool."""
     from unittest.mock import MagicMock
 
-    from modules.shared.src.session.taxonomy_session_vo import SessionList, SessionResponse, SessionStatus
+    from modules.shared.src.taxonomy_session_vo import SessionList, SessionResponse, SessionStatus
 
     session = MagicMock()
     session.is_healthy = True

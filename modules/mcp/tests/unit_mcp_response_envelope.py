@@ -22,10 +22,10 @@ from modules.mcp.src.surface_mcp_tool_command import (
     STATUS_SUCCESS,
     McpToolCommand,
 )
-from modules.shared.src.common.taxonomy_core_error import JobQueueFullError, RateLimitError
-from modules.shared.src.common.taxonomy_core_vo import ErrorReason, JobRecord, ResponseText
-from modules.shared.src.jobs.taxonomy_jobs_vo import JobResponse
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptResponse
+from modules.shared.src.taxonomy_core_error import JobQueueFullError, RateLimitError
+from modules.shared.src.taxonomy_core_vo import ErrorReason, JobRecord, ResponseText
+from modules.shared.src.taxonomy_jobs_vo import JobResponse
+from modules.shared.src.taxonomy_prompt_vo import PromptResponse
 
 
 def _job_record(**overrides) -> JobRecord:

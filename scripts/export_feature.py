@@ -175,7 +175,7 @@ def index_shared_symbols(shared_src_dir: Path) -> dict[str, list[Path]]:
     """Index class/function symbols inside modules/shared/src.
 
     This helps resolve cases like:
-        from modules.shared.src.common import SomeClass
+        from modules.shared.src import SomeClass
     """
     symbol_to_files: dict[str, list[Path]] = {}
 
@@ -414,7 +414,7 @@ def _absolute_shared_parts(module: str) -> list[str] | None:
     Examples:
         modules.shared.src -> []
         modules.shared.src.common -> ["common"]
-        modules.shared.src.common.helper -> ["common", "helper"]
+        modules.shared.src.helper -> ["common", "helper"]
     """
     if module == "modules.shared.src":
         return []
