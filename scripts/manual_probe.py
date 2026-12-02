@@ -5,7 +5,7 @@ Outputs screenshot artifacts and JSON selector status report under
 
 This is a script, not a pytest suite: it drives a real, logged-in browser
 session and never runs in CI. The DOM selector constants live in
-``modules/shared/src/common/taxonomy_core_constant.py``.
+``modules/shared/src/taxonomy_core_constant.py``.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 import contextlib
 
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_SESSION,
     INPUT_SELECTORS,
     NEW_CHAT_SELECTORS,

@@ -24,34 +24,34 @@ from playwright.sync_api import (
     Page,
 )
 
-from modules.shared.src.browser.contract_browser_protocol import (
+from modules.shared.src.contract_browser_protocol import (
     IBrowserLifecycleProtocol,
     IBrowserModelPolicyProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.browser.utility_browser_model_target import target_model
-from modules.shared.src.browser.utility_browser_session_check import assert_on_chat_page
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.utility_browser_model_target import target_model
+from modules.shared.src.utility_browser_session_check import assert_on_chat_page
+from modules.shared.src.taxonomy_core_constant import (
     CHAT_URL,
     NAVIGATION_LOAD_TIMEOUT_MS,
     NAVIGATION_TIMEOUT_MS,
     NEW_CHAT_SELECTORS,
     TEXTAREA_SELECTOR,
 )
-from modules.shared.src.common.taxonomy_core_entity import LifecycleEmitter
-from modules.shared.src.common.taxonomy_core_error import (
+from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
+from modules.shared.src.taxonomy_core_error import (
     AuthRequiredError,
 )
-from modules.shared.src.common.taxonomy_core_event import (
+from modules.shared.src.taxonomy_core_event import (
     EVENT_LOGIN_VERIFIED,
     EVENT_MODEL_VERIFIED,
     EVENT_NETWORK_RECONNECTING,
     EVENT_SESSION_EXPIRED,
     EVENT_WEB_LOADED,
 )
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.common.utility_dom_helper import click_first_visible_enabled
-from modules.shared.src.common.utility_logger_factory import get_logger
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_dom_helper import click_first_visible_enabled
+from modules.shared.src.utility_logger_factory import get_logger
 
 log = get_logger("browser.navigation")
 

@@ -20,7 +20,7 @@ from textual.app import ScreenStackError
 from textual.css.query import NoMatches
 from textual.widgets import Input, LoadingIndicator
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.shared.src.taxonomy_core_vo import (
     AppConfig,
     FilePath,
     HeadlessFlag,
@@ -28,11 +28,11 @@ from modules.shared.src.common.taxonomy_core_vo import (
     SlotInputValue,
     TimeoutSec,
 )
-from modules.shared.src.common.utility_core_prompt_template import is_prompt_role, load_prompt_template
-from modules.shared.src.common.utility_response_normalizer import detect_processing_failure
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest
-from modules.shared.src.session.taxonomy_session_vo import RotatorRequest
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmRequest
+from modules.shared.src.utility_core_prompt_template import is_prompt_role, load_prompt_template
+from modules.shared.src.utility_response_normalizer import detect_processing_failure
+from modules.shared.src.taxonomy_prompt_vo import PromptRequest
+from modules.shared.src.taxonomy_session_vo import RotatorRequest
+from modules.shared.src.taxonomy_swarm_vo import SwarmRequest
 from modules.tui.src.surface_tui_css_view import THEME
 
 # The tab-title marker must be the canonical glyph from STATUS_GLYPHS so

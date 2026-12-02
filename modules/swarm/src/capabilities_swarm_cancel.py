@@ -16,15 +16,15 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import CancelToken
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest
-from modules.shared.src.swarm.contract_swarm_protocol import (
+from modules.shared.src.taxonomy_core_vo import CancelToken
+from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
+from modules.shared.src.taxonomy_prompt_vo import PromptRequest
+from modules.shared.src.contract_swarm_protocol import (
     ISwarmCancelProtocol,
     ISwarmRegistryProtocol,
 )
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmId
-from modules.shared.src.swarm.utility_swarm_runner_base import mark_cancelled
+from modules.shared.src.taxonomy_swarm_vo import SwarmId
+from modules.shared.src.utility_swarm_runner_base import mark_cancelled
 
 log = logging.getLogger(__name__)
 

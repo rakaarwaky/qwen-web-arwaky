@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from modules.shared.src.swarm.taxonomy_swarm_vo import (
+from modules.shared.src.taxonomy_swarm_vo import (
     SwarmAgentSnapshot,
     SwarmId,
     SwarmSnapshot,

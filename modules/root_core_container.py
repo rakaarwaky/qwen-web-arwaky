@@ -71,46 +71,46 @@ from modules.session.src.capabilities_session_login_checker import SessionLoginC
 from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.capabilities_session_profile_preparer import ProfilePreparer
 from modules.session.src.capabilities_session_renewal import SessionRenewer
-from modules.shared.src.browser.contract_browser_aggregate import IBrowserAggregate
-from modules.shared.src.browser.contract_browser_protocol import (
+from modules.shared.src.contract_browser_aggregate import IBrowserAggregate
+from modules.shared.src.contract_browser_protocol import (
     IBrowserDiagnosticsProtocol,
     IBrowserLifecycleProtocol,
     IBrowserModelPolicyProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_JOBS_DIR,
     DEFAULT_LOG,
     DEFAULT_PACKAGE_NAME,
     SWARM_CONCURRENCY_ENV,
     SWARM_OUTPUT_ROOT,
 )
-from modules.shared.src.common.taxonomy_core_entity import CircuitBreaker, RateLimiter
-from modules.shared.src.common.taxonomy_core_vo import FailureThreshold, MaxPerMinute, WindowSec
-from modules.shared.src.common.utility_core_capacity import recommended_max_workers
-from modules.shared.src.common.utility_core_status import status_path_for
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.config.contract_config_protocol import IConfigSlotPlanProtocol
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.logging.contract_logging_aggregate import IObservabilityAggregate
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.prompt.contract_prompt_protocol import (
+from modules.shared.src.taxonomy_core_entity import CircuitBreaker, RateLimiter
+from modules.shared.src.taxonomy_core_vo import FailureThreshold, MaxPerMinute, WindowSec
+from modules.shared.src.utility_core_capacity import recommended_max_workers
+from modules.shared.src.utility_core_status import status_path_for
+from modules.shared.src.contract_config_aggregate import IConfigAggregate
+from modules.shared.src.contract_config_protocol import IConfigSlotPlanProtocol
+from modules.shared.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.shared.src.contract_logging_aggregate import IObservabilityAggregate
+from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
+from modules.shared.src.contract_prompt_protocol import (
     IAttachmentPromptProtocol,
     IDirectPromptProtocol,
     IPromptFileProtocol,
     IPromptFlowProtocol,
 )
-from modules.shared.src.prompt_runtime.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.session.contract_session_protocol import (
+from modules.shared.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
+from modules.shared.src.contract_session_aggregate import ISessionAggregate
+from modules.shared.src.contract_session_protocol import (
     ISessionBraveDiscoveryProtocol,
     ISessionManagerProtocol,
     ISessionRenewalProtocol,
     ISessionRotatorProtocol,
 )
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
-from modules.shared.src.update.contract_update_protocol import (
+from modules.shared.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.shared.src.contract_update_aggregate import IUpdateAggregate
+from modules.shared.src.contract_update_protocol import (
     IUpdateCheckProtocol,
     IUpdateRollbackProtocol,
     IUpdateUpgradeProtocol,

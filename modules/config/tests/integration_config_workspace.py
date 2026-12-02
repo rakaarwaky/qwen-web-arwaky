@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from modules.config.src.capabilities_workspace_provisioner import WorkspaceProvisioner
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_METADATA_DIR
+from modules.shared.src.taxonomy_core_constant import DEFAULT_METADATA_DIR
 
 
 def test_integration_init_provisions_the_skill_document(tmp_path: Path) -> None:

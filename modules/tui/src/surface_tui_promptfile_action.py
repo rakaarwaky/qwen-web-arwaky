@@ -22,9 +22,9 @@ from textual import work
 from textual.css.query import NoMatches
 from textual.widgets import Label, LoadingIndicator
 
-from modules.shared.src.common.taxonomy_core_vo import HeadlessFlag, TimeoutSec
-from modules.shared.src.common.utility_response_normalizer import detect_processing_failure
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest
+from modules.shared.src.taxonomy_core_vo import HeadlessFlag, TimeoutSec
+from modules.shared.src.utility_response_normalizer import detect_processing_failure
+from modules.shared.src.taxonomy_prompt_vo import PromptRequest
 from modules.tui.src.surface_tui_css_view import THEME
 
 

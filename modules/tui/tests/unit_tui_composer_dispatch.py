@@ -22,7 +22,7 @@ from unittest.mock import MagicMock
 from textual.widgets import Button, Input
 from textual.worker import WorkerFailed
 
-from modules.shared.src.common.utility_core_prompt_template import load_prompt_template
+from modules.shared.src.utility_core_prompt_template import load_prompt_template
 from modules.tui.src.surface_tui_app_screen import QwenTuiApp
 from modules.tui.tests.fixture_tui_app import make_app
 

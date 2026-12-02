@@ -20,21 +20,21 @@ import json
 import sys
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_constant import XDG_STATE_HOME
-from modules.shared.src.common.taxonomy_core_vo import ForceFlag, UpdateReport, UpdateStepResult, VersionString
-from modules.shared.src.common.utility_core_version import get_package_version
-from modules.shared.src.common.utility_logger_factory import get_logger
-from modules.shared.src.update.contract_update_protocol import (
+from modules.shared.src.taxonomy_core_constant import XDG_STATE_HOME
+from modules.shared.src.taxonomy_core_vo import ForceFlag, UpdateReport, UpdateStepResult, VersionString
+from modules.shared.src.utility_core_version import get_package_version
+from modules.shared.src.utility_logger_factory import get_logger
+from modules.shared.src.contract_update_protocol import (
     ISmokeGate,
     IUpdateCheckProtocol,
     IUpdateRollbackProtocol,
     IUpdateUpgradeProtocol,
     IUpdateVerifyProtocol,
 )
-from modules.shared.src.update.utility_update_chromium import chromium_present, playwright_browsers_path
-from modules.shared.src.update.utility_update_refusal import smoke_gate_unavailable
-from modules.shared.src.update.utility_update_subprocess import run_pip_show, run_subprocess, tail
-from modules.shared.src.update.utility_update_version import compare_versions
+from modules.shared.src.utility_update_chromium import chromium_present, playwright_browsers_path
+from modules.shared.src.utility_update_refusal import smoke_gate_unavailable
+from modules.shared.src.utility_update_subprocess import run_pip_show, run_subprocess, tail
+from modules.shared.src.utility_update_version import compare_versions
 
 log = get_logger("capabilities_update_verify")
 

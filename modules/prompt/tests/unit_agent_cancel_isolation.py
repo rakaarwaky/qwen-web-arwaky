@@ -15,7 +15,7 @@ from modules.prompt.src.capabilities_prompt_file_adapter import (
     PromptFileAdapter,
 )
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
-from modules.shared.src.common.taxonomy_core_vo import RunState
+from modules.shared.src.taxonomy_core_vo import RunState
 
 
 def _make_file_orchestrator(cancel: CapabilitiesRunCancelRegistry) -> PromptFileAdapter:

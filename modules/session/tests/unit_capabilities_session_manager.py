@@ -24,9 +24,9 @@ import pytest
 
 from modules.session.src.agent_session_orchestrator import SessionOrchestrator
 from modules.session.src.capabilities_session_manager import SessionManager
-from modules.shared.src.common import taxonomy_core_constant as constants
-from modules.shared.src.common.taxonomy_core_error import QwenCliError
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.shared.src import taxonomy_core_constant as constants
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.taxonomy_session_vo import (
     SessionHealthResult,
     SessionInfo,
     SessionPool,
@@ -506,11 +506,11 @@ def _orchestrator_target(sessions_dir: Path) -> tuple[SessionManager, Path]:
 def guarded_profile(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[SessionManager, Path]:
     """A deletable profile with the guard's seams pointed at a tmp tree."""
     monkeypatch.setattr(
-        "modules.shared.src.session.utility_session_guard.SESSIONS_DIR",
+        "modules.shared.src.utility_session_guard.SESSIONS_DIR",
         tmp_path / "share" / "sessions",
     )
     monkeypatch.setattr(
-        "modules.shared.src.common.taxonomy_core_constant.SESSIONS_DIR",
+        "modules.shared.src.taxonomy_core_constant.SESSIONS_DIR",
         tmp_path / "share" / "sessions",
     )
     return _orchestrator_target(tmp_path)

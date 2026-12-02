@@ -31,7 +31,7 @@ from modules.cli.src.surface_cli_sessions_command import (
     handle_sessions,
     render_pool_table,
 )
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.shared.src.taxonomy_session_vo import (
     SessionInfo,
     SessionList,
     SessionRequest,

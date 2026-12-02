@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import inspect
 
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.contract_swarm_protocol import (
+from modules.shared.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.shared.src.contract_swarm_protocol import (
     ISwarmCancelProtocol,
     ISwarmProgressProtocol,
     ISwarmRegistryProtocol,

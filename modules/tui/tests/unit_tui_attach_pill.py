@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 from textual.widgets import Input, Label
 
 from modules.config.src.capabilities_config_slot_resolver import SlotRunPlanResolver
-from modules.shared.src.common.utility_core_prompt_template import load_prompt_template
+from modules.shared.src.utility_core_prompt_template import load_prompt_template
 from modules.tui.src.surface_tui_app_screen import QwenTuiApp
 from modules.tui.src.surface_tui_navlog_action import _attachment_label
 

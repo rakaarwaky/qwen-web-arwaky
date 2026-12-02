@@ -23,16 +23,16 @@ from textual.binding import Binding
 from textual.css.query import NoMatches
 from textual.widgets import Button, Input
 
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_MAX_WORKERS
-from modules.shared.src.common.utility_core_prompt_template import prompt_template_manifest
-from modules.shared.src.common.utility_core_version import get_package_version
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmId
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
+from modules.shared.src.taxonomy_core_constant import DEFAULT_MAX_WORKERS
+from modules.shared.src.utility_core_prompt_template import prompt_template_manifest
+from modules.shared.src.utility_core_version import get_package_version
+from modules.shared.src.contract_config_aggregate import IConfigAggregate
+from modules.shared.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
+from modules.shared.src.contract_session_aggregate import ISessionAggregate
+from modules.shared.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.shared.src.taxonomy_swarm_vo import SwarmId
+from modules.shared.src.contract_update_aggregate import IUpdateAggregate
 from modules.tui.src.surface_tui_component import (
     ConfirmModal,
     TemplatePickerModal,

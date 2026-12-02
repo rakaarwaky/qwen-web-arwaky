@@ -7,15 +7,15 @@ Smart surface: maps parsed args to the IUpdateAggregate verbs
 from __future__ import annotations
 
 from modules.cli.src.surface_cli_json_hook import _fail_json, status_glyph
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.shared.src.taxonomy_core_vo import (
     ForceFlag,
     UpdateCheckResult,
     UpdateReport,
     UpdateStepResult,
 )
-from modules.shared.src.common.utility_response_normalizer import error_response, safe_handle, success_response
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
-from modules.shared.src.update.taxonomy_update_vo import UpdateRequest
+from modules.shared.src.utility_response_normalizer import error_response, safe_handle, success_response
+from modules.shared.src.contract_update_aggregate import IUpdateAggregate
+from modules.shared.src.taxonomy_update_vo import UpdateRequest
 
 _DIVIDER = "─" * 58
 

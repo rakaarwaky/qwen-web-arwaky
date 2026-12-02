@@ -21,8 +21,8 @@ from unittest.mock import MagicMock
 
 from modules.session.src.capabilities_session_limit_checker import SessionLimitChecker
 from modules.session.src.capabilities_session_login_checker import SessionLoginChecker
-from modules.shared.src.common.taxonomy_core_error import AuthRequiredError
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.shared.src.taxonomy_core_error import AuthRequiredError
+from modules.shared.src.taxonomy_session_vo import (
     HealthReason,
     SessionInfo,
     SessionStatus,

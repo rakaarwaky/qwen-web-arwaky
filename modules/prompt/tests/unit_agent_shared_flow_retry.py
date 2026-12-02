@@ -16,12 +16,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
-from modules.shared.src.common.taxonomy_core_constant import MAX_ATTEMPTS
-from modules.shared.src.common.taxonomy_core_error import ResponseDetectionTimeoutError
-from modules.shared.src.common.taxonomy_core_event import PIPELINE_EVENT_SEQUENCE, STANDARD_PROMPT_EVENTS
-from modules.shared.src.common.taxonomy_core_vo import AppConfig, MessageCount, ResponseText, TimeoutSec
-from modules.shared.src.common.utility_dom_helper import setup_lifecycle_state
-from modules.shared.src.prompt.taxonomy_prompt_vo import StreamVerdict
+from modules.shared.src.taxonomy_core_constant import MAX_ATTEMPTS
+from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError
+from modules.shared.src.taxonomy_core_event import PIPELINE_EVENT_SEQUENCE, STANDARD_PROMPT_EVENTS
+from modules.shared.src.taxonomy_core_vo import AppConfig, MessageCount, ResponseText, TimeoutSec
+from modules.shared.src.utility_dom_helper import setup_lifecycle_state
+from modules.shared.src.taxonomy_prompt_vo import StreamVerdict
 
 
 def _make_cfg() -> AppConfig:
@@ -196,7 +196,7 @@ def test_dispatch_does_not_retry_a_stalled_stream() -> None:
     """BE-3-003 / FRD Test Scenario: "A stalled stream reports `stalled` and
     does not retry the send." A StuckDetectedError is terminal for the run;
     the retry budget belongs to CONFIG-02, not this seam."""
-    from modules.shared.src.common.taxonomy_core_error import StuckDetectedError
+    from modules.shared.src.taxonomy_core_error import StuckDetectedError
 
     flow = PromptFlowDispatcher()
     observability = MagicMock()

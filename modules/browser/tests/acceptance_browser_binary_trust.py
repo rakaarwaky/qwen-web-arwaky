@@ -19,7 +19,7 @@ from unittest.mock import patch
 import pytest
 
 from modules.shared.src import BrowserLaunchError
-from modules.shared.src.update.utility_update_browser_binary import find_chrome_binary
+from modules.shared.src.utility_update_browser_binary import find_chrome_binary
 
 
 def _seed_binary(bindir: Path, name: str = "chromium", mode: int = 0o755) -> Path:
@@ -43,10 +43,10 @@ def test_acceptance_path_binary_with_foreign_owner_is_refused_without_managed_bu
 
     monkeypatch.setenv("PATH", str(bindir))
     monkeypatch.setattr(
-        "modules.shared.src.update.utility_update_browser_binary._playwright_managed_binary",
+        "modules.shared.src.utility_update_browser_binary._playwright_managed_binary",
         lambda prefer_gui=True: "",
     )
-    monkeypatch.setattr("modules.shared.src.update.utility_update_browser_binary.EXTRA_PATHS", [])
+    monkeypatch.setattr("modules.shared.src.utility_update_browser_binary.EXTRA_PATHS", [])
 
     # The file is owned by this process's uid, but os.getuid() reports a
     # foreign uid, simulating a binary owned by another local account.
@@ -69,7 +69,7 @@ def test_acceptance_no_trusted_binary_raises_browser_launch_error(
     from modules.browser.src.capabilities_browser_lifecycle import BrowserLifecycle
     from modules.browser.src.capabilities_browser_model_policy import BrowserModelPolicy
     from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
-    from modules.shared.src.common.taxonomy_core_vo import AppConfig
+    from modules.shared.src.taxonomy_core_vo import AppConfig
 
     obs = MagicMock()
     obs.get_logger.return_value = MagicMock()
@@ -91,10 +91,10 @@ def test_acceptance_no_trusted_binary_raises_browser_launch_error(
 
     monkeypatch.setenv("PATH", str(bindir))
     monkeypatch.setattr(
-        "modules.shared.src.update.utility_update_browser_binary._playwright_managed_binary",
+        "modules.shared.src.utility_update_browser_binary._playwright_managed_binary",
         lambda prefer_gui=True: "",
     )
-    monkeypatch.setattr("modules.shared.src.update.utility_update_browser_binary.EXTRA_PATHS", [])
+    monkeypatch.setattr("modules.shared.src.utility_update_browser_binary.EXTRA_PATHS", [])
     monkeypatch.setattr(os, "getuid", lambda: 999)
 
     session_dir = tmp_path / "session"

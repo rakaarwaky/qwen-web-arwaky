@@ -21,13 +21,13 @@ from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
 from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
-from modules.shared.src.common.taxonomy_core_constant import JS_GET_RESPONSE_TEXT
-from modules.shared.src.common.taxonomy_core_entity import LifecycleEmitter
-from modules.shared.src.common.taxonomy_core_error import QwenCliError
-from modules.shared.src.common.taxonomy_core_vo import RunContext, StreamerConfig
-from modules.shared.src.common.utility_io_writer import sidecar_path_for
-from modules.shared.src.prompt_runtime.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from modules.shared.src.prompt_runtime.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
+from modules.shared.src.taxonomy_core_constant import JS_GET_RESPONSE_TEXT
+from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.taxonomy_core_vo import RunContext, StreamerConfig
+from modules.shared.src.utility_io_writer import sidecar_path_for
+from modules.shared.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
+from modules.shared.src.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
 
 
 def _orchestrator(metadata_dir: Path) -> PromptRuntimeOrchestrator:

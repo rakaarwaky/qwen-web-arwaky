@@ -25,8 +25,8 @@ from modules.shared.src import (
     SendDispatchError,
     StuckDetectedError,
 )
-from modules.shared.src.common.taxonomy_core_vo import MessageCount
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest, StreamVerdict
+from modules.shared.src.taxonomy_core_vo import MessageCount
+from modules.shared.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 
 
 def _make_attachment_orchestrator() -> AttachmentPromptAdapter:
@@ -94,7 +94,7 @@ class TestSendFile:
     def test_send_click_timeout_is_sourced_from_app_config(self, tmp_path) -> None:
         """BE-4-003: the parse/send ceiling comes from AppConfig, not a
         hardcoded 120s, so QWEN_SEND_CLICK_TIMEOUT_MS can tune it."""
-        from modules.shared.src.common.taxonomy_core_vo import AppConfig as VoAppConfig
+        from modules.shared.src.taxonomy_core_vo import AppConfig as VoAppConfig
 
         orch = _make_attachment_orchestrator()
         _configure_lifecycle_mocks(orch)
@@ -136,7 +136,7 @@ class TestSendFile:
 
     def test_send_click_timeout_defaults_to_the_documented_ceiling(self, tmp_path) -> None:
         """Without an override the ceiling stays 120s (FRD Assumptions)."""
-        from modules.shared.src.common.taxonomy_core_vo import AppConfig as VoAppConfig
+        from modules.shared.src.taxonomy_core_vo import AppConfig as VoAppConfig
 
         orch = _make_attachment_orchestrator()
         _configure_lifecycle_mocks(orch)

@@ -32,26 +32,26 @@ from playwright.sync_api import (
 )
 from tenacity import RetryCallState, Retrying, stop_after_attempt, wait_fixed
 
-from modules.shared.src.browser.contract_browser_protocol import (
+from modules.shared.src.contract_browser_protocol import (
     IBrowserDiagnosticsProtocol,
     IBrowserLifecycleProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.browser.utility_browser_async_loop import isolate_thread_event_loop
-from modules.shared.src.browser.utility_browser_model_target import bind_target_model, target_model
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.utility_browser_async_loop import isolate_thread_event_loop
+from modules.shared.src.utility_browser_model_target import bind_target_model, target_model
+from modules.shared.src.taxonomy_core_constant import (
     CHAT_URL,
     LAUNCH_RETRY_WAIT_SEC,
     NAVIGATION_TIMEOUT_MS,
 )
-from modules.shared.src.common.taxonomy_core_error import (
+from modules.shared.src.taxonomy_core_error import (
     AuthRequiredError,
     BrowserLaunchError,
 )
-from modules.shared.src.common.taxonomy_core_vo import AppConfig, ModelLabel
-from modules.shared.src.common.utility_logger_factory import get_logger
-from modules.shared.src.session.utility_session_cloner import clean_stale_locks
-from modules.shared.src.update.utility_update_browser_binary import find_chrome_binary, is_headless_shell_binary
+from modules.shared.src.taxonomy_core_vo import AppConfig, ModelLabel
+from modules.shared.src.utility_logger_factory import get_logger
+from modules.shared.src.utility_session_cloner import clean_stale_locks
+from modules.shared.src.utility_update_browser_binary import find_chrome_binary, is_headless_shell_binary
 
 log = get_logger("browser")
 

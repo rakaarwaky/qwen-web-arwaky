@@ -23,7 +23,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     MODEL_SELECTOR_BUTTON,
     NEW_CHAT_SELECTORS,
     SESSION_EXPIRED_BANNER_SELECTORS,

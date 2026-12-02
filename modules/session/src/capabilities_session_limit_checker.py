@@ -22,10 +22,10 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from modules.shared.src.common.taxonomy_core_constant import RATE_LIMIT_PATTERNS
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.session.contract_session_protocol import ISessionLimitCheckerProtocol
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.shared.src.taxonomy_core_constant import RATE_LIMIT_PATTERNS
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.contract_session_protocol import ISessionLimitCheckerProtocol
+from modules.shared.src.taxonomy_session_vo import (
     HealthReason,
     SessionHealthResult,
     SessionInfo,
@@ -35,7 +35,7 @@ from modules.shared.src.session.taxonomy_session_vo import (
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
-    from modules.shared.src.browser.contract_browser_protocol import IBrowserLifecycleProtocol
+    from modules.shared.src.contract_browser_protocol import IBrowserLifecycleProtocol
 
 
 # Compiled patterns for performance

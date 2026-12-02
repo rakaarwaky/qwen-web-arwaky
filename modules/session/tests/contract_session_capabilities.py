@@ -9,8 +9,8 @@ from __future__ import annotations
 import inspect
 
 from modules.session.src.capabilities_session_rotator import SessionRotator
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.session.contract_session_protocol import (
+from modules.shared.src.contract_session_aggregate import ISessionAggregate
+from modules.shared.src.contract_session_protocol import (
     ISessionLimitCheckerProtocol,
     ISessionLoginCheckerProtocol,
     ISessionManagerProtocol,

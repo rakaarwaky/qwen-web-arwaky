@@ -13,10 +13,10 @@ from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.common.utility_logger_factory import get_logger
-from modules.shared.src.session.contract_session_protocol import IProfilePreparerProtocol
-from modules.shared.src.session.utility_session_cloner import create_ephemeral_session
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_logger_factory import get_logger
+from modules.shared.src.contract_session_protocol import IProfilePreparerProtocol
+from modules.shared.src.utility_session_cloner import create_ephemeral_session
 
 log = get_logger("session_profile_preparer")
 
@@ -50,7 +50,7 @@ class ProfilePreparer(IProfilePreparerProtocol):
 
     @contextmanager
     def _prepare(self, cfg: AppConfig) -> Iterator[Path]:
-        from modules.shared.src.session.utility_session_brave_paths import is_brave_profile_path
+        from modules.shared.src.utility_session_brave_paths import is_brave_profile_path
 
         master_session = cfg.session_path
         mode = getattr(cfg, "mode", "")

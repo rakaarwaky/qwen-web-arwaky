@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_constant import DIRECT_PROMPT_STEM
-from modules.shared.src.config.utility_config_app_factory import (
+from modules.shared.src.taxonomy_core_constant import DIRECT_PROMPT_STEM
+from modules.shared.src.utility_config_app_factory import (
     build_app_config,
     resolve_pipeline_output_path,
 )
@@ -112,7 +112,7 @@ def test_explicit_stem_overrides_prompt_stem_for_auto_names(tmp_path: Path) -> N
 
 def test_default_output_uses_direct_stem_when_no_output_file(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
-        "modules.shared.src.config.utility_config_app_factory.DEFAULT_OUTPUT",
+        "modules.shared.src.utility_config_app_factory.DEFAULT_OUTPUT",
         tmp_path / "xdg-output",
     )
     prompt = tmp_path / "tmpZz99Yy.txt"
@@ -134,7 +134,7 @@ def test_send_click_timeout_defaults_to_the_documented_ceiling() -> None:
 
 def test_send_click_timeout_reads_the_environment_override(monkeypatch) -> None:
     """QWEN_SEND_CLICK_TIMEOUT_MS raises or lowers the ceiling per environment."""
-    from modules.shared.src.common.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
+    from modules.shared.src.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
 
     monkeypatch.setenv(SEND_CLICK_TIMEOUT_ENV, "45000")
     cfg = build_app_config(input_path=Path("/in.md"), output_path=Path("/out.md"), session_path=Path("/s"))
@@ -144,7 +144,7 @@ def test_send_click_timeout_reads_the_environment_override(monkeypatch) -> None:
 
 def test_send_click_timeout_ignores_a_non_positive_override(monkeypatch) -> None:
     """A malformed override must not disable the send wait."""
-    from modules.shared.src.common.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
+    from modules.shared.src.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
 
     monkeypatch.setenv(SEND_CLICK_TIMEOUT_ENV, "0")
     cfg = build_app_config(input_path=Path("/in.md"), output_path=Path("/out.md"), session_path=Path("/s"))
@@ -153,7 +153,7 @@ def test_send_click_timeout_ignores_a_non_positive_override(monkeypatch) -> None
 
 
 def test_send_click_timeout_ignores_an_unparseable_override(monkeypatch) -> None:
-    from modules.shared.src.common.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
+    from modules.shared.src.taxonomy_core_constant import SEND_CLICK_TIMEOUT_ENV
 
     monkeypatch.setenv(SEND_CLICK_TIMEOUT_ENV, "not-a-number")
     cfg = build_app_config(input_path=Path("/in.md"), output_path=Path("/out.md"), session_path=Path("/s"))

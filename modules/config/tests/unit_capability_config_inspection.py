@@ -17,7 +17,7 @@ from modules.config.src.capabilities_config_capacity import ConfigCapacityAdviso
 from modules.config.src.capabilities_config_environment import ConfigEnvironment
 from modules.config.src.capabilities_config_path_resolver import ConfigPathResolver
 from modules.config.src.capabilities_config_validator import ConfigValidator
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
+from modules.shared.src.taxonomy_core_vo import AppConfig
 
 # ─── ConfigEnvironment ────────────────────────────────────────────────────
 
@@ -248,8 +248,8 @@ def test_capacity_falls_back_to_one_when_no_memory_is_reported() -> None:
     # FR-CONFIG-004: a host that reports no usable memory (neither available
     # nor total) falls back to the single-worker default, not the constant cap.
     with (
-        patch("modules.shared.src.common.utility_core_capacity.available_memory_bytes", return_value=None),
-        patch("modules.shared.src.common.utility_core_capacity.total_memory_bytes", return_value=None),
+        patch("modules.shared.src.utility_core_capacity.available_memory_bytes", return_value=None),
+        patch("modules.shared.src.utility_core_capacity.total_memory_bytes", return_value=None),
     ):
         report = ConfigCapacityAdvisor(env={}).report()
 
@@ -260,8 +260,8 @@ def test_capacity_falls_back_to_one_when_no_memory_is_reported() -> None:
 
 def test_capacity_falls_back_to_one_when_memory_is_reported_as_zero() -> None:
     with (
-        patch("modules.shared.src.common.utility_core_capacity.available_memory_bytes", return_value=0),
-        patch("modules.shared.src.common.utility_core_capacity.total_memory_bytes", return_value=0),
+        patch("modules.shared.src.utility_core_capacity.available_memory_bytes", return_value=0),
+        patch("modules.shared.src.utility_core_capacity.total_memory_bytes", return_value=0),
     ):
         report = ConfigCapacityAdvisor(env={}).report()
 

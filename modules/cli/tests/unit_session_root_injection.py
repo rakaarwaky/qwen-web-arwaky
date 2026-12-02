@@ -23,7 +23,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from modules.cli.src.surface_cli_interactive_controller import InteractiveController
 from modules.root_cli_main_entry import _resolve_session_for_prompt, main
-from modules.shared.src.session.taxonomy_session_vo import SessionList, SessionResponse
+from modules.shared.src.taxonomy_session_vo import SessionList, SessionResponse
 
 
 def _fake_container(session_manager: MagicMock, session_rotator: MagicMock | None = None) -> MagicMock:

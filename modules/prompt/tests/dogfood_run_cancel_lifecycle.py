@@ -13,7 +13,7 @@ from __future__ import annotations
 import threading
 
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
-from modules.shared.src.common.taxonomy_core_vo import RunId, RunState
+from modules.shared.src.taxonomy_core_vo import RunId, RunState
 
 
 class _ContextSentinel:

@@ -8,20 +8,20 @@ import pytest
 
 from modules.prompt.src.capabilities_prompt_file_adapter import PromptFileAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
-from modules.shared.src.common.taxonomy_core_error import (
+from modules.shared.src.taxonomy_core_error import (
     ResponseDetectionTimeoutError,
     SendDispatchError,
     StuckDetectedError,
 )
-from modules.shared.src.common.taxonomy_core_event import (
+from modules.shared.src.taxonomy_core_event import (
     EVENT_LOGIN_VERIFIED,
     EVENT_MODEL_VERIFIED,
     EVENT_SESSION_EXPIRED,
     EVENT_WEB_LOADED,
     STANDARD_PROMPT_EVENTS,
 )
-from modules.shared.src.common.taxonomy_core_vo import MessageCount
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest, StreamVerdict
+from modules.shared.src.taxonomy_core_vo import MessageCount
+from modules.shared.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 
 
 def _browser_stub(emitter_events: tuple = ()) -> MagicMock:
@@ -390,7 +390,7 @@ def test_timed_out_stream_saves_the_partial_artifact_with_an_incomplete_verdict(
 def test_a_cancel_still_reports_no_extraction_verdict(tmp_path) -> None:
     """BE-1-003 guard: ``None`` stays reserved for no-extraction outcomes —
     a cancel during the wait must not claim stalled/incomplete/complete."""
-    from modules.shared.src.common.taxonomy_core_error import RunCancelledError
+    from modules.shared.src.taxonomy_core_error import RunCancelledError
 
     orch, mocks = _make_file_orchestrator()
     mocks["browser_diagnostics"].detect_session_expired.return_value = False

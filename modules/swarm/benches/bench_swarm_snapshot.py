@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmRequest
+from modules.shared.src.taxonomy_swarm_vo import SwarmRequest
 from modules.swarm.src.agent_swarm_orchestrator import SwarmOrchestrator
 
 pytestmark = pytest.mark.benchmark
