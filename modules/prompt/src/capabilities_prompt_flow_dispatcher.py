@@ -11,9 +11,9 @@ from pathlib import Path
 
 from playwright.sync_api import Page
 
-from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
 from modules.prompt.src.contract_prompt_protocol import (
     IInjectionProtocol,
+    IObservabilityProtocol,
     IPromptFlowProtocol,
     ISaverProtocol,
     ISendProtocol,
