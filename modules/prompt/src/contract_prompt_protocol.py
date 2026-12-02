@@ -22,10 +22,11 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, NewType
+from typing import Any
 
 from playwright.sync_api import ElementHandle, Page
 
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
 from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse, StreamVerdict
 from modules.shared.src.taxonomy_core_constant import MAX_FOLDER_DEPTH, MAX_IMPORT_DEPTH
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter, LifecycleState
@@ -54,28 +55,6 @@ from modules.shared.src.taxonomy_core_vo import (
     StabilityChecks,
     TimeoutSec,
 )
-
-LoggerName = NewType("LoggerName", str)
-
-
-class IObservabilityProtocol(ABC):
-    """Prompt-side observability seam.
-
-    The prompt aggregate needs a logging hook for run-scoped context binding
-    and event emission. This protocol is owned by the prompt feature; the
-    logging aggregate (``IObservabilityAggregate``) implements it, so the
-    prompt contract never imports a sibling feature's contract.
-    """
-
-    @abstractmethod
-    def bind_run_context(self, run_id: RunId, **extra: Any) -> None:
-        """Bind run-scoped context vars for the duration of one prompt run."""
-        ...
-
-    @abstractmethod
-    def clear_run_context(self) -> None:
-        """Clear run-scoped context vars when the prompt run finishes."""
-        ...
 
 
 class IDirectPromptProtocol(ABC):
@@ -495,6 +474,7 @@ __all__ = [
     "IFolderCompileProtocol",
     "IFolderToAttachmentProtocol",
     "IInjectionProtocol",
+    "IObservabilityProtocol",
     "IPromptFileProtocol",
     "IPromptFlowProtocol",
     "IRunCancelProtocol",
@@ -507,6 +487,7 @@ __all__ = [
 # Layer-symbol registry (runtime reference for harness/loader introspection).
 _layer_symbols = {
     "LifecycleObserver": LifecycleObserver,
+    "IObservabilityProtocol": IObservabilityProtocol,
     "IUploadProtocol": IUploadProtocol,
     "IFolderCompileProtocol": IFolderCompileProtocol,
     "IFolderToAttachmentProtocol": IFolderToAttachmentProtocol,
