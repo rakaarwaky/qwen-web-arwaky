@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 
 
 class IPromptAggregate(ABC):

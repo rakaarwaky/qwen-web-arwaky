@@ -10,11 +10,11 @@ import inspect
 
 import pytest
 
+from modules.jobs.src.contract_jobs_protocol import IStatusProtocol
 from modules.logging.src.capabilities_metrics_counter import MetricsCounter
 from modules.logging.src.capabilities_observability_setup import ObservabilitySetup
-from modules.shared.src.contract_jobs_protocol import IStatusProtocol
-from modules.shared.src.contract_logging_aggregate import IObservabilityAggregate
-from modules.shared.src.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
+from modules.logging.src.contract_logging_aggregate import IObservabilityAggregate
+from modules.logging.src.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
 
 _REQUIRED_PROTOCOLS: tuple[type, ...] = (IObservabilityProtocol, IMetricsProtocol)
 

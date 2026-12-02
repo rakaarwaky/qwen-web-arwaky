@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from modules.cli.src.surface_cli_observability_command import handle_observability_command
-from modules.shared.src.taxonomy_logging_vo import MetricsSnapshot
+from modules.logging.src.taxonomy_logging_vo import MetricsSnapshot
 
 
 def _status_args(json_output: bool = False) -> MagicMock:

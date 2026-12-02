@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_session_vo import SessionRequest, SessionResponse
+from modules.session.src.taxonomy_session_vo import SessionRequest, SessionResponse
 
 
 class ISessionAggregate(ABC):

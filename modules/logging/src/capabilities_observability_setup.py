@@ -45,21 +45,21 @@ with suppress(ImportError):
     OTelTracerProvider = TracerProvider
     OTelBatchSpanProcessor = BatchSpanProcessor
 
-from modules.shared.src.taxonomy_core_constant import DEFAULT_JOBS_DIR
-from modules.shared.src.taxonomy_core_error import ErrorCategory
-from modules.shared.src.taxonomy_core_vo import ExitCode, JobName, RunId, ServiceName
-from modules.shared.src.utility_core_exit import exit_code_for
-from modules.shared.src.utility_core_status import status_path_for
-from modules.shared.src.utility_io_writer import atomic_write_json
-from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.utility_telemetry_scrubber import (
+from modules.jobs.src.contract_jobs_protocol import IStatusProtocol
+from modules.logging.src.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
+from modules.logging.src.utility_core_exit import exit_code_for
+from modules.logging.src.utility_telemetry_scrubber import (
     harden_private_dir,
     harden_private_file,
     scrub_span_attributes,
     scrub_telemetry_event,
 )
-from modules.shared.src.contract_jobs_protocol import IStatusProtocol
-from modules.shared.src.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
+from modules.shared.src.taxonomy_core_constant import DEFAULT_JOBS_DIR
+from modules.shared.src.taxonomy_core_error import ErrorCategory
+from modules.shared.src.taxonomy_core_vo import ExitCode, JobName, RunId, ServiceName
+from modules.shared.src.utility_core_status import status_path_for
+from modules.shared.src.utility_io_writer import atomic_write_json
+from modules.shared.src.utility_logger_factory import get_logger
 
 # NOTE (issue #359): ``MetricsCounter`` and ``StatusFileWriter`` were extracted
 # into their own capability modules (``capabilities_metrics_counter`` /

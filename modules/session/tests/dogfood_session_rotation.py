@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from modules.session.src.capabilities_session_rotator import SessionRotator
-from modules.shared.src.taxonomy_session_vo import SessionInfo, SessionPool, SessionStatus
+from modules.session.src.taxonomy_session_vo import SessionInfo, SessionPool, SessionStatus
 
 
 def _session(index: int) -> SessionInfo:

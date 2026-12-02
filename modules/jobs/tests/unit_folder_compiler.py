@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from modules.jobs.src.capabilities_folder_compiler import FolderCompiler
-from modules.shared.src.utility_folder_compiler import (
+from modules.jobs.src.utility_folder_compiler import (
     _find_git_root,
     collect_folder_files,
     collect_folder_files_with_imports,

@@ -26,9 +26,8 @@ from abc import ABC, abstractmethod
 from contextlib import AbstractContextManager
 from pathlib import Path
 
-from modules.shared.src.taxonomy_core_vo import AppConfig
-from modules.shared.src.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.taxonomy_session_vo import (
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.taxonomy_session_vo import (
     RotatorRequest,
     RotatorResponse,
     SessionHealthResult,
@@ -39,6 +38,7 @@ from modules.shared.src.taxonomy_session_vo import (
     SessionPool,
     SessionReason,
 )
+from modules.shared.src.taxonomy_core_vo import AppConfig
 
 
 class IProfilePreparerProtocol(ABC):

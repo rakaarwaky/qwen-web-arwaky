@@ -10,22 +10,22 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
-import modules.shared.src.utility_session_guard as utility_session_guard
-from modules.shared.src import utility_core_session_backup
-from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
-from modules.shared.src.taxonomy_core_error import QwenCliError
-from modules.shared.src.utility_io_writer import exclusive_file_lock
-from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
-from modules.shared.src.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.taxonomy_session_vo import (
+import modules.session.src.utility_session_guard as utility_session_guard
+from modules.session.src import utility_core_session_backup
+from modules.session.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.taxonomy_session_vo import (
     SessionInfo,
     SessionList,
     SessionPool,
     SessionReason,
     SessionStatus,
 )
-from modules.shared.src.utility_session_brave_paths import is_brave_profile_path
+from modules.session.src.utility_session_brave_paths import is_brave_profile_path
+from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.utility_io_writer import exclusive_file_lock
+from modules.shared.src.utility_logger_factory import get_logger
 from modules.shared.src.utility_session_cloner import clone_session_profile
 
 log = get_logger("session_manager")

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_swarm_vo import SwarmRequest, SwarmResponse
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest, SwarmResponse
 
 
 class ISwarmAggregate(ABC):

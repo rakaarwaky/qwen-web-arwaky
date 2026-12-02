@@ -12,9 +12,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from modules.cli.src.surface_cli_interactive_controller import InteractiveController
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.config.src.contract_config_protocol import IConfigSlotPlanProtocol
 from modules.root_core_container import SharedContainer
-from modules.shared.src.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.contract_config_protocol import IConfigSlotPlanProtocol
 
 
 def test_container_exposes_slot_config_protocol() -> None:

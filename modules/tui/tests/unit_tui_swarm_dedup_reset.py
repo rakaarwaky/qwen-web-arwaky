@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
-from modules.shared.src.taxonomy_swarm_vo import (
+from modules.swarm.src.taxonomy_swarm_vo import (
     SwarmAgentSnapshot,
     SwarmSnapshot,
 )

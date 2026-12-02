@@ -17,6 +17,15 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import cast
 
+from modules.jobs.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.jobs.src.contract_jobs_protocol import IJobStorageProtocol
+from modules.jobs.src.taxonomy_jobs_vo import JobRequest, JobResponse
+from modules.jobs.src.utility_core_text import utc_now_iso
+from modules.prompt.src.contract_prompt_protocol import (
+    IAttachmentPromptProtocol,
+    IPromptFileProtocol,
+)
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest
 from modules.shared.src.taxonomy_core_constant import (
     JOB_HEARTBEAT_LEASE_SEC,
     MAX_PENDING_JOBS_PER_WORKER,
@@ -45,16 +54,7 @@ from modules.shared.src.taxonomy_core_vo import (
     ResultText,
     RetryWaitSec,
 )
-from modules.shared.src.utility_core_text import utc_now_iso
 from modules.shared.src.utility_response_normalizer import detect_processing_failure
-from modules.shared.src.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.contract_jobs_protocol import IJobStorageProtocol
-from modules.shared.src.taxonomy_jobs_vo import JobRequest, JobResponse
-from modules.shared.src.contract_prompt_protocol import (
-    IAttachmentPromptProtocol,
-    IPromptFileProtocol,
-)
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest
 
 
 class AgentJobOrchestrator(IJobManagerAggregate):

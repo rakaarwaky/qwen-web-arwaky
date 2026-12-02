@@ -12,18 +12,18 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
-from modules.shared.src.taxonomy_swarm_vo import (
+from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
+from modules.swarm.src.capabilities_swarm_runner import submitted_leg_count
+from modules.swarm.src.taxonomy_swarm_vo import (
     SwarmAgentSnapshot,
     SwarmId,
     SwarmSnapshot,
 )
-from modules.shared.src.utility_swarm_runner_base import (
+from modules.swarm.src.utility_swarm_runner_base import (
     mark_agent_progress,
     mark_cancelled,
     replace_status,
 )
-from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
-from modules.swarm.src.capabilities_swarm_runner import submitted_leg_count
 
 
 def _snapshot() -> SwarmSnapshot:
@@ -120,7 +120,7 @@ def test_shortfall_round_trips_through_the_registry() -> None:
 
 def test_shortfall_is_persisted_in_the_manifest_payload() -> None:
     """The manifest that a disk reader sees carries the shortfall field."""
-    from modules.shared.src.utility_swarm_runner_base import _manifest_payload
+    from modules.swarm.src.utility_swarm_runner_base import _manifest_payload
 
     snapshot = _snapshot()
     snapshot = replace(snapshot, session_shortfall=4)

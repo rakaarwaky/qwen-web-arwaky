@@ -10,9 +10,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.cli.src.surface_cli_jobs_command import handle_jobs_command
+from modules.jobs.src.taxonomy_jobs_vo import JobResponse
 from modules.shared.src.taxonomy_core_error import JobQueueFullError
 from modules.shared.src.taxonomy_core_vo import JobRecord
-from modules.shared.src.taxonomy_jobs_vo import JobResponse
 
 
 def _record(

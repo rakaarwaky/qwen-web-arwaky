@@ -9,6 +9,7 @@ import pytest
 
 from modules.prompt.src.capabilities_direct_prompt_adapter import DirectPromptAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
+from modules.prompt.src.taxonomy_prompt_vo import StreamVerdict
 from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT, DIRECT_PROMPT_STEM
 from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError, SendDispatchError
 from modules.shared.src.taxonomy_core_event import (
@@ -21,7 +22,6 @@ from modules.shared.src.taxonomy_core_event import (
     STANDARD_PROMPT_EVENTS,
 )
 from modules.shared.src.taxonomy_core_vo import MessageCount
-from modules.shared.src.taxonomy_prompt_vo import StreamVerdict
 
 
 def _browser_stub(emitter_events: tuple = ()) -> MagicMock:

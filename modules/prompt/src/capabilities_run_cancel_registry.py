@@ -15,9 +15,9 @@ from __future__ import annotations
 import contextlib
 import threading
 
+from modules.prompt.src.contract_prompt_protocol import IRunCancelProtocol
 from modules.shared.src.taxonomy_core_vo import CancelToken, RunId, RunState
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_prompt_protocol import IRunCancelProtocol
 
 log = get_logger("capabilities_run_cancel_registry")
 

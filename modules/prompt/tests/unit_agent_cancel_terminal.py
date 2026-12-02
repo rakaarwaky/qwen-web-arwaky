@@ -17,8 +17,8 @@ from modules.prompt.src.agent_prompt_orchestrator import PromptOrchestrator
 from modules.prompt.src.capabilities_attachment_prompt_adapter import AttachmentPromptAdapter
 from modules.prompt.src.capabilities_prompt_file_adapter import PromptFileAdapter
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 from modules.shared.src.taxonomy_core_vo import RunState
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 
 
 def _make_file_adapter(cancel: CapabilitiesRunCancelRegistry) -> PromptFileAdapter:

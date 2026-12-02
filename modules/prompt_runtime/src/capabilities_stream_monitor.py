@@ -13,6 +13,10 @@ import time
 
 from playwright.sync_api import Error, Page
 
+from modules.prompt.src.contract_prompt_protocol import IStreamProtocol
+from modules.prompt.src.taxonomy_prompt_vo import StreamVerdict
+from modules.prompt_runtime.src.utility_core_events import is_stability_satisfied, should_treat_as_new_response
+from modules.prompt_runtime.src.utility_core_validation import validate_response_content
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_SAFETY_TIMEOUT_SEC,
     DEFAULT_STALL_TIMEOUT_SEC,
@@ -40,13 +44,9 @@ from modules.shared.src.taxonomy_core_vo import (
     StabilityChecks,
     StreamerConfig,
 )
-from modules.shared.src.utility_core_events import is_stability_satisfied, should_treat_as_new_response
-from modules.shared.src.utility_core_validation import validate_response_content
 from modules.shared.src.utility_dom_helper import is_any_visible
 from modules.shared.src.utility_dom_query import latest_message_text
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_prompt_protocol import IStreamProtocol
-from modules.shared.src.taxonomy_prompt_vo import StreamVerdict
 
 #: One selector list for "is the thinking/status card active?" — the Python
 #: probe (``is_thinking_active``) and the single-evaluate probe share it so

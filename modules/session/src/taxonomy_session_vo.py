@@ -8,7 +8,7 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, NewType, TypeAlias
 
-from modules.shared.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 
 if TYPE_CHECKING:
     from collections.abc import Callable

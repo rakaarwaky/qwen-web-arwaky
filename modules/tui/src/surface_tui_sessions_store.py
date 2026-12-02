@@ -20,8 +20,8 @@ from textual.containers import Vertical
 from textual.css.query import NoMatches
 from textual.widgets import Label
 
+from modules.session.src.taxonomy_session_vo import SessionRequest
 from modules.shared.src.taxonomy_core_constant import SESSION_CHECK_TIMEOUT_SEC
-from modules.shared.src.taxonomy_session_vo import SessionRequest
 from modules.tui.src.surface_tui_utils_component import SESSION_EMPTY_HINT
 
 
@@ -101,7 +101,7 @@ class _TuiSessionsWorkerMixin:
             self.call_from_thread(self._apply_session_state, "N/A")
             return
         try:
-            from modules.shared.src.taxonomy_session_vo import SessionRequest
+            from modules.session.src.taxonomy_session_vo import SessionRequest
 
             response = self._session.execute(SessionRequest(verb="validate"))
             valid = response.valid

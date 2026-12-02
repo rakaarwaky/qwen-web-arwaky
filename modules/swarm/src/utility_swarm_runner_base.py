@@ -24,7 +24,7 @@ from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.taxonomy_swarm_vo import (
+from modules.swarm.src.taxonomy_swarm_vo import (
     AgentStatus,
     SwarmAgentSnapshot,
     SwarmSnapshot,

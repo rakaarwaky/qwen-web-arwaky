@@ -18,12 +18,12 @@ from modules.shared.src.taxonomy_core_vo import (
     UpdateStepResult,
     VersionString,
 )
-from modules.shared.src.taxonomy_update_vo import UpdateRequest
 from modules.update.src import capabilities_update_rollback as rollback_module
 from modules.update.src import capabilities_update_verify as verify_module
 from modules.update.src.agent_update_orchestrator import UpdateOrchestrator
 from modules.update.src.capabilities_update_rollback import UpdateRollbackCapability
 from modules.update.src.capabilities_update_verify import UpdateVerifyCapability
+from modules.update.src.taxonomy_update_vo import UpdateRequest
 
 
 def _step(name: str, success: bool = True, detail: str = "") -> UpdateStepResult:

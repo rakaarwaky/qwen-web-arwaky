@@ -21,6 +21,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any
 
+from modules.logging.src.taxonomy_logging_vo import MetricsSnapshot
 from modules.shared.src.taxonomy_core_event import EventMessage
 from modules.shared.src.taxonomy_core_vo import (
     ExitCode,
@@ -31,11 +32,17 @@ from modules.shared.src.taxonomy_core_vo import (
     MessageCount,
     RunId,
 )
-from modules.shared.src.taxonomy_logging_vo import MetricsSnapshot
 
 
 class IObservabilityProtocol(ABC):
-    """Observability capability contract (logging, tracing, hooks)."""
+    """Observability capability contract (logging, tracing, hooks).
+
+    The prompt-side seam is its own abstract class, owned by the prompt
+    feature.  This class is the logging feature's full contract — it
+    carries the logging lifecycle methods (``setup_observability``,
+    ``start_span``, etc.) and the prompt-side abstract class is a
+    structural subset.  No cross-feature contract import required.
+    """
 
     @abstractmethod
     def setup_observability(self, log_path: Path, verbose: bool = False, attach_stderr: bool = True) -> None:

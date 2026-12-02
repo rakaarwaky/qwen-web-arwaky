@@ -8,6 +8,7 @@ import pytest
 
 from modules.prompt.src.capabilities_prompt_file_adapter import PromptFileAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 from modules.shared.src.taxonomy_core_error import (
     ResponseDetectionTimeoutError,
     SendDispatchError,
@@ -21,7 +22,6 @@ from modules.shared.src.taxonomy_core_event import (
     STANDARD_PROMPT_EVENTS,
 )
 from modules.shared.src.taxonomy_core_vo import MessageCount
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 
 
 def _browser_stub(emitter_events: tuple = ()) -> MagicMock:

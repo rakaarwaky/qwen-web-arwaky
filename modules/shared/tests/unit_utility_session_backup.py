@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-import modules.shared.src.utility_core_session_backup as session_backup
-from modules.shared.src.utility_core_session_backup import (
+import modules.session.src.utility_core_session_backup as session_backup
+from modules.session.src.utility_core_session_backup import (
     BACKUPS_DIR_NAME,
     DEFAULT_MAX_GENERATIONS,
     SNAPSHOT_MODE,

@@ -14,8 +14,8 @@ from modules.shared.src.taxonomy_core_vo import (
     UpdateStepResult,
 )
 from modules.shared.src.utility_response_normalizer import error_response, safe_handle, success_response
-from modules.shared.src.contract_update_aggregate import IUpdateAggregate
-from modules.shared.src.taxonomy_update_vo import UpdateRequest
+from modules.update.src.contract_update_aggregate import IUpdateAggregate
+from modules.update.src.taxonomy_update_vo import UpdateRequest
 
 _DIVIDER = "─" * 58
 

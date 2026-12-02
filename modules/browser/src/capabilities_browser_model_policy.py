@@ -19,8 +19,8 @@ from typing import Any
 
 from playwright.sync_api import Error, Page
 
-from modules.shared.src.contract_browser_protocol import IBrowserModelPolicyProtocol
-from modules.shared.src.utility_browser_model_target import bind_target_model, target_model
+from modules.browser.src.contract_browser_protocol import IBrowserModelPolicyProtocol
+from modules.browser.src.utility_browser_model_target import bind_target_model, target_model
 from modules.shared.src.taxonomy_core_constant import DEFAULT_MODEL, MODEL_SELECTOR_BUTTON
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
 from modules.shared.src.taxonomy_core_error import ModelSwitchError

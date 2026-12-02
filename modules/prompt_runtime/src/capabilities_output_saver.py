@@ -8,6 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from modules.jobs.src.utility_core_text import strip_ui_noise, utc_now_iso
+from modules.prompt.src.contract_prompt_protocol import ISaverProtocol
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_ATOMIC_WRITE,
     DEFAULT_GENERATE_SIDECAR,
@@ -22,7 +24,6 @@ from modules.shared.src.taxonomy_core_vo import (
     ResponseText,
     RunContext,
 )
-from modules.shared.src.utility_core_text import strip_ui_noise, utc_now_iso
 from modules.shared.src.utility_io_writer import (
     atomic_write_text,
     ensure_dir,
@@ -30,7 +31,6 @@ from modules.shared.src.utility_io_writer import (
     write_json_file,
 )
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_prompt_protocol import ISaverProtocol
 
 log = get_logger("capabilities_saver")
 

@@ -19,14 +19,14 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.contract_prompt_protocol import (
+from modules.prompt.src.contract_prompt_protocol import (
     IInjectionProtocol,
     ISaverProtocol,
     ISendProtocol,
     IStreamProtocol,
     IUploadProtocol,
 )
-from modules.shared.src.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
+from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
 
 __all__ = [
     "IRuntimeDoorProtocol",

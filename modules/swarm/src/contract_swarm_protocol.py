@@ -26,7 +26,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 
 from modules.shared.src.taxonomy_core_vo import CancelToken, FilePath, TaskExecutor
-from modules.shared.src.taxonomy_swarm_vo import BrowserCount, SwarmId, SwarmSnapshot
+from modules.swarm.src.taxonomy_swarm_vo import BrowserCount, SwarmId, SwarmSnapshot
 
 __all__ = [
     "ISwarmStartProtocol",

@@ -20,10 +20,10 @@ from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
 from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
+from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import RuntimeRequest
 from modules.shared.src.taxonomy_core_error import QwenCliError
 from modules.shared.src.taxonomy_core_vo import RunContext
 from modules.shared.src.utility_io_writer import sidecar_path_for
-from modules.shared.src.taxonomy_prompt_runtime_vo import RuntimeRequest
 
 
 def _aggregate(tmp_path: Path) -> PromptRuntimeOrchestrator:

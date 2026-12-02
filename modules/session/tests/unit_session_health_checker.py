@@ -18,8 +18,8 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from modules.session.src.capabilities_session_limit_checker import SessionLimitChecker
+from modules.session.src.taxonomy_session_vo import SessionHealthResult, SessionInfo, SessionStatus
 from modules.shared.src.taxonomy_core_error import AuthRequiredError
-from modules.shared.src.taxonomy_session_vo import SessionHealthResult, SessionInfo, SessionStatus
 
 
 def _session(index: int = 0) -> SessionInfo:

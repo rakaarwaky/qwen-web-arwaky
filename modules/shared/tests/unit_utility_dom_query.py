@@ -6,12 +6,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from modules.jobs.src.utility_core_text import strip_ui_noise
 from modules.shared.src import (
     LifecycleEmitter,
     RunContext,
     SaverConfig,
 )
-from modules.shared.src.utility_core_text import strip_ui_noise
 from modules.shared.src.utility_dom_query import count_messages, latest_message_text
 from tests.fixture_shared_helpers import (
     click_send,

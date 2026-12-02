@@ -41,6 +41,7 @@ from modules.cli.src.surface_cli_swarm_command import handle as handle_swarm_com
 from modules.cli.src.surface_cli_update_command import handle as handle_update_command
 from modules.cli.src.surface_cli_update_command import handle_rollback
 from modules.root_core_container import SharedContainer
+from modules.session.src.taxonomy_session_vo import RotatorRequest
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_LOG,
     DEFAULT_OUTPUT,
@@ -54,7 +55,6 @@ from modules.shared.src.utility_core_prompt_template import (
     materialize_role_template,
     resolve_prompt_path,
 )
-from modules.shared.src.taxonomy_session_vo import RotatorRequest
 
 _ERROR_PREFIX = "[ERROR]"
 
@@ -612,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return _dispatch(_default_container(), raw_argv, args, cfg)
     except Exception as exc:
-        from modules.shared.src.utility_core_exit import exit_code_for
+        from modules.logging.src.utility_core_exit import exit_code_for
 
         print(f"{_ERROR_PREFIX} {exc}", file=sys.stderr)
         return exit_code_for(exc)

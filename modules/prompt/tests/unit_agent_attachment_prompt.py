@@ -10,6 +10,7 @@ from playwright.sync_api import Error
 from modules.prompt.src.capabilities_attachment_prompt_adapter import AttachmentPromptAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.shared.src import (
     EVENT_DISPATCH_ACKNOWLEDGED,
@@ -26,7 +27,6 @@ from modules.shared.src import (
     StuckDetectedError,
 )
 from modules.shared.src.taxonomy_core_vo import MessageCount
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 
 
 def _make_attachment_orchestrator() -> AttachmentPromptAdapter:

@@ -15,13 +15,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from modules.logging.src.contract_logging_protocol import IMetricsProtocol
+from modules.logging.src.taxonomy_logging_vo import ExecutionTotal, MetricsSnapshot
+from modules.logging.src.utility_telemetry_scrubber import harden_private_file
 from modules.shared.src.taxonomy_core_constant import DEFAULT_LOG
 from modules.shared.src.taxonomy_core_event import EventMessage
 from modules.shared.src.taxonomy_core_vo import FailureCategory, FailureCategoryCounts, MessageCount
 from modules.shared.src.utility_io_writer import atomic_write_json
-from modules.shared.src.utility_telemetry_scrubber import harden_private_file
-from modules.shared.src.contract_logging_protocol import IMetricsProtocol
-from modules.shared.src.taxonomy_logging_vo import ExecutionTotal, MetricsSnapshot
 
 
 # ─── Block 1: Module Declaration ───

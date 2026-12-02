@@ -15,19 +15,19 @@ from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Page
 
-from modules.shared.src.contract_browser_aggregate import IBrowserAggregate
-from modules.shared.src.contract_browser_protocol import (
+from modules.browser.src.contract_browser_aggregate import IBrowserAggregate
+from modules.browser.src.contract_browser_protocol import (
     IBrowserDiagnosticsProtocol,
     IBrowserLifecycleProtocol,
     IBrowserModelPolicyProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.utility_browser_session_check import _in_page_expiry_banner_visible
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
 from modules.shared.src.taxonomy_core_error import AuthRequiredError
 from modules.shared.src.taxonomy_core_vo import AppConfig, ModelLabel, WaitTimeoutMs
+from modules.shared.src.utility_browser_session_check import _in_page_expiry_banner_visible
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_logging_protocol import IObservabilityProtocol
 
 log = get_logger("browser")
 
@@ -199,7 +199,7 @@ def _active_model() -> str:
     Delegates to the shared utility, so the per-run target model stays in
     one place.
     """
-    from modules.shared.src.utility_browser_model_target import target_model
+    from modules.browser.src.utility_browser_model_target import target_model
 
     return str(target_model())
 

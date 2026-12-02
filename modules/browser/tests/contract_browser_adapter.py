@@ -14,7 +14,7 @@ from modules.browser.src.capabilities_browser_diagnostics import BrowserDiagnost
 from modules.browser.src.capabilities_browser_lifecycle import BrowserLifecycle
 from modules.browser.src.capabilities_browser_model_policy import BrowserModelPolicy
 from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
-from modules.shared.src.contract_browser_aggregate import IBrowserAggregate
+from modules.browser.src.contract_browser_aggregate import IBrowserAggregate
 
 _REQUIRED_PROTOCOL_METHODS: frozenset[str] = frozenset(
     {

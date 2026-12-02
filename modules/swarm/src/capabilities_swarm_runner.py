@@ -24,6 +24,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 from modules.shared.src.taxonomy_core_constant import MAX_ATTEMPTS, SWARM_OUTPUT_ROOT
 from modules.shared.src.taxonomy_core_entity import CircuitBreaker, RateLimiter
 from modules.shared.src.taxonomy_core_vo import FilePath, HeadlessFlag
@@ -33,20 +35,18 @@ from modules.shared.src.utility_core_prompt_template import (
     materialize_role_template,
 )
 from modules.shared.src.utility_response_normalizer import detect_processing_failure
-from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
-from modules.shared.src.contract_swarm_protocol import (
+from modules.swarm.src.contract_swarm_protocol import (
     ISwarmRegistryProtocol,
     ISwarmStartProtocol,
 )
-from modules.shared.src.taxonomy_swarm_vo import (
+from modules.swarm.src.taxonomy_swarm_vo import (
     AgentStatus,
     BrowserCount,
     SwarmAgentSnapshot,
     SwarmId,
     SwarmSnapshot,
 )
-from modules.shared.src.utility_swarm_runner_base import (
+from modules.swarm.src.utility_swarm_runner_base import (
     CANCELLED_ERROR,
     is_retryable,
     mark_agent_progress,

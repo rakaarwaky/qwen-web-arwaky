@@ -15,6 +15,7 @@ from importlib.resources import as_file, files
 from pathlib import Path
 from typing import Any
 
+from modules.config.src.contract_config_protocol import IWorkspaceProtocol
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_JOBS_DIR,
     DEFAULT_LOG,
@@ -26,7 +27,6 @@ from modules.shared.src.taxonomy_core_constant import (
 )
 from modules.shared.src.taxonomy_core_vo import FilePath
 from modules.shared.src.utility_io_writer import harden_private_dir
-from modules.shared.src.contract_config_protocol import IWorkspaceProtocol
 
 
 # ─── Block 1: Module Declaration ───

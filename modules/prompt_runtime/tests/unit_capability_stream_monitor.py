@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from modules.prompt.src.taxonomy_prompt_vo import StreamVerdict
 from modules.prompt_runtime.src.capabilities_stream_monitor import (
     DEFAULT_SAFETY_TIMEOUT_SEC,
     StreamMonitor,
@@ -21,7 +22,6 @@ from modules.shared.src import (
 )
 from modules.shared.src.taxonomy_core_constant import JS_GET_RESPONSE_TEXT, THINKING_CARD_TEXT_MARKERS
 from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError, StuckDetectedError
-from modules.shared.src.taxonomy_prompt_vo import StreamVerdict
 
 # ─── validate_response_content ──────────────────────────────────────────────
 

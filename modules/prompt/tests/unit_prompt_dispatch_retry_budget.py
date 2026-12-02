@@ -17,6 +17,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
+from modules.prompt.src.utility_core_retry_budget import resolve_dispatch_retry_budget
 from modules.prompt.tests.unit_agent_shared_flow_retry import _make_cfg, _make_sender, _run_once
 from modules.shared.src.taxonomy_core_constant import (
     DISPATCH_RETRY_BUDGET_ENV,
@@ -29,7 +30,6 @@ from modules.shared.src.taxonomy_core_vo import (
     MessageCount,
     TimeoutSec,
 )
-from modules.shared.src.utility_core_retry_budget import resolve_dispatch_retry_budget
 from modules.shared.src.utility_dom_helper import setup_lifecycle_state
 
 

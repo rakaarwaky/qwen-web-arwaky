@@ -18,8 +18,8 @@ from unittest.mock import patch
 
 from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.capabilities_session_profile_preparer import ProfilePreparer
-from modules.shared.src.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.utility_session_brave_paths import (
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.utility_session_brave_paths import (
     is_brave_profile_path,
 )
 

@@ -4,18 +4,18 @@ from __future__ import annotations
 
 import inspect
 
-from modules.shared.src.contract_update_aggregate import IUpdateAggregate
-from modules.shared.src.contract_update_protocol import (
-    IUpdateCheckProtocol,
-    IUpdateRollbackProtocol,
-    IUpdateUpgradeProtocol,
-    IUpdateVerifyProtocol,
-)
 from modules.update.src.agent_update_orchestrator import UpdateOrchestrator
 from modules.update.src.capabilities_update_check import UpdateCheckCapability
 from modules.update.src.capabilities_update_rollback import UpdateRollbackCapability
 from modules.update.src.capabilities_update_upgrade import UpdateUpgradeCapability
 from modules.update.src.capabilities_update_verify import UpdateVerifyCapability
+from modules.update.src.contract_update_aggregate import IUpdateAggregate
+from modules.update.src.contract_update_protocol import (
+    IUpdateCheckProtocol,
+    IUpdateRollbackProtocol,
+    IUpdateUpgradeProtocol,
+    IUpdateVerifyProtocol,
+)
 
 _FR_METHODS: dict[type, frozenset[str]] = {
     IUpdateCheckProtocol: frozenset({"current_version", "check_update"}),

@@ -12,6 +12,14 @@ import os
 from pathlib import Path
 from typing import Any, cast
 
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.config.src.taxonomy_config_vo import ConfigRequest
+from modules.jobs.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.jobs.src.taxonomy_jobs_vo import JobRequest
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.session.src.taxonomy_session_vo import SessionRequest
 from modules.shared.src.taxonomy_core_error import JobQueueFullError, QwenCliError, RateLimitError
 from modules.shared.src.taxonomy_core_vo import (
     FilePath,
@@ -22,14 +30,6 @@ from modules.shared.src.taxonomy_core_vo import (
 )
 from modules.shared.src.utility_core_prompt_template import is_prompt_role, materialize_role_template
 from modules.shared.src.utility_response_normalizer import detect_processing_failure
-from modules.shared.src.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.taxonomy_config_vo import ConfigRequest
-from modules.shared.src.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.taxonomy_jobs_vo import JobRequest
-from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
-from modules.shared.src.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.taxonomy_session_vo import SessionRequest
 
 # ─── FR-002 success envelope status values ──────────────────────────────────
 # Every successful MCP payload carries a `status` discriminator so agent
@@ -644,7 +644,7 @@ class McpToolCommand:
             JSON string with session_valid flag, status, reason, and recommended next action.
         """
         try:
-            from modules.shared.src.taxonomy_session_vo import SessionRequest
+            from modules.session.src.taxonomy_session_vo import SessionRequest
 
             response = self._session.execute(SessionRequest(verb="validate"))
             # For the 'validate' verb response.status is populated; the
@@ -696,7 +696,7 @@ class McpToolCommand:
             )
 
         try:
-            from modules.shared.src.taxonomy_session_vo import SessionRequest
+            from modules.session.src.taxonomy_session_vo import SessionRequest
 
             self._session.execute(SessionRequest(verb="delete", name=session_name, force=bool(force)))
             return json.dumps(

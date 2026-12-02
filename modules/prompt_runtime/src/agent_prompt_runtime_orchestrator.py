@@ -15,6 +15,18 @@ from typing import cast
 
 from playwright.sync_api import Page
 
+from modules.prompt.src.contract_prompt_protocol import (
+    IInjectionProtocol,
+    ISaverProtocol,
+    ISendProtocol,
+    IStreamProtocol,
+    IUploadProtocol,
+)
+from modules.prompt_runtime.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
+from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import (
+    RuntimeRequest,
+    RuntimeResponse,
+)
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
 from modules.shared.src.taxonomy_core_error import QwenCliError
 from modules.shared.src.taxonomy_core_vo import (
@@ -31,18 +43,6 @@ from modules.shared.src.taxonomy_core_vo import (
     StabilityChecks,
     StreamerConfig,
     TimeoutSec,
-)
-from modules.shared.src.contract_prompt_protocol import (
-    IInjectionProtocol,
-    ISaverProtocol,
-    ISendProtocol,
-    IStreamProtocol,
-    IUploadProtocol,
-)
-from modules.shared.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from modules.shared.src.taxonomy_prompt_runtime_vo import (
-    RuntimeRequest,
-    RuntimeResponse,
 )
 
 

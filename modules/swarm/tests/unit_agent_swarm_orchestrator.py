@@ -9,15 +9,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 from modules.shared.src.taxonomy_core_entity import CircuitBreaker, RateLimiter
 from modules.shared.src.taxonomy_core_vo import FailureThreshold, MaxPerMinute, ResponseText, WindowSec
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
-from modules.shared.src.taxonomy_swarm_vo import SwarmRequest
 from modules.swarm.src.agent_swarm_orchestrator import SwarmOrchestrator
 from modules.swarm.src.capabilities_swarm_cancel import SwarmCancelRunner
 from modules.swarm.src.capabilities_swarm_progress import SwarmProgressRunner
 from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
 from modules.swarm.src.capabilities_swarm_runner import SwarmRunner
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest
 
 
 class FakeAttachmentAggregate:

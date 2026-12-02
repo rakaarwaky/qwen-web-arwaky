@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from modules.prompt.src.taxonomy_prompt_vo import ExtractionVerdict
 from modules.shared.src.taxonomy_core_vo import (
     AttachmentPath,
     CancelToken,
@@ -33,7 +34,6 @@ from modules.shared.src.taxonomy_core_vo import (
     RunContext,
     TimeoutSec,
 )
-from modules.shared.src.taxonomy_prompt_vo import ExtractionVerdict
 
 #: Which runtime verb a ``RuntimeRequest`` asks for. The agent behind
 #: ``IPromptRuntimeAggregate`` routes each one to the matching capability's

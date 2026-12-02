@@ -15,6 +15,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from modules.jobs.src.taxonomy_jobs_vo import JobResponse
 from modules.mcp.src.surface_mcp_tool_command import (
     STATUS_ACCEPTED,
     STATUS_COMPLETED,
@@ -22,7 +23,6 @@ from modules.mcp.src.surface_mcp_tool_command import (
     McpToolCommand,
 )
 from modules.shared.src.taxonomy_core_vo import JobRecord
-from modules.shared.src.taxonomy_jobs_vo import JobResponse
 
 pytestmark = pytest.mark.uat
 
