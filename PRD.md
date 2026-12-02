@@ -194,7 +194,7 @@ A successful run stores the complete response and a traceable run record; forced
 2. The complete response and a traceable run record are stored.
 3. Forced interruption leaves either the prior or the new complete destination, never a truncated artifact.
 
-### PR-QWA-008: Safe local path boundaries — prompt_runtime
+### PR-QWA-008: prompt_runtime — safe local path boundaries
 
 #### User Stories
 
@@ -212,7 +212,7 @@ Agent-initiated file work remains within the operator-approved workspace; an inp
 2. A path inside the workspace is accepted.
 3. A path resolving outside the workspace is rejected before submission or write.
 
-### PR-QWA-009: Asynchronous job control — session
+### PR-QWA-009: session — asynchronous job control
 
 #### User Stories
 
@@ -248,7 +248,7 @@ Multiple accepted runs progress independently within configured resource limits;
 2. Force one failure.
 3. Every unaffected run completes its own terminal outcome.
 
-### PR-QWA-011: Folder prompt preparation — tui
+### PR-QWA-011: tui — folder prompt preparation
 
 #### User Stories
 
