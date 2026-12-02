@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_logging_vo import (
+from modules.logging.src.taxonomy_logging_vo import (
     ObservabilityRequest,
     ObservabilityResponse,
 )

@@ -12,12 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from modules.jobs.src.contract_jobs_protocol import IStatusProtocol
+from modules.logging.src.taxonomy_logging_vo import MetricsSnapshot
 from modules.shared.src.taxonomy_core_constant import STATUS_SCHEMA_VERSION
 from modules.shared.src.taxonomy_core_vo import StatusRecordVO
 from modules.shared.src.utility_core_status import status_path_for
 from modules.shared.src.utility_io_writer import atomic_write_json, ensure_dir
-from modules.shared.src.contract_jobs_protocol import IStatusProtocol
-from modules.shared.src.taxonomy_logging_vo import MetricsSnapshot
 
 
 # ─── Block 1: Module Declaration ───

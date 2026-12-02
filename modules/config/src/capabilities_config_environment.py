@@ -15,6 +15,8 @@ import os
 import sys
 from pathlib import Path
 
+from modules.config.src.contract_config_protocol import IConfigEnvironmentProtocol
+from modules.config.src.taxonomy_config_vo import ModelName, SandboxReport, WorkerCount
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_MAX_WORKERS,
     DEFAULT_REQUEST_TIMEOUT_SEC,
@@ -32,8 +34,6 @@ from modules.shared.src.utility_core_env import (
     QWEN_SWARM_CONCURRENCY,
     QWEN_WEB_MAX_WORKERS,
 )
-from modules.shared.src.contract_config_protocol import IConfigEnvironmentProtocol
-from modules.shared.src.taxonomy_config_vo import ModelName, SandboxReport, WorkerCount
 
 
 # ─── Block 1: Module Declaration ───

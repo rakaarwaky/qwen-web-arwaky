@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_jobs_vo import JobRequest, JobResponse
+from modules.jobs.src.taxonomy_jobs_vo import JobRequest, JobResponse
 
 
 class IJobManagerAggregate(ABC):

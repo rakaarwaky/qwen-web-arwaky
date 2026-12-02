@@ -28,11 +28,11 @@ from modules.cli.src.surface_cli_json_hook import (
     _fail_json,
     status_glyph,
 )
+from modules.session.src.taxonomy_session_vo import SessionRequest, SessionResponse
 from modules.shared.src.utility_core_env import login_wait_seconds
-from modules.shared.src.taxonomy_session_vo import SessionRequest, SessionResponse
 
 if TYPE_CHECKING:
-    from modules.shared.src.contract_session_aggregate import ISessionAggregate
+    from modules.session.src.contract_session_aggregate import ISessionAggregate
 
 #: ``list`` / ``status`` share the leading ID / Name / Status columns; the
 #: per-column floors keep short cells readable when the terminal is narrow.

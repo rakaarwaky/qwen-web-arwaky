@@ -17,9 +17,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse, PromptVerb
 from modules.root_cli_main_entry import _build_config, _dispatch
-from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse, PromptVerb
 
 #: ``ResponseText`` is a transparent NewType over ``str``.
 PromptResponseText = str

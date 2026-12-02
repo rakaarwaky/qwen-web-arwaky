@@ -10,6 +10,7 @@ import time
 
 from playwright.sync_api import Error, Page
 
+from modules.prompt.src.contract_prompt_protocol import ISendProtocol
 from modules.shared.src.taxonomy_core_constant import (
     PARSE_FAST_PHASE_SEC,
     PARSE_POLL_FAST_MS,
@@ -29,7 +30,6 @@ from modules.shared.src.taxonomy_core_vo import (
 from modules.shared.src.utility_dom_helper import click_send
 from modules.shared.src.utility_dom_query import count_messages, count_user_messages, latest_message_text
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_prompt_protocol import ISendProtocol
 
 log = get_logger("capabilities_send_dispatcher")
 

@@ -22,7 +22,7 @@ from textual.css.query import NoMatches
 from textual.widgets import Button, Label, TabbedContent
 
 from modules.shared.src.taxonomy_core_constant import STATUS_GLYPHS
-from modules.shared.src.taxonomy_swarm_vo import SwarmRequest
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest
 from modules.tui.src.surface_tui_component import QwenTuiLogHandler, QwenTuiRichLog
 from modules.tui.src.surface_tui_css_view import _COLORS, THEME
 

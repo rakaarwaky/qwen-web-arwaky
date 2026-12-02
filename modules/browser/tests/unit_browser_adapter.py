@@ -27,7 +27,6 @@ from modules.browser.src.capabilities_browser_model_policy import BrowserModelPo
 from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
 from modules.shared.src import AuthRequiredError, LifecycleEmitter
 from modules.shared.src import utility_browser_session_check as session_check_util
-from modules.shared.src.utility_browser_session_check import _in_page_expiry_banner_visible
 from modules.shared.src import utility_dom_helper as dom_helper
 from modules.shared.src.taxonomy_core_event import (
     EVENT_LOGIN_VERIFIED,
@@ -36,6 +35,7 @@ from modules.shared.src.taxonomy_core_event import (
     EVENT_WEB_LOADED,
 )
 from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_browser_session_check import _in_page_expiry_banner_visible
 
 
 def _make_orchestrator() -> BrowserOrchestrator:

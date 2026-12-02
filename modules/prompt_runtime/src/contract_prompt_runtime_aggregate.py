@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.shared.src.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
+from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import RuntimeRequest, RuntimeResponse
 
 
 class IPromptRuntimeAggregate(ABC):

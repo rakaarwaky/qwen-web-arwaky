@@ -23,8 +23,8 @@ from modules.cli.src.surface_cli_jobs_command import handle_jobs_command
 from modules.cli.src.surface_cli_observability_command import handle_observability_command
 from modules.cli.src.surface_cli_run_command import dispatch_run
 from modules.cli.src.surface_cli_swarm_command import handle as handle_swarm_command
-from modules.shared.src.taxonomy_session_vo import SessionList, SessionResponse, SessionStatus
-from modules.shared.src.taxonomy_swarm_vo import SwarmResponse
+from modules.session.src.taxonomy_session_vo import SessionList, SessionResponse, SessionStatus
+from modules.swarm.src.taxonomy_swarm_vo import SwarmResponse
 
 EXPECTED_KEYS = {"success", "message", "error_code"}
 
@@ -270,9 +270,9 @@ def test_run_dispatch_forced_failure_is_the_fixed_envelope() -> None:
     than _fail_json, so this pins the exact keys (success/message/error_code)
     for a forced cli-422 processing failure without converting dispatch_run.
     """
+    from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+    from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
     from modules.shared.src.taxonomy_core_vo import AppConfig, PromptText
-    from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
-    from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 
     class _FailingPrompt(IPromptAggregate):
         def execute(self, request: PromptRequest) -> PromptResponse:

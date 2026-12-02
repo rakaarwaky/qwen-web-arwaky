@@ -14,13 +14,13 @@ import sys
 from modules.shared.src.taxonomy_core_constant import DEFAULT_PACKAGE_NAME
 from modules.shared.src.taxonomy_core_vo import ForceFlag, UpdateStepResult
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_update_protocol import IUpdateUpgradeProtocol
-from modules.shared.src.utility_update_chromium import chromium_present, purge_chromium_cache
-from modules.shared.src.utility_update_github import resolve_github_pinned_url
-from modules.shared.src.utility_update_refusal import refuse_unverified_install
-from modules.shared.src.utility_update_source import read_source_version, resolve_editable_source_dir
-from modules.shared.src.utility_update_subprocess import run_subprocess, tail
-from modules.shared.src.utility_update_version import compare_versions
+from modules.update.src.contract_update_protocol import IUpdateUpgradeProtocol
+from modules.update.src.utility_update_chromium import chromium_present, purge_chromium_cache
+from modules.update.src.utility_update_github import resolve_github_pinned_url
+from modules.update.src.utility_update_refusal import refuse_unverified_install
+from modules.update.src.utility_update_source import read_source_version, resolve_editable_source_dir
+from modules.update.src.utility_update_subprocess import run_subprocess, tail
+from modules.update.src.utility_update_version import compare_versions
 
 log = get_logger("capabilities_update_upgrade")
 

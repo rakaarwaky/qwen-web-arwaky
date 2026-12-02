@@ -19,6 +19,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
+from modules.jobs.src.taxonomy_jobs_vo import JobCount
 from modules.shared.src.taxonomy_core_vo import (
     JobId,
     JobLimit,
@@ -29,7 +30,6 @@ from modules.shared.src.taxonomy_core_vo import (
     ResultText,
     StatusRecordVO,
 )
-from modules.shared.src.taxonomy_jobs_vo import JobCount
 
 
 class IJobStorageProtocol(ABC):

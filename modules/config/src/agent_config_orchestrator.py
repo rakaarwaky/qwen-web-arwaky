@@ -12,9 +12,8 @@ from __future__ import annotations
 
 from typing import cast
 
-from modules.shared.src.taxonomy_core_vo import AppConfig, FilePath, SlotRunPlan
-from modules.shared.src.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.contract_config_protocol import (
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.config.src.contract_config_protocol import (
     IConfigCapacityProtocol,
     IConfigEnvironmentProtocol,
     IConfigPathResolverProtocol,
@@ -22,7 +21,8 @@ from modules.shared.src.contract_config_protocol import (
     IConfigValidatorProtocol,
     IWorkspaceProtocol,
 )
-from modules.shared.src.taxonomy_config_vo import ConfigRequest, ConfigResponse
+from modules.config.src.taxonomy_config_vo import ConfigRequest, ConfigResponse
+from modules.shared.src.taxonomy_core_vo import AppConfig, FilePath, SlotRunPlan
 from modules.shared.src.utility_config_app_factory import build_app_config
 
 __all__ = ["ConfigOrchestrator"]

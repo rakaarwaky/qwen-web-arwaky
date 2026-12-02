@@ -38,7 +38,7 @@ def _make_orchestrator() -> BrowserOrchestrator:
 
 _adapter = _make_orchestrator()
 from modules.session.src.agent_session_orchestrator import SessionOrchestrator
-from modules.shared.src.taxonomy_session_vo import SessionRequest
+from modules.session.src.taxonomy_session_vo import SessionRequest
 
 #: Seconds added to the Chromium epoch to produce a future expiry.
 _FUTURE_EXPIRY_OFFSET_SEC: int = 3600

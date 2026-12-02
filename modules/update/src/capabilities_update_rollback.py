@@ -17,11 +17,11 @@ from pathlib import Path
 
 from modules.shared.src.taxonomy_core_vo import ForceFlag, UpdateStepResult, VersionString
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_update_protocol import IUpdateRollbackProtocol, IUpdateUpgradeProtocol
-from modules.shared.src.utility_update_github import resolve_github_pinned_url
-from modules.shared.src.utility_update_refusal import refuse_unverified_install
-from modules.shared.src.utility_update_source import resolve_editable_source_dir
-from modules.shared.src.utility_update_subprocess import run_subprocess, tail
+from modules.update.src.contract_update_protocol import IUpdateRollbackProtocol, IUpdateUpgradeProtocol
+from modules.update.src.utility_update_github import resolve_github_pinned_url
+from modules.update.src.utility_update_refusal import refuse_unverified_install
+from modules.update.src.utility_update_source import resolve_editable_source_dir
+from modules.update.src.utility_update_subprocess import run_subprocess, tail
 
 log = get_logger("capabilities_update_rollback")
 

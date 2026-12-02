@@ -25,6 +25,15 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
+from modules.config.src.taxonomy_config_vo import (
+    CapacityReport,
+    ConfigIssues,
+    HealthProbeRecords,
+    ModelName,
+    ResolvedConfigPaths,
+    SandboxReport,
+    WorkerCount,
+)
 from modules.shared.src.taxonomy_core_vo import (
     AppConfig,
     BatchPromptOutcome,
@@ -35,15 +44,6 @@ from modules.shared.src.taxonomy_core_vo import (
     SlotInputValue,
     SlotRunPlan,
     TimeoutSec,
-)
-from modules.shared.src.taxonomy_config_vo import (
-    CapacityReport,
-    ConfigIssues,
-    HealthProbeRecords,
-    ModelName,
-    ResolvedConfigPaths,
-    SandboxReport,
-    WorkerCount,
 )
 
 

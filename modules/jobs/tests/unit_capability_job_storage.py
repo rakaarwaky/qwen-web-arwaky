@@ -11,6 +11,8 @@ import pytest
 
 from modules.jobs.src.agent_job_orchestrator import AgentJobOrchestrator
 from modules.jobs.src.capabilities_job_storage import JobStorage
+from modules.jobs.src.taxonomy_jobs_vo import JobRequest
+from modules.prompt.src.taxonomy_prompt_vo import PromptResponse
 from modules.shared.src.taxonomy_core_constant import JOB_HEARTBEAT_LEASE_SEC
 from modules.shared.src.taxonomy_core_entity import CircuitBreaker
 from modules.shared.src.taxonomy_core_event import (
@@ -24,8 +26,6 @@ from modules.shared.src.taxonomy_core_vo import (
     ResponseText,
     WindowSec,
 )
-from modules.shared.src.taxonomy_jobs_vo import JobRequest
-from modules.shared.src.taxonomy_prompt_vo import PromptResponse
 
 
 def _submit_file(

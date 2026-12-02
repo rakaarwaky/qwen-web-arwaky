@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from modules.shared.src.taxonomy_update_vo import UpdateRequest
 from modules.update.src.agent_update_orchestrator import UpdateOrchestrator
+from modules.update.src.taxonomy_update_vo import UpdateRequest
 
 
 def _orchestrator() -> tuple[UpdateOrchestrator, dict[str, MagicMock]]:

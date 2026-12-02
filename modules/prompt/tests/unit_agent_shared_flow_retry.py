@@ -16,12 +16,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
+from modules.prompt.src.taxonomy_prompt_vo import StreamVerdict
 from modules.shared.src.taxonomy_core_constant import MAX_ATTEMPTS
 from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError
 from modules.shared.src.taxonomy_core_event import PIPELINE_EVENT_SEQUENCE, STANDARD_PROMPT_EVENTS
 from modules.shared.src.taxonomy_core_vo import AppConfig, MessageCount, ResponseText, TimeoutSec
 from modules.shared.src.utility_dom_helper import setup_lifecycle_state
-from modules.shared.src.taxonomy_prompt_vo import StreamVerdict
 
 
 def _make_cfg() -> AppConfig:

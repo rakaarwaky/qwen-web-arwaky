@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 from modules.session.src.capabilities_session_rotator import SessionRotator
-from modules.shared.src.taxonomy_session_vo import (
+from modules.session.src.taxonomy_session_vo import (
     RotatorRequest,
     SessionHealthResult,
     SessionInfo,

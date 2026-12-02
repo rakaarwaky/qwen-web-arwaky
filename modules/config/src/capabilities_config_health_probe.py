@@ -22,6 +22,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from modules.config.src.contract_config_protocol import IConfigHealthProbeProtocol
+from modules.config.src.taxonomy_config_vo import HealthProbeRecord, HealthProbeRecords
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.session.src.taxonomy_session_vo import SessionRequest
 from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_OUTPUT,
     LOCAL_WS_DIR,
@@ -35,12 +39,8 @@ from modules.shared.src.utility_core_env import (
     unknown_env_vars,
     validate_env,
 )
-from modules.shared.src.contract_config_protocol import IConfigHealthProbeProtocol
-from modules.shared.src.taxonomy_config_vo import HealthProbeRecord, HealthProbeRecords
-from modules.shared.src.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.taxonomy_session_vo import SessionRequest
-from modules.shared.src.contract_update_protocol import ISmokeGate
-from modules.shared.src.utility_update_chromium import playwright_browsers_path
+from modules.update.src.contract_update_protocol import ISmokeGate
+from modules.update.src.utility_update_chromium import playwright_browsers_path
 
 
 # ─── Block 1: Module Declaration ───
@@ -154,7 +154,7 @@ def _check_chromium() -> dict[str, Any]:
 
     A cache hit or a trusted system binary is enough for the common path.
     """
-    from modules.shared.src.utility_update_browser_binary import find_chrome_binary
+    from modules.browser.src.utility_update_browser_binary import find_chrome_binary
 
     trusted_binary = find_chrome_binary()
     browsers_dir = playwright_browsers_path()

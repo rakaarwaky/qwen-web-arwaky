@@ -11,6 +11,18 @@ from pathlib import Path
 
 from playwright.sync_api import Page
 
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
+from modules.prompt.src.contract_prompt_protocol import (
+    IInjectionProtocol,
+    IPromptFlowProtocol,
+    ISaverProtocol,
+    ISendProtocol,
+    IStreamProtocol,
+)
+from modules.prompt.src.taxonomy_prompt_vo import ExtractionVerdict, PromptResponse, StreamVerdict
+from modules.prompt.src.utility_core_prompt import strip_input_from_output
+from modules.prompt.src.utility_core_retry_budget import resolve_dispatch_retry_budget
+from modules.prompt.src.utility_error_mapping import to_error_response
 from modules.shared.src.taxonomy_core_constant import MAX_ATTEMPTS, RETRY_BASE_DELAY_SEC
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter, LifecycleState
 from modules.shared.src.taxonomy_core_error import (
@@ -36,20 +48,8 @@ from modules.shared.src.taxonomy_core_vo import (
     SenderConfig,
     TimeoutSec,
 )
-from modules.shared.src.utility_core_prompt import strip_input_from_output
-from modules.shared.src.utility_core_retry_budget import resolve_dispatch_retry_budget
 from modules.shared.src.utility_dom_query import latest_message_text, partial_text_after_stream_cut
-from modules.shared.src.utility_error_mapping import to_error_response
 from modules.shared.src.utility_io_writer import save_orchestrator_output
-from modules.shared.src.contract_logging_protocol import IObservabilityProtocol
-from modules.shared.src.contract_prompt_protocol import (
-    IInjectionProtocol,
-    IPromptFlowProtocol,
-    ISaverProtocol,
-    ISendProtocol,
-    IStreamProtocol,
-)
-from modules.shared.src.taxonomy_prompt_vo import ExtractionVerdict, PromptResponse, StreamVerdict
 
 
 # ─── Block 1: Module Declaration ───

@@ -13,11 +13,28 @@ from pathlib import Path
 
 from playwright.sync_api import Page
 
-from modules.shared.src.contract_browser_protocol import (
+from modules.browser.src.contract_browser_protocol import (
     IBrowserDiagnosticsProtocol,
     IBrowserLifecycleProtocol,
     IBrowserNavigationProtocol,
 )
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
+from modules.prompt.src.contract_prompt_protocol import (
+    IDirectPromptProtocol,
+    IInjectionProtocol,
+    IPromptFlowProtocol,
+    ISaverProtocol,
+    ISendProtocol,
+    IStreamProtocol,
+    LifecycleObserver,
+)
+from modules.prompt.src.taxonomy_prompt_vo import (
+    PromptRequest,
+    PromptResponse,
+    StreamVerdict,
+)
+from modules.prompt.src.utility_core_path import cleanup_empty_dirs
+from modules.prompt.src.utility_error_mapping import to_error_response
 from modules.shared.src.taxonomy_core_constant import DIRECT_PROMPT_STEM
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter, LifecycleState
 from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError, StuckDetectedError
@@ -36,26 +53,9 @@ from modules.shared.src.taxonomy_core_vo import (
     RunId,
     TimeoutSec,
 )
-from modules.shared.src.utility_core_path import cleanup_empty_dirs
-from modules.shared.src.utility_dom_helper import setup_lifecycle_state
-from modules.shared.src.utility_error_mapping import to_error_response
-from modules.shared.src.utility_io_writer import save_orchestrator_output
 from modules.shared.src.utility_config_app_factory import build_app_config, resolve_pipeline_output_path
-from modules.shared.src.contract_logging_protocol import IObservabilityProtocol
-from modules.shared.src.contract_prompt_protocol import (
-    IDirectPromptProtocol,
-    IInjectionProtocol,
-    IPromptFlowProtocol,
-    ISaverProtocol,
-    ISendProtocol,
-    IStreamProtocol,
-    LifecycleObserver,
-)
-from modules.shared.src.taxonomy_prompt_vo import (
-    PromptRequest,
-    PromptResponse,
-    StreamVerdict,
-)
+from modules.shared.src.utility_dom_helper import setup_lifecycle_state
+from modules.shared.src.utility_io_writer import save_orchestrator_output
 
 
 # ─── Block 1: Module Declaration ───

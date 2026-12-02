@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.contract_swarm_protocol import (
+from modules.swarm.src.contract_swarm_protocol import (
     ISwarmProgressProtocol,
     ISwarmRegistryProtocol,
 )
-from modules.shared.src.taxonomy_swarm_vo import SwarmId, SwarmSnapshot
+from modules.swarm.src.taxonomy_swarm_vo import SwarmId, SwarmSnapshot
 
 log = logging.getLogger(__name__)
 

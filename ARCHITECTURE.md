@@ -493,7 +493,7 @@ project-root/
 
 ### Member Types
 
-### AES701 — Shared Folder Purity
+### AES701 — Shared-Crate Purity
 
 ### AES702 — Feature Folder Health
 

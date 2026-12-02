@@ -24,13 +24,12 @@ from playwright.sync_api import (
     Page,
 )
 
-from modules.shared.src.contract_browser_protocol import (
+from modules.browser.src.contract_browser_protocol import (
     IBrowserLifecycleProtocol,
     IBrowserModelPolicyProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.utility_browser_model_target import target_model
-from modules.shared.src.utility_browser_session_check import assert_on_chat_page
+from modules.browser.src.utility_browser_model_target import target_model
 from modules.shared.src.taxonomy_core_constant import (
     CHAT_URL,
     NAVIGATION_LOAD_TIMEOUT_MS,
@@ -50,6 +49,7 @@ from modules.shared.src.taxonomy_core_event import (
     EVENT_WEB_LOADED,
 )
 from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_browser_session_check import assert_on_chat_page
 from modules.shared.src.utility_dom_helper import click_first_visible_enabled
 from modules.shared.src.utility_logger_factory import get_logger
 

@@ -12,12 +12,12 @@ from pathlib import Path
 import pytest
 
 from modules.prompt_runtime.src.capabilities_file_uploader import FileUploader
-from modules.shared.src import FileValidationError
-from modules.shared.src.utility_core_validation import (
+from modules.prompt_runtime.src.utility_core_validation import (
     MAX_ATTACHMENT_SIZE_BYTES,
     SUPPORTED_ATTACHMENT_EXTENSIONS,
     validate_file,
 )
+from modules.shared.src import FileValidationError
 
 
 class TestAttachmentBoundaryMatrix:

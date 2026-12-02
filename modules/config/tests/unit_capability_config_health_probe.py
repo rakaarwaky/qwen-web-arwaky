@@ -16,9 +16,9 @@ from modules.config.src.capabilities_config_health_probe import (
     ConfigHealthProbe,
     build_smoke_gate,
 )
-from modules.shared.src.taxonomy_config_vo import HealthProbeRecord
-from modules.shared.src.taxonomy_session_vo import SessionList, SessionResponse
-from modules.shared.src.contract_update_protocol import ISmokeGate
+from modules.config.src.taxonomy_config_vo import HealthProbeRecord
+from modules.session.src.taxonomy_session_vo import SessionList, SessionResponse
+from modules.update.src.contract_update_protocol import ISmokeGate
 
 
 def _pool_aggregate(*, with_healthy_session: bool = False) -> MagicMock:

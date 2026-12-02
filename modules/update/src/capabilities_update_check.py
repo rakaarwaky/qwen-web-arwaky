@@ -17,10 +17,10 @@ from modules.shared.src.taxonomy_core_constant import (
 from modules.shared.src.taxonomy_core_vo import UpdateCheckResult, VersionString
 from modules.shared.src.utility_core_version import get_package_version
 from modules.shared.src.utility_logger_factory import get_logger
-from modules.shared.src.contract_update_protocol import IUpdateCheckProtocol
-from modules.shared.src.utility_update_github import github_repo_name
-from modules.shared.src.utility_update_subprocess import run_pip_show
-from modules.shared.src.utility_update_version import compare_versions
+from modules.update.src.contract_update_protocol import IUpdateCheckProtocol
+from modules.update.src.utility_update_github import github_repo_name
+from modules.update.src.utility_update_subprocess import run_pip_show
+from modules.update.src.utility_update_version import compare_versions
 
 log = get_logger("capabilities_update_check")
 

@@ -18,21 +18,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
-from modules.shared.src.contract_browser_protocol import (
+from modules.browser.src.contract_browser_protocol import (
     IBrowserLifecycleProtocol,
     IBrowserNavigationProtocol,
 )
-from modules.shared.src.utility_browser_session_check import check_session
-from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT, SESSIONS_DIR
-from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
-from modules.shared.src.taxonomy_core_error import QwenCliError
-from modules.shared.src.taxonomy_core_vo import AppConfig
-from modules.shared.src.utility_core_env import login_wait_seconds
-from modules.shared.src.utility_core_session_backup import take_snapshot
-from modules.shared.src.utility_config_app_factory import build_app_config
-from modules.shared.src.contract_logging_protocol import IObservabilityProtocol
-from modules.shared.src.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.contract_session_protocol import (
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.session.src.contract_session_protocol import (
     ISessionBraveDiscoveryProtocol,
     ISessionLimitCheckerProtocol,
     ISessionLoginCheckerProtocol,
@@ -40,7 +32,7 @@ from modules.shared.src.contract_session_protocol import (
     ISessionRenewalProtocol,
     ISessionRotatorProtocol,
 )
-from modules.shared.src.taxonomy_session_vo import (
+from modules.session.src.taxonomy_session_vo import (
     HealthReason,
     RotatorRequest,
     SessionHealthResult,
@@ -51,6 +43,14 @@ from modules.shared.src.taxonomy_session_vo import (
     SessionResponse,
     SessionStatus,
 )
+from modules.session.src.utility_core_session_backup import take_snapshot
+from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT, SESSIONS_DIR
+from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_browser_session_check import check_session
+from modules.shared.src.utility_config_app_factory import build_app_config
+from modules.shared.src.utility_core_env import login_wait_seconds
 
 
 class SessionOrchestrator(ISessionAggregate):

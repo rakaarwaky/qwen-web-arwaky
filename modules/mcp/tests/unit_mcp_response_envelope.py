@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from modules.jobs.src.taxonomy_jobs_vo import JobResponse
 from modules.mcp.src.surface_mcp_tool_command import (
     RESULT_TRUST_UNTRUSTED_MODEL_OUTPUT,
     SECURITY_NOTICE_CONTENT_NOT_INSTRUCTIONS,
@@ -22,10 +23,9 @@ from modules.mcp.src.surface_mcp_tool_command import (
     STATUS_SUCCESS,
     McpToolCommand,
 )
+from modules.prompt.src.taxonomy_prompt_vo import PromptResponse
 from modules.shared.src.taxonomy_core_error import JobQueueFullError, RateLimitError
 from modules.shared.src.taxonomy_core_vo import ErrorReason, JobRecord, ResponseText
-from modules.shared.src.taxonomy_jobs_vo import JobResponse
-from modules.shared.src.taxonomy_prompt_vo import PromptResponse
 
 
 def _job_record(**overrides) -> JobRecord:

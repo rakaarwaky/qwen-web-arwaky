@@ -5,14 +5,14 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 
-from modules.shared.src.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.taxonomy_prompt_vo import PromptRequest, PromptText
-from modules.shared.src.contract_session_protocol import (
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptText
+from modules.session.src.contract_session_protocol import (
     ISessionLimitCheckerProtocol,
     ISessionManagerProtocol,
     ISessionRotatorProtocol,
 )
-from modules.shared.src.taxonomy_session_vo import (
+from modules.session.src.taxonomy_session_vo import (
     RotatorRequest,
     RotatorResponse,
     SessionId,
