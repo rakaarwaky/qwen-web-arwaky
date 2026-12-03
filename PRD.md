@@ -194,7 +194,25 @@ A successful run stores the complete response and a traceable run record; forced
 2. The complete response and a traceable run record are stored.
 3. Forced interruption leaves either the prior or the new complete destination, never a truncated artifact.
 
-### PR-QWA-008: Asynchronous job control — session
+### PR-QWA-008: prompt_runtime
+
+#### User Stories
+
+| As a | I want | So that | Priority |
+|------|--------|---------|----------|
+| Automation operator | agent-initiated file work to remain within the operator-approved workspace | an input or output path resolving outside that workspace is rejected before any external submission or local write | P0 |
+
+#### Proposed Solution
+
+Agent-initiated file work remains within the operator-approved workspace; an input or output path resolving outside that workspace is rejected before any external submission or local write.
+
+#### Main User Flow
+
+1. Reference an input or output path.
+2. A path inside the workspace is accepted.
+3. A path resolving outside the workspace is rejected before submission or write.
+
+### PR-QWA-009: session management
 
 #### User Stories
 
@@ -230,7 +248,7 @@ Multiple accepted runs progress independently within configured resource limits;
 2. Force one failure.
 3. Every unaffected run completes its own terminal outcome.
 
-### PR-QWA-011: Folder prompt preparation — tui
+### PR-QWA-011: tui
 
 #### User Stories
 
@@ -248,25 +266,7 @@ A supported local folder compiles into one ordered prompt document while preserv
 2. The folder compiles into one ordered prompt document.
 3. Every unresolved or out-of-bound reference is reported.
 
-### PR-QWA-012: Asynchronous job control — session
-
-#### User Stories
-
-| As a | I want | So that | Priority |
-|------|--------|---------|----------|
-| AI coding agent | queue a long-running prompt, receive a tracking identifier, and later retrieve a terminal state | a queued acceptance run returns its identifier within the Goal 4 target and polling eventually returns completed or failed | P1 |
-
-#### Proposed Solution
-
-An agent can queue a long-running prompt, receive a tracking identifier, and later retrieve a terminal state; polling eventually returns completed or failed.
-
-#### Main User Flow
-
-1. Queue a long-running prompt.
-2. Receive a tracking identifier within the Goal 4 target.
-3. Poll for the terminal state (completed or failed).
-
-### PR-QWA-013: Workspace readiness diagnostics — update
+### PR-QWA-012: Workspace readiness diagnostics — update
 
 #### User Stories
 

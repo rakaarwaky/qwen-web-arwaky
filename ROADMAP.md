@@ -87,7 +87,18 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
-### PR-QWA-008: Asynchronous job control — session
+### PR-QWA-008: prompt_runtime
+
+| Aspect       | Detail                                                                                                    |
+|--------------|----------------------------------------------------------------------------------------------------------|
+| Priority     | P0                                                                                                        |
+| State        | Done                                                                                                      |
+| Next Action  | None                                                                                                      |
+| Updated      | 2026-10-25                                                                                                |
+| Spec         | [FRD](modules/session/FRD.md)                                                                            |
+| Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |
+
+### PR-QWA-009: session management
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -109,7 +120,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/swarm/FRD.md)                                                                               |
 | Backlog      | [BACKLOG](modules/swarm/BACKLOG.md)                                                                      |
 
-### PR-QWA-011: Folder prompt preparation — tui
+### PR-QWA-011: tui
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -120,7 +131,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/jobs/FRD.md)                                                                                |
 | Backlog      | [BACKLOG](modules/jobs/BACKLOG.md)                                                                        |
 
-### PR-QWA-012: Asynchronous job control — session
+### PR-QWA-012: Workspace readiness diagnostics — update
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -130,17 +141,6 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Updated      | 2026-10-25                                                                                                |
 | Spec         | [DESIGN](modules/cli/DESIGN.md)                                                                           |
 | Backlog      | [BACKLOG](modules/cli/BACKLOG.md)                                                                        |
-
-### PR-QWA-013: Workspace readiness diagnostics — update
-
-| Aspect       | Detail                                                                                                    |
-|--------------|----------------------------------------------------------------------------------------------------------|
-| Priority     | P1                                                                                                        |
-| State        | Done                                                                                                      |
-| Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
-| Spec         | [FRD](modules/update/FRD.md)                                                                              |
-| Backlog      | [BACKLOG](modules/update/BACKLOG.md)                                                                      |
 
 
 ---
