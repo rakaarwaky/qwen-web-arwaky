@@ -95,6 +95,181 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - test(cli): `contract_json_envelope.py` — the fixed-key `{success, message, error_code}` envelope for one forced failure per jobs verb and per `--json` surface, plus a healthy-doctor JSON run pinned at exit 0.
 - test(cli): `unit_surface_cli_doctor_sandbox.py` — sandbox-detection branches, the env-flag precedence matrix, and the `--deep` / `QWEN_DOCTOR_DEEP` alias.
 
+
+### Added (since the v6.6.0 prep commit)
+
+- feat(jobs): default folder-compiler boundary to git repo root
+- feat(cli): add qwa folder <path> subcommand for folder-to-markdown compilation
+- feat(session): source login sessions from Brave browser profiles
+- feat(swarm,shared): concurrency clamp, session shortfall, progress envelope, rate-limiter spec (#668, #665, #664, #661)
+- feat(prompt): implement retry budget coordinated with CONFIG-02 (#652)
+- feat(browser): add binary-trust ownership refusal acceptance test (#649) (#695)
+- feat(config): fallback to single-worker capacity ceiling when no usable memory is reported (#662) (#700)
+- feat: implement file locking for swarm manifest writes (ARCH-2-002) (#633)
+- feat(install): enforce strict immutable XDG installation policy (#598)
+- feat(init): manage .qwen-web-arwaky/ via self-contained nested .gitignore (#585)
+- feat(tui): replace flask (⚗) test button with 🧪 icon for test button
+- feat(tui): icon-only session action buttons wired to CLI logic (#565)
+- feat(session): auto-renew expired auth-session via refresh_token warm-up
+- feat(session): implement real browser-based SessionHealthChecker ping
+- feat(session): detect in-page session-expired banners and emit EVENT_SESSION_EXPIRED
+- feat(tui): add headless toggle buttons to Chat and Swarm pages
+- feat(tui): add headless toggle buttons to Chat and Swarm pages
+- feat(cli): expose all agent/capability features on CLI + TUI surfaces
+- feat(session): multi-account login, per-account profiles, consolidated session agent
+- feat(session): migrate session storage to XDG per-account layout
+### Fixed (since the v6.6.0 prep commit)
+
+- fix(shared): keep Python import parser on one line
+- fix(install): sync uv-tool runtime so PATH install matches checkout
+- fix(lint): align AES603/AES706 docs with lint-arwaky-cli v3.16.0
+- Aesfix
+- docs: align BACKLOG row IDs to FRD FR-IDs (#773)
+- fix(session): add cross-user session-dir permission repair and advance SESSION-03 to Done (#760, #765)
+- fix(config): advance CONFIG-01 to Done with multi-fault finding acceptance evidence (#759, #764)
+- fix(swarm): advance SWARM-01/02/03 to Done with clamp, progress-envelope, and shortfall evidence (#761, #762, #763) (#766)
+- fix(docs): demote off-contract H2s in CONTRIBUTING.md and ROADMAP.md
+- fix(docs): repair AES606 table columns in BACKLOG/ROADMAP tables (#648)
+- fix(docs): repair AES606 table columns in BACKLOG/ROADMAP tables
+- fix(docs): repair table separator column counts after Health removal (#647)
+- fix(docs): remove Health column and vocabulary from module BACKLOG and ROADMAP docs (#645)
+- fix(logging,tui): ARCH-3-001 debounce MetricsCounter + ARCH-4-002 TUI package rename (#641)
+- fix(session,config): enforce 0700 on session-bearing directories (ISSUE-001) (#639)
+- fix(tui): rename TUI package to qwen-web-arwaky-tui (ARCH-4-002)
+- fix(logging): debounce MetricsCounter persistence (ARCH-3-001)
+- fix(tui): route prompt-pill files through the file pipeline and close delete/tab state races
+- fix(modules): implement 15 System-Analyst audit findings
+- fix(prompt): remediate prompt feature backend contract violations and concurrency defects
+- fix(prompt): separate .meta.json sidecars from the output folder and stop tmp* direct-prompt names (#618)
+- fix(prompt): separate meta sidecars and stop tmp* direct-prompt names (#617)
+- fix(tui): pass headless toggle to swarm legs (#616)
+- fix(session): FRD verb parity, persistence integrity, backup-guard acceptance
+- fix(cli): standardize JSON envelope, doctor pool truth, and session --json
+- fix(tui): remove bubble chat transcript from the Chat console (#611)
+- fix(session): resolve pool profile instead of empty default session (#610)
+- fix(jobs): skip test and benches dirs in folder attachments
+- fix(root): inject session aggregate and pool manager the TUI requires
+- fix(tui): drop the Event/System log toggle from Chat and Swarm consoles
+- fix(tui): include TUI CSS stylesheets in package-data
+- fix(init): wire qwa init through config aggregate (#592)
+- fix(install): stop creating legacy qwen_session XDG dir; target sessions/default (#584)
+- fix(tui): pick a template, hit Send → load the full template body (#583)
+- fix(shared): match prompt-template roles on human-typed variants (#581)
+- fix(tui): route the Attach pill through the attachment pipeline
+- fix(scripts): real_tests.py — use installed CLI entry, drop bogus --headless on swarm, check real swarm run dir (#575)
+- Merge pull request #574 from rakaarwaky/rakaarwaky/add-session-button-login
+- fix(tui): remove legacy SessionSetupScreen, route login to name dialog
+- fix(tui): route the ADD SESSION button to the name dialog + login
+- fix(tui): center all dialog pop-ups, fix modal titles rendering blank
+- fix(tui): route Swarm Browse chip press to the swarm button handler
+- fix(tui): center all dialog pop-ups, fix modal titles rendering blank
+- test(session): stop leaking fake profiles into the real sessions.json (#569)
+- fix(tui): center the session-delete confirmation dialog
+- fix(lint): shared feature subfolders + Swarm registry seams (AES201/403/404/702)
+- fix(session): login verb must always open the headed browser (#564)
+- fix(session): gate login fast-path on live auth cookie; TUI health-checker gets browser seam
+- fix(session): pass BrowserAdapter to session health probe (#562)
+- fix(browser): reject headless-shell binary for headful login
+- fix(session): demote best-effort validation log spam so login headful stays clear (#552)
+- fix(browser): headful login fallback to system Chrome when only headless-shell cached (#551)
+- fix(session): force headful browser on session login
+- fix(cli): thread the pool-session resolver through the TUI slot workers
+- fix(cli): thread session_resolver through attach and file-only pipelines (#547)
+- fix(cli): honor explicit -o output path exactly, extension or not
+- fix(config): honor an explicit -o output path in place
+- fix(cli): resolve a single-session pool for prompt commands
+- fix(prompt): emit EVENT_SESSION_EXPIRED after a failed dispatch that shows the in-page banner
+- fix(session): detect the live 'Token has expired' banner wording
+- fix(mergify): remove merge_protections block that deadlocks the check
+- fix(mergify): enable in-place checks, drop label gate
+- fix(mergify): gate on label=documentation, not the nonexistent label=docs
+- fix(mergify): replace invalid label regex with or: combinator
+- fix(cli): force login to run in a visible browser
+- fix(tui): extend session-check watchdog past model-verification time
+- fix(mergify): gate on per-matrix pytest check-run names
+- fix(tui): disable text selection in FilePickerModal and HelpScreen
+- fix(tui): restore per-slot headless buttons, keep CSS selector crash fix
+- fix(tui): remove per-slot headless buttons and fix toggle selector
+- fix(tui): remove dead .slot-config CSS class
+- fix(tui): overview ACTIVE ACCOUNTS tile counts session pool, not slot threads
+- fix(session): auto-discover profile dirs in load_pool
+- fix: implement issues 505-510 (UpdateVerb routing, lazy smoke gate, doctor surface injection, jobs contract dedup, IUpdateProtocol dedup)
+- fix(browser): lowercase ERR_FAILED in _NOISE_CONSOLE_PATTERNS
+- fix(session): remove has-text('Log in/Sign in/Sign up') from LOGIN_FORM_SELECTORS
+- fix(browser): demote chat_textarea_missing to info during navigate_to_chat
+- fix(browser): demote third-party tracking noise from WARNING to DEBUG
+- fix(tui): template picker shows all distinct role names, not shared heading
+### Changed (since the v6.6.0 prep commit)
+
+- chore(deps): bump sentry-sdk from 2.75.0 to 3.0.0 in the python group
+- chore(deps-ci): bump astral-sh/setup-uv from 10.3.3 to 10.4.0 in the actions group
+- chore(deps): bump the python group across 1 directory with 2 updates
+- chore(deps-ci): bump softprops/action-gh-release from 3.0.3 to 3.0.4 in the actions group
+- docs: fix AES603/AES706 for lint-arwaky-cli v3.17.0 (#794)
+- chore: remove stale root SKILL.md (#791)
+- chore(deps): bump the python group with 5 updates
+- chore(deps-ci): bump astral-sh/setup-uv from 10.3.2 to 10.3.3 in the actions group
+- refactor(prompt): split modules/prompt into prompt + prompt_runtime
+- chore(deps-ci): bump astral-sh/setup-uv (#775)
+- chore(deps): bump the python group with 2 updates (#776)
+- docs: align BACKLOG row IDs to FRD FR-IDs (#773)
+- docs(roadmap): sort Feature Roll-up rows by priority P0 up top, P2 bottom
+- docs(config,cli,jobs,logging,mcp): complete evidence cells (three-proof rule) (#755)
+- docs(update,session,prompt): complete evidence cells (three-proof rule)
+- docs(browser,shared,tui): complete evidence cells for BROWSER-01..03, SHARED-02, TUI-01
+- docs(roadmap,backlog): advance verified roll-ups to Done; close FR-orphan gaps
+- docs(browser): specify session-directory permission repair under cross-user launch (#651)
+- test(update): add postflight failure rollback acceptance test (#672) (#707)
+- test(browser): pin navigation retry selectors against regression (#653) (#696)
+- docs(update): define rollback acceptance criteria and close revalidation (#673)
+- test(logging): pin double-bootstrap handler idempotency (#660)
+- test(update): add rollback-ordering acceptance scenario (#666) (#705)
+- test(logging): add flush-completeness acceptance scenario (#659)
+- test(shared): verify session restore backup byte-identity acceptance (#663) (#701)
+- test(config): pin multi-fault finding completeness in one call (#656)
+- docs(roadmap): rework ROADMAP.md to the state template; fix prompt/session/jobs/tui roll-up states
+- docs(cli): close CLIC-01 surface boundary tracking (#671)
+- docs(mcp): reconcile async-tool documentation and complete consumer UAT (#670)
+- test(shared): pin DOM query helpers against captured transcript (#667) (#702)
+- docs(tui): rework DESIGN.md to aes-docs contract (#669)
+- docs(backlog): add FRD Ref column to 8 module backlogs (#673-#681)
+- docs(roadmap): align ROADMAP.md with the strict 4-H2 template
+- chore(history): move local main commits off the default-branch clone
+- docs(states): simplify state vocabulary to Ready, In Progress, In Review, Done
+- docs(states): simplify state vocabulary to Ready, In Progress, In Review, Done
+- refactor(capabilities): replace shared barrel imports with concrete modules (ARCH-4-003)
+- refactor(browser): extract SessionCheck into its own capability (ARCH-5-002) (#638)
+- refactor(tui): add QwenTuiAppLike protocol for mixin seams (ARCH-1-003) (#640)
+- chore(deps): bump playwright from 1.63.0 to 1.64.0 in the python group
+- refactor(config): move the doctor smoke gate into a Capabilities health probe (ISmokeGate) (#621)
+- docs: add Business Analyst review and issue plan
+- docs(tui): rework BACKLOG.md and DESIGN.md
+- docs(cli): rework BACKLOG.md and DESIGN.md per aes-docs templates (#595)
+- docs(mcp): rework BACKLOG.md and DESIGN.md per aes-docs templates (#593)
+- docs: tighten codegraph-style comment on init step 4 (#586)
+- refactor(shared): AES code-quality fixes across update/swarm/common/session
+- chore(deps): bump the python group with 5 updates (#579)
+- chore(deps-ci): bump astral-sh/setup-uv from 10.2.0 to 10.3.0 in the actions group
+- refactor(fixtures): replace legacy v5 samples with fast/slow fixture matrix (#576)
+- chore(tests): make tests/ a fixture-template root, move pytest to modules/*/tests/
+- test(session): stop leaking fake profiles into the real sessions.json (#569)
+- fix(lint): shared feature subfolders + Swarm registry seams (AES201/403/404/702)
+- refactor(docs): flatten plans/ and runbooks/ into docs/, move demo assets to assets/ (#559)
+- refactor(browser,session): clear the session↔browser boundary, single source of truth (#557)
+- refactor(tui): split TUI layer into modules/tui, keep modules/cli TUI-free (#556)
+- refactor(shared): move role templates to modules/shared/templates
+- refactor(session): focus session module on session handling only (#554)
+- refactor(update): split update capability into 4 FR protocol classes + 4 capabilities
+- refactor(tui): Settings pane is runtime overrides only
+- refactor(share): split contract_core_protocol.py into per-feature contract files
+- refactor(cli): standardize command tree, drop all legacy names
+- ci: test latest Python only (3.13)
+- chore(mergify): gate on 3.13 check run only
+- chore: remove .mcp.json and its dangling references
+- chore: add Mergify config and fix CI repo reference
+- docs: rebuild AGENTS.md and README.md to AES605 template shape
+- chore(deps): bump mcp from 2.2.0 to 2.3.0 in the python group
+- refactor(tui): consolidate template helper methods
 ## [6.5.0] - 2026-09-24
 
 ### Fixed
