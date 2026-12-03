@@ -517,22 +517,7 @@ project-root/
 | Surface | `crates/<name-surfaces>/` | `surface_*` | a surface folder | `DESIGN.md` + `BACKLOG.md` |
 | Shared | `crates/shared/` | `contract_*` + `taxonomy_*` + `utility_*` | the shared crate | `DATA.md` + `BACKLOG.md` |
 
-
-| Member Type | Example Path | Carries | Belongs in | Documents |
-| ----------- | ----------- | ------- | ---------- | --------- |
-| Features | `crates/<name-features>/` | `capabilities_*` + `agent_*_orchestrator` | a feature folder | `FRD.md` + `BACKLOG.md` |
-| Surface | `crates/<name-surfaces>/` | `surface_*` | a surface folder | `DESIGN.md` + `BACKLOG.md` |
-| Shared | `crates/shared/` | `contract_*` + `taxonomy_*` + `utility_*` | the shared crate | `DATA.md` + `BACKLOG.md` |
-
 ### AES701 — Shared-Crate Purity
-
-| Field | Value |
-| ----- | ----- |
-| Severity | MEDIUM (report) |
-| Fires when | The single flat `shared` crate (`<member>/shared/`) holds a `capabilities_*`, `agent_*`, or `surface_*` file (`shared_has_forbidden_files`), or lacks its DATA.md + BACKLOG.md doc pair (`shared_missing_doc_pair`) |
-| Scope | The single `shared/` folder under each member dir |
-| Fix | Move misplaced layer files to a feature or surface folder; add DATA.md and BACKLOG.md |
-
 
 | Field | Value |
 | ----- | ----- |
