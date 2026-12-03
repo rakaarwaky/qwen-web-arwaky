@@ -15,15 +15,15 @@ from typing import cast
 
 from playwright.sync_api import Page
 
-from modules.prompt_runtime.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from modules.prompt_runtime.src.contract_prompt_runtime_protocol import (
-    IRuntimeDoorProtocol,
-    IRuntimeInjectProtocol,
-    IRuntimePersistProtocol,
-    IRuntimeSendProtocol,
-    IRuntimeUploadProtocol,
-    IRuntimeWatchProtocol,
+from modules.prompt.src.contract_prompt_protocol import (
+    IInjectionProtocol,
+    ISaverProtocol,
+    ISendProtocol,
+    IStreamProtocol,
+    IUploadProtocol,
 )
+from modules.prompt_runtime.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
+from modules.prompt_runtime.src.contract_prompt_runtime_protocol import IRuntimeDoorProtocol
 from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import (
     RuntimeRequest,
     RuntimeResponse,
@@ -78,11 +78,11 @@ class PromptRuntimeOrchestrator(IPromptRuntimeAggregate):
 
     def __init__(
         self,
-        injector: IRuntimeInjectProtocol,
-        sender: IRuntimeSendProtocol,
-        streamer: IRuntimeWatchProtocol,
-        uploader: IRuntimeUploadProtocol,
-        saver: IRuntimePersistProtocol,
+        injector: IInjectionProtocol,
+        sender: ISendProtocol,
+        streamer: IStreamProtocol,
+        uploader: IUploadProtocol,
+        saver: ISaverProtocol,
         door: IRuntimeDoorProtocol | None = None,
     ) -> None:
         """Hold the one capability that serves each runtime verb.
