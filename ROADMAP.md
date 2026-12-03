@@ -87,7 +87,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
-### PR-QWA-008: prompt_runtime — safe local path boundaries
+### PR-QWA-008: prompt_runtime
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -98,7 +98,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/session/FRD.md)                                                                            |
 | Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |
 
-### PR-QWA-009: session — asynchronous job control
+### PR-QWA-009: session management
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -120,7 +120,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/swarm/FRD.md)                                                                               |
 | Backlog      | [BACKLOG](modules/swarm/BACKLOG.md)                                                                      |
 
-### PR-QWA-011: tui — folder prompt preparation
+### PR-QWA-011: tui
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
