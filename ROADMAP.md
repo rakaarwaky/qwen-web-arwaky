@@ -87,18 +87,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
-### PR-QWA-008: Safe local path boundaries — prompt_runtime
-
-| Aspect       | Detail                                                                                                    |
-|--------------|----------------------------------------------------------------------------------------------------------|
-| Priority     | P0                                                                                                        |
-| State        | Done                                                                                                      |
-| Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
-| Spec         | [FRD](modules/session/FRD.md)                                                                            |
-| Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |
-
-### PR-QWA-009: Asynchronous job control — session
+### PR-QWA-008: Asynchronous job control — session
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -131,7 +120,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Spec         | [FRD](modules/jobs/FRD.md)                                                                                |
 | Backlog      | [BACKLOG](modules/jobs/BACKLOG.md)                                                                        |
 
-### PR-QWA-012: Workspace readiness diagnostics — update
+### PR-QWA-012: Asynchronous job control — session
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
@@ -141,6 +130,17 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Updated      | 2026-10-25                                                                                                |
 | Spec         | [DESIGN](modules/cli/DESIGN.md)                                                                           |
 | Backlog      | [BACKLOG](modules/cli/BACKLOG.md)                                                                        |
+
+### PR-QWA-013: Workspace readiness diagnostics — update
+
+| Aspect       | Detail                                                                                                    |
+|--------------|----------------------------------------------------------------------------------------------------------|
+| Priority     | P1                                                                                                        |
+| State        | Done                                                                                                      |
+| Next Action  | None                                                                                                      |
+| Updated      | 2026-10-25                                                                                                |
+| Spec         | [FRD](modules/update/FRD.md)                                                                              |
+| Backlog      | [BACKLOG](modules/update/BACKLOG.md)                                                                      |
 
 
 ---

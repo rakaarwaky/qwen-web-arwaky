@@ -180,7 +180,7 @@ def test_orchestrator_refuses_target_when_guard_rejects(tmp_path: Path) -> None:
         patch.object(SessionOrchestrator, "_validate_saved_session", return_value=False),
         patch("modules.session.src.agent_session_orchestrator.build_app_config") as build,
         patch(
-            "modules.session.src.capabilities_session_manager.utility_session_guard.is_safe_session_target",
+            "modules.session.src.capabilities_session_manager.is_safe_session_target",
             return_value=False,
         ) as guard,
     ):
