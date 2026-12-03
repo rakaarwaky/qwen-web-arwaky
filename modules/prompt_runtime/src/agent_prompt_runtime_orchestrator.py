@@ -23,6 +23,7 @@ from modules.prompt.src.contract_prompt_protocol import (
     IUploadProtocol,
 )
 from modules.prompt_runtime.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
+from modules.prompt_runtime.src.contract_prompt_runtime_protocol import IRuntimeDoorProtocol
 from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import (
     RuntimeRequest,
     RuntimeResponse,
@@ -69,7 +70,8 @@ class PromptRuntimeOrchestrator(IPromptRuntimeAggregate):
 
     Raises:
         QwenCliError: When a verb is added to ``RuntimeVerb`` without a
-            capability being wired for it here, or when a verb is called
+            capability being wired for it here (the verb keys the
+            ``self._by_verb`` table), or when a verb is called
             with a required request slot (emitter, filepath, output_path)
             missing.
     """
@@ -81,6 +83,7 @@ class PromptRuntimeOrchestrator(IPromptRuntimeAggregate):
         streamer: IStreamProtocol,
         uploader: IUploadProtocol,
         saver: ISaverProtocol,
+        door: IRuntimeDoorProtocol | None = None,
     ) -> None:
         """Hold the one capability that serves each runtime verb.
 
@@ -90,6 +93,8 @@ class PromptRuntimeOrchestrator(IPromptRuntimeAggregate):
             streamer: Serves ``watch`` (response wait and verdict).
             uploader: Serves ``upload`` (pre-flight validation + attach).
             saver: Serves ``persist`` (artifact write + metadata sidecar).
+            door: Optional runtime door seam; when omitted, ``self`` is the
+                routing door, and the aggregate view is the orchestrator.
         """
         self._by_verb: dict[str, Callable[[RuntimeRequest], RuntimeResponse]] = {
             "inject": self._inject,
@@ -103,6 +108,7 @@ class PromptRuntimeOrchestrator(IPromptRuntimeAggregate):
         self._streamer = streamer
         self._uploader = uploader
         self._saver = saver
+        self._door = door or self
 
     # Block 2: Protocol Method Implementation
     def execute(self, request: RuntimeRequest) -> RuntimeResponse:
