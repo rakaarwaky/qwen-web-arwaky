@@ -12,17 +12,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-from modules.shared.src.common.taxonomy_core_constant import SWARM_RESOURCE_WARNING_BROWSERS
-from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.logging.contract_logging_protocol import IObservabilityProtocol
-from modules.shared.src.prompt.contract_prompt_protocol import IFolderToAttachmentProtocol
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.contract_swarm_protocol import (
+from modules.logging.src.contract_logging_protocol import IObservabilityProtocol
+from modules.prompt.src.contract_prompt_protocol import IFolderToAttachmentProtocol
+from modules.shared.src.taxonomy_core_constant import SWARM_RESOURCE_WARNING_BROWSERS
+from modules.shared.src.taxonomy_core_vo import FilePath
+from modules.swarm.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.swarm.src.contract_swarm_protocol import (
     ISwarmCancelProtocol,
     ISwarmProgressProtocol,
     ISwarmStartProtocol,
 )
-from modules.shared.src.swarm.taxonomy_swarm_vo import (
+from modules.swarm.src.taxonomy_swarm_vo import (
     BrowserCount,
     SwarmId,
     SwarmRequest,

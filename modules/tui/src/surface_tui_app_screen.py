@@ -23,16 +23,15 @@ from textual.binding import Binding
 from textual.css.query import NoMatches
 from textual.widgets import Button, Input
 
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_MAX_WORKERS
-from modules.shared.src.common.utility_core_prompt_template import prompt_template_manifest
-from modules.shared.src.common.utility_core_version import get_package_version
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmId
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.jobs.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.shared.src.taxonomy_core_constant import DEFAULT_MAX_WORKERS
+from modules.shared.src.utility_core_prompt_template import prompt_template_manifest
+from modules.shared.src.utility_core_version import get_package_version
+from modules.swarm.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.swarm.src.taxonomy_swarm_vo import SwarmId
 from modules.tui.src.surface_tui_component import (
     ConfirmModal,
     TemplatePickerModal,
@@ -47,6 +46,7 @@ from modules.tui.src.surface_tui_settings_view import _TuiSettingsMixin
 from modules.tui.src.surface_tui_utils_component import _TuiUtilsMixin
 from modules.tui.src.surface_tui_view import QwenTuiAppLike
 from modules.tui.src.surface_tui_workers_store import _TuiWorkersMixin
+from modules.update.src.contract_update_aggregate import IUpdateAggregate
 
 NUM_SLOTS = max(2, int(DEFAULT_MAX_WORKERS))
 

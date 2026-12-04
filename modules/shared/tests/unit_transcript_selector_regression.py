@@ -24,15 +24,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     COMBINED_MESSAGE_SELECTOR,
     JS_COUNT_TURNS,
     JS_GET_RESPONSE_TEXT,
     RESPONSE_CONTENT_SELECTOR,
     USER_COMBINED_SELECTOR,
 )
-from modules.shared.src.common.taxonomy_core_vo import MessageCount, ResponseText
-from modules.shared.src.common.utility_dom_query import (
+from modules.shared.src.taxonomy_core_vo import MessageCount, ResponseText
+from modules.shared.src.utility_dom_query import (
     count_messages,
     count_user_messages,
     latest_message_text,

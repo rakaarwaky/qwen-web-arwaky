@@ -10,7 +10,7 @@ import time
 from unittest.mock import MagicMock
 
 from modules.prompt.src.agent_prompt_orchestrator import PromptOrchestrator
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest, PromptResponse, ResponseText
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse, ResponseText
 
 
 def _orchestrator() -> PromptOrchestrator:

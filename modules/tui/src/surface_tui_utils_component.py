@@ -21,8 +21,8 @@ from textual.content import Content
 from textual.css.query import NoMatches
 from textual.widgets import Button, Label, TabbedContent
 
-from modules.shared.src.common.taxonomy_core_constant import STATUS_GLYPHS
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmRequest
+from modules.shared.src.taxonomy_core_constant import STATUS_GLYPHS
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest
 from modules.tui.src.surface_tui_component import QwenTuiLogHandler, QwenTuiRichLog
 from modules.tui.src.surface_tui_css_view import _COLORS, THEME
 
@@ -32,7 +32,7 @@ from modules.tui.src.surface_tui_css_view import _COLORS, THEME
 SESSION_EMPTY_HINT = "No sessions yet — press A or click ADD SESSION to log in"
 
 # UX-3-002: the canonical failure glyph (✗, U+2717) is declared once in the
-# shared Taxonomy layer (modules/shared/src/common/taxonomy_core_constant.py)
+# shared Taxonomy layer (modules/shared/src/taxonomy_core_constant.py)
 # so the CLI's result markers and the TUI's FAILED badge/table/event labels
 # and slot tab titles all read the same object. The TUI module may not import
 # from the CLI surface (import matrix), so the constant lives in shared and

@@ -15,12 +15,12 @@ from pathlib import Path
 
 import pytest
 
-from modules.shared.src.swarm.taxonomy_swarm_vo import (
+from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
+from modules.swarm.src.taxonomy_swarm_vo import (
     SwarmAgentSnapshot,
     SwarmId,
     SwarmSnapshot,
 )
-from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
 
 # The field vocabulary the FR-SWARM-002 envelope spec names.
 RUN_FIELDS = {

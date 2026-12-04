@@ -1,4 +1,8 @@
-"""Prompt runtime layer: browser/stream capabilities for chat.qwen.ai."""
+"""qwen-web-arwaky prompt_runtime feature — browser/stream/persist capabilities for chat.qwen.ai.
+
+Flat package: agent, capabilities, contracts, taxonomy, and utilities all
+live at this level. Public import surface: ``from modules.prompt_runtime.src import <name>``.
+"""
 
 from .agent_prompt_runtime_orchestrator import PromptRuntimeOrchestrator
 from .capabilities_file_uploader import FileUploader

@@ -10,7 +10,7 @@ import pytest
 
 from modules.cli.src.surface_cli_folder_command import handle_folder_command
 from modules.jobs.src.capabilities_folder_compiler import FolderCompiler
-from modules.shared.src.common.taxonomy_core_error import (
+from modules.shared.src.taxonomy_core_error import (
     FolderCompileError,
     FolderDepthExceededError,
     FolderEmptyError,

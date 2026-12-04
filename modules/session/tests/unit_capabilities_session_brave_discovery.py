@@ -12,8 +12,8 @@ from unittest.mock import patch
 import pytest
 
 from modules.session.src.capabilities_session_brave_discovery import SessionBraveDiscovery
-from modules.shared.src.session.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.session.utility_session_brave_paths import (
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.utility_session_brave_paths import (
     SOURCE_FLATPAK,
     brave_profile_name,
     find_brave_profiles,
@@ -21,7 +21,7 @@ from modules.shared.src.session.utility_session_brave_paths import (
 )
 
 MODULE = "modules.session.src.capabilities_session_brave_discovery"
-UTILS = "modules.shared.src.session.utility_session_brave_paths"
+UTILS = "modules.session.src.utility_session_brave_paths"
 
 
 def _make_profile(root: Path, name: str, *, local_state_name: str | None = None) -> Path:
@@ -131,7 +131,7 @@ def test_find_brave_profiles_returns_empty_when_missing() -> None:
 
 def test_discovery_implements_protocol() -> None:
     """SessionBraveDiscovery satisfies ISessionBraveDiscoveryProtocol."""
-    from modules.shared.src.session.contract_session_protocol import (
+    from modules.session.src.contract_session_protocol import (
         ISessionBraveDiscoveryProtocol,
     )
 

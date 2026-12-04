@@ -34,13 +34,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.prompt_runtime.src.capabilities_stream_monitor import JS_PROBE_GENERATION_STATE, StreamMonitor
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     STOP_BUTTON_SELECTORS,
     THINKING_CARD_TEXT_MARKERS,
     TYPING_INDICATOR_SELECTORS,
 )
-from modules.shared.src.common.taxonomy_core_entity import LifecycleEmitter
-from modules.shared.src.common.taxonomy_core_vo import ResponseText
+from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
+from modules.shared.src.taxonomy_core_vo import ResponseText
 
 FIXTURE = Path(__file__).parent / "fixtures" / "transcript_thinking_streaming_complete.html"
 
@@ -505,7 +505,7 @@ class TestVerdictTransitionAgainstTheTranscript:
         not retry the send (BE-3-003).
         """
         from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
-        from modules.shared.src.common.taxonomy_core_error import StuckDetectedError
+        from modules.shared.src.taxonomy_core_error import StuckDetectedError
 
         stalled = _FixturePage(_load_fixture(), "thinking")
         monitor = StreamMonitor(stall_timeout_sec=1)
@@ -570,7 +570,7 @@ def test_one_probe_round_trip_per_poll_cycle_during_thinking() -> None:
     patched so the loop polls once (elapsed 0) and then hits the 1s hard
     timeout (elapsed 1), keeping the test off wall-clock sleeps.
     """
-    from modules.shared.src.common.taxonomy_core_error import ResponseDetectionTimeoutError
+    from modules.shared.src.taxonomy_core_error import ResponseDetectionTimeoutError
 
     page = _FixturePage(_load_fixture(), "thinking")
     calls: list[str] = []
@@ -630,6 +630,6 @@ class _LocatorShim:
         return _deep_text(nodes[-1])
 
     def _match_response_nodes(self) -> list[_Node]:
-        from modules.shared.src.common.taxonomy_core_constant import RESPONSE_CONTENT_SELECTOR
+        from modules.shared.src.taxonomy_core_constant import RESPONSE_CONTENT_SELECTOR
 
         return _select(self._page._root, RESPONSE_CONTENT_SELECTOR)

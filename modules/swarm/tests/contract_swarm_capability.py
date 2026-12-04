@@ -13,18 +13,18 @@ from __future__ import annotations
 
 import inspect
 
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.contract_swarm_protocol import (
-    ISwarmCancelProtocol,
-    ISwarmProgressProtocol,
-    ISwarmRegistryProtocol,
-    ISwarmStartProtocol,
-)
 from modules.swarm.src.agent_swarm_orchestrator import SwarmOrchestrator
 from modules.swarm.src.capabilities_swarm_cancel import SwarmCancelRunner
 from modules.swarm.src.capabilities_swarm_progress import SwarmProgressRunner
 from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
 from modules.swarm.src.capabilities_swarm_runner import SwarmRunner
+from modules.swarm.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.swarm.src.contract_swarm_protocol import (
+    ISwarmCancelProtocol,
+    ISwarmProgressProtocol,
+    ISwarmRegistryProtocol,
+    ISwarmStartProtocol,
+)
 
 _SEAMS: tuple[type, frozenset[str]] = (
     (ISwarmStartProtocol, frozenset({"start"})),

@@ -10,13 +10,13 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptResponse, ResponseText
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmRequest
+from modules.prompt.src.taxonomy_prompt_vo import PromptResponse, ResponseText
 from modules.swarm.src.agent_swarm_orchestrator import SwarmOrchestrator
 from modules.swarm.src.capabilities_swarm_cancel import SwarmCancelRunner
 from modules.swarm.src.capabilities_swarm_progress import SwarmProgressRunner
 from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
 from modules.swarm.src.capabilities_swarm_runner import SwarmRunner as SwarmStartRunner
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest
 
 
 def _orchestrator(ceiling: int = 4) -> SwarmOrchestrator:

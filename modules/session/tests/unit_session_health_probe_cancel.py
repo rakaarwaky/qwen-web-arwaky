@@ -20,7 +20,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from modules.session.src.capabilities_session_limit_checker import SessionLimitChecker
-from modules.shared.src.session.taxonomy_session_vo import HealthReason, SessionInfo, SessionStatus
+from modules.session.src.taxonomy_session_vo import HealthReason, SessionInfo, SessionStatus
 
 
 def _session() -> SessionInfo:

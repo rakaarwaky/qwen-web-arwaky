@@ -172,7 +172,7 @@ def test_deep_probe_notice_before_the_playwright_probe(capsys, monkeypatch) -> N
     """The heavy probe is preceded by a stderr notice so the wait is explained."""
 
     monkeypatch.setattr(
-        "modules.shared.src.update.utility_update_browser_binary.find_chrome_binary",
+        "modules.browser.src.utility_update_browser_binary.find_chrome_binary",
         lambda: None,
     )
     monkeypatch.setattr(
@@ -193,7 +193,7 @@ def test_light_probe_emits_no_stderr_notice(capsys, monkeypatch) -> None:
     """The light path leaves stderr clean so headless logs stay quiet."""
 
     monkeypatch.setattr(
-        "modules.shared.src.update.utility_update_browser_binary.find_chrome_binary",
+        "modules.browser.src.utility_update_browser_binary.find_chrome_binary",
         lambda: Path("/usr/bin/chromium"),
     )
     _check_chromium(include_heavy=False)
@@ -261,7 +261,7 @@ def _pool_aggregate():
     """Test-side aggregate answering every verb from an empty pool."""
     from unittest.mock import MagicMock
 
-    from modules.shared.src.session.taxonomy_session_vo import SessionList, SessionResponse
+    from modules.session.src.taxonomy_session_vo import SessionList, SessionResponse
 
     aggregate = MagicMock()
     aggregate.execute.return_value = SessionResponse(sessions=SessionList([]), message="0 sessions")

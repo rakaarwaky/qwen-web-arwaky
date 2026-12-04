@@ -20,10 +20,10 @@ from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
 from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
-from modules.shared.src.common.taxonomy_core_error import QwenCliError
-from modules.shared.src.common.taxonomy_core_vo import RunContext
-from modules.shared.src.common.utility_io_writer import sidecar_path_for
-from modules.shared.src.prompt_runtime.taxonomy_prompt_runtime_vo import RuntimeRequest
+from modules.prompt_runtime.src.taxonomy_prompt_runtime_vo import RuntimeRequest
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.taxonomy_core_vo import RunContext
+from modules.shared.src.utility_io_writer import sidecar_path_for
 
 
 def _aggregate(tmp_path: Path) -> PromptRuntimeOrchestrator:
@@ -92,7 +92,7 @@ def test_acceptance_the_sidecar_lands_in_the_metadata_dir_not_beside_the_output(
 def test_acceptance_an_oversized_attachment_is_rejected_before_the_browser(tmp_path: Path) -> None:
     """FR-RUNTIME-004: the pre-flight ceiling is the exact 104857600-byte
     limit, so a file over it is rejected before any browser work starts."""
-    from modules.shared.src.common.taxonomy_core_error import FileValidationError
+    from modules.shared.src.taxonomy_core_error import FileValidationError
 
     uploader = FileUploader()
     oversized = tmp_path / "over.md"

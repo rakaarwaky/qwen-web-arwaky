@@ -12,19 +12,19 @@ import json
 from pathlib import Path
 
 from modules.cli.src.surface_cli_json_hook import _fail_json, status_glyph
-from modules.shared.src.common.taxonomy_core_error import JobQueueFullError
-from modules.shared.src.common.taxonomy_core_vo import JobRecord
-from modules.shared.src.common.utility_core_path_validation import (
+from modules.cli.src.utility_core_path_validation import (
     validate_attachment_path,
     validate_output_path,
     validate_prompt_path,
 )
-from modules.shared.src.common.utility_core_prompt_template import (
+from modules.jobs.src.contract_jobs_aggregate import IJobManagerAggregate
+from modules.jobs.src.taxonomy_jobs_vo import JobRequest
+from modules.shared.src.taxonomy_core_error import JobQueueFullError
+from modules.shared.src.taxonomy_core_vo import JobRecord
+from modules.shared.src.utility_core_prompt_template import (
     is_prompt_role,
     materialize_role_template,
 )
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.jobs.taxonomy_jobs_vo import JobRequest
 
 
 def _job_status(record: JobRecord) -> str:

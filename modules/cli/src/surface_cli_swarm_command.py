@@ -12,12 +12,12 @@ import argparse
 import json
 
 from modules.cli.src.surface_cli_json_hook import _fail_json, status_glyph
-from modules.shared.src.common.utility_core_path_validation import (
+from modules.cli.src.utility_core_path_validation import (
     validate_swarm_id,
     validate_swarm_input_path,
 )
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.swarm.taxonomy_swarm_vo import SwarmRequest, SwarmSnapshot
+from modules.swarm.src.contract_swarm_aggregate import ISwarmAggregate
+from modules.swarm.src.taxonomy_swarm_vo import SwarmRequest, SwarmSnapshot
 
 
 def _render_snapshot(snapshot: SwarmSnapshot) -> None:

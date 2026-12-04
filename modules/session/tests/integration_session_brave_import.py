@@ -18,8 +18,8 @@ from unittest.mock import patch
 
 from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.capabilities_session_profile_preparer import ProfilePreparer
-from modules.shared.src.session.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.session.utility_session_brave_paths import (
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.utility_session_brave_paths import (
     is_brave_profile_path,
 )
 
@@ -154,7 +154,7 @@ def test_profile_preparer_clones_brave_master_even_in_login_mode(tmp_path: Path)
         )
 
     preparer = ProfilePreparer()
-    from modules.shared.src.common.taxonomy_core_vo import AppConfig
+    from modules.shared.src.taxonomy_core_vo import AppConfig
 
     cfg = AppConfig(
         mode="login",

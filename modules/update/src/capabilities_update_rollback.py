@@ -15,13 +15,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import ForceFlag, UpdateStepResult, VersionString
-from modules.shared.src.common.utility_logger_factory import get_logger
-from modules.shared.src.update.contract_update_protocol import IUpdateRollbackProtocol, IUpdateUpgradeProtocol
-from modules.shared.src.update.utility_update_github import resolve_github_pinned_url
-from modules.shared.src.update.utility_update_refusal import refuse_unverified_install
-from modules.shared.src.update.utility_update_source import resolve_editable_source_dir
-from modules.shared.src.update.utility_update_subprocess import run_subprocess, tail
+from modules.shared.src.taxonomy_core_vo import ForceFlag, UpdateStepResult, VersionString
+from modules.shared.src.utility_logger_factory import get_logger
+from modules.update.src.contract_update_protocol import IUpdateRollbackProtocol, IUpdateUpgradeProtocol
+from modules.update.src.utility_update_github import resolve_github_pinned_url
+from modules.update.src.utility_update_refusal import refuse_unverified_install
+from modules.update.src.utility_update_source import resolve_editable_source_dir
+from modules.update.src.utility_update_subprocess import run_subprocess, tail
 
 log = get_logger("capabilities_update_rollback")
 
@@ -112,7 +112,7 @@ class UpdateRollbackCapability(IUpdateRollbackProtocol):
     # ─── Block 3: Module Helpers ───
     def _snapshot_dir(self) -> Path:
         """Return the directory holding pre-upgrade environment snapshots."""
-        from modules.shared.src.common.taxonomy_core_constant import XDG_STATE_HOME
+        from modules.shared.src.taxonomy_core_constant import XDG_STATE_HOME
 
         return XDG_STATE_HOME / "update-snapshots"
 

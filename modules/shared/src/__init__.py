@@ -1,16 +1,57 @@
-"""qwen-web-arwaky shared domain — taxonomy + contract + utility layers.
+"""qwen-web-arwaky shared kernel package.
 
-Barrel re-export of all shared types. Layers identified by filename prefix
-(AES101), not directory path.
+The shared kernel is the set of items consumed by MORE THAN ONE feature
+module. Anything with a single consumer lives flat in that consumer's own
+``modules/<feature>/src/`` package — never here.
+
+Layer is identified by the filename prefix (``taxonomy_*``, ``utility_*``,
+``contract_*``, ...), never by directory path; the shared kernel is one flat
+package root after the PR #1808 re-scope (AES701 re-scoped Shared-Crate
+Purity). Cross-feature contracts and shared taxonomies now live in their
+owning feature crate's ``src/`` — see the import re-pointing in the
+individual feature packages.
+
+Files kept in this package are the ones whose symbols are imported by two or
+more of the twelve feature modules (browser, cli, config, jobs, logging, mcp,
+prompt, prompt_runtime, session, swarm, tui, update). The consumer sets,
+verified by AST scan across the codebase at the time of this migration:
+
+- ``taxonomy_core_vo``        — 12+ modules
+- ``taxonomy_core_constant``  — 12 modules
+- ``taxonomy_core_error``    — 8 modules
+- ``taxonomy_core_event``    — 6 modules
+- ``taxonomy_core_entity``   — 5 modules
+- ``utility_core_version``   — 3 modules
+- ``utility_logger_factory`` — 7 modules
+- ``utility_io_writer``      — 5 modules
+- ``utility_core_prompt_template`` — 6 modules
+- ``utility_response_normalizer``  — 4 modules
+- ``utility_core_status``    — 3 modules
+- ``utility_core_env``       — 4 modules
+- ``utility_core_capacity``  — 3 modules
+- ``utility_config_app_factory``   — 3 modules
+- ``utility_dom_helper``     — 3 modules
+- ``utility_browser_session_check``— 3 modules
+- ``utility_dom_query``      — 2 modules
+- ``utility_session_cloner`` — 2 modules
+- ``utility_update_chromium``— 3 modules (config + cli + update)
+- ``utility_core_exit``      — 2 modules (cli entry + logging observability)
+
+Anything else — single-consumer utilities and every feature-specific
+contract/taxonomy — was moved flat into its owning ``modules/<feature>/src/``.
+
+QA-002 note (deep-review PR #802): ``utility_core_events`` is NOT re-exported
+here by design. Its single consumer, ``capabilities_stream_monitor``, imports it
+via the flat feature path ``modules.prompt_runtime.src.utility_core_events``;
+a "3-module consumer" count in the pre-flatten docstring was stale, and the
+kernel's own 2+ consumer rule excludes it. No import via the shared barrel
+depends on it.
 """
 
 from __future__ import annotations
 
-# ─── Contract: aggregates ─────────────────────────────────────
-from .browser.contract_browser_aggregate import IBrowserAggregate
-
 # ─── Taxonomy: constants ──────────────────────────────────────
-from .common.taxonomy_core_constant import (
+from .taxonomy_core_constant import (
     AUTH_KEYWORDS,
     BASE_DIR,
     CHALLENGE_KEYWORDS,
@@ -58,10 +99,10 @@ from .common.taxonomy_core_constant import (
 )
 
 # ─── Taxonomy: entities ───────────────────────────────────────
-from .common.taxonomy_core_entity import CircuitBreaker, LifecycleEmitter, LifecycleGate, LifecycleState, RateLimiter
+from .taxonomy_core_entity import CircuitBreaker, LifecycleEmitter, LifecycleGate, LifecycleState, RateLimiter
 
 # ─── Taxonomy: domain errors ──────────────────────────────────
-from .common.taxonomy_core_error import (
+from .taxonomy_core_error import (
     AuthRequiredError,
     BrowserLaunchError,
     CircuitBreakerOpenError,
@@ -86,7 +127,7 @@ from .common.taxonomy_core_error import (
 )
 
 # ─── Taxonomy: events ─────────────────────────────────────────
-from .common.taxonomy_core_event import (
+from .taxonomy_core_event import (
     EVENT_DESCRIPTIONS,
     EVENT_DISPATCH_ACKNOWLEDGED,
     EVENT_DOCUMENT_PARSED,
@@ -114,9 +155,8 @@ from .common.taxonomy_core_event import (
     QwenEventType,
 )
 
-# ─── Taxonomy: config VOs ─────────────────────────────────────
 # ─── Taxonomy: core VOs ───────────────────────────────────────
-from .common.taxonomy_core_vo import (
+from .taxonomy_core_vo import (
     DEFAULT_INJECTOR_CONFIG,
     DEFAULT_SAVER_CONFIG,
     DEFAULT_SENDER_CONFIG,
@@ -180,81 +220,13 @@ from .common.taxonomy_core_vo import (
     WaitTimeoutMs,
 )
 
-# ─── Utility: events ──────────────────────────────────────────
-from .common.utility_core_events import is_stability_satisfied, should_treat_as_new_response
-
-# ─── Utility: error ───────────────────────────────────────────
-from .common.utility_core_exit import exit_code_for
-
-# ─── Utility: path ────────────────────────────────────────────
-from .common.utility_core_path import (
-    cleanup_empty_dirs,
-    list_input_files,
-    should_process_file,
-)
-
-# ─── Utility: prompt ──────────────────────────────────────────
-from .common.utility_core_prompt import (
-    extract_prompt_text,
-    strip_input_from_output,
-)
-
-# ─── Utility: text ────────────────────────────────────────────
-from .common.utility_core_text import strip_ui_noise, utc_now_iso
-
-# ─── Utility: validation ──────────────────────────────────────
-from .common.utility_core_validation import validate_file, validate_response_content
-
 # ─── Utility: response ────────────────────────────────────────
-from .common.utility_response_normalizer import (
+from .utility_response_normalizer import (
     detect_processing_failure,
     error_response,
     safe_handle,
     success_response,
 )
-from .config.contract_config_aggregate import IConfigAggregate
-from .config.contract_config_protocol import IWorkspaceProtocol
-from .jobs.contract_jobs_aggregate import IJobManagerAggregate
-from .jobs.contract_jobs_protocol import IJobStorageProtocol
-from .logging.contract_logging_aggregate import IObservabilityAggregate
-from .logging.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
-
-# ─── Taxonomy: Logging VOs ────────────────────────────────────
-from .logging.taxonomy_logging_vo import MetricsSnapshot, ObservabilityRequest, ObservabilityResponse
-from .prompt.contract_prompt_aggregate import IPromptAggregate
-from .prompt.contract_prompt_protocol import (
-    IInjectionProtocol,
-    IRunCancelProtocol,
-    ISaverProtocol,
-    ISendProtocol,
-    IStreamProtocol,
-    IUploadProtocol,
-)
-from .prompt_runtime.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from .session.contract_session_aggregate import ISessionAggregate
-from .session.contract_session_protocol import (
-    ISessionRenewalProtocol,
-    ISessionRotatorProtocol,
-)
-
-# ─── Utility: session guard ───────────────────────────────────
-from .session.utility_session_guard import is_filesystem_root, is_safe_session_target
-
-# ─── Utility: session renewal cookie probe ────────────────────
-from .session.utility_session_renewal_cookie_probe import (
-    AUTH_SESSION_COOKIE,
-    REFRESH_TOKEN_COOKIE,
-    find_cookie_db,
-    is_auth_session_expired,
-    is_refresh_token_valid,
-    renewal_is_possible,
-)
-from .swarm.contract_swarm_aggregate import ISwarmAggregate
-
-# ─── Taxonomy: Swarm VOs ───────────────────────────────────────
-from .swarm.taxonomy_swarm_vo import SwarmAgentSnapshot, SwarmId, SwarmSnapshot
-from .update.contract_update_aggregate import IUpdateAggregate
-from .update.contract_update_protocol import ISmokeGate
 
 __all__ = [
     # VOs
@@ -304,6 +276,7 @@ __all__ = [
     "TypingDelayMs",
     "UserAgent",
     "WaitTimeoutMs",
+    # Events
     "QwenEventType",
     "LifecycleEvent",
     "LifecycleCallback",
@@ -419,181 +392,16 @@ __all__ = [
     "LifecycleGate",
     # Events
     "LifecycleEmitter",
-    # Contracts
-    "IUploadProtocol",
-    "IInjectionProtocol",
-    "IJobStorageProtocol",
-    "ISendProtocol",
-    "IStreamProtocol",
-    "ISaverProtocol",
-    "ISmokeGate",
-    "IObservabilityProtocol",
-    "IMetricsProtocol",
-    "ISessionRenewalProtocol",
-    "ISessionRotatorProtocol",
-    "IRunCancelProtocol",
-    "IWorkspaceProtocol",
-    "IBrowserAggregate",
-    "IConfigAggregate",
-    "IJobManagerAggregate",
-    "IObservabilityAggregate",
-    "IPromptAggregate",
-    "IPromptRuntimeAggregate",
-    "IUpdateAggregate",
-    "ISessionAggregate",
-    "ISwarmAggregate",
-    # Swarm VOs
-    "SwarmAgentSnapshot",
-    "SwarmId",
-    "SwarmSnapshot",
-    # Logging VOs
-    "MetricsSnapshot",
-    "ObservabilityRequest",
-    "ObservabilityResponse",
     # Utilities
     "detect_processing_failure",
     "error_response",
     "safe_handle",
     "success_response",
-    "extract_prompt_text",
-    "strip_input_from_output",
-    "should_process_file",
-    "list_input_files",
-    "cleanup_empty_dirs",
-    "validate_response_content",
-    "validate_file",
-    "strip_ui_noise",
-    "utc_now_iso",
-    "ErrorCategory",
-    "exit_code_for",
-    "should_treat_as_new_response",
-    "is_stability_satisfied",
-    "AUTH_SESSION_COOKIE",
-    "REFRESH_TOKEN_COOKIE",
-    "find_cookie_db",
-    "is_auth_session_expired",
-    "is_filesystem_root",
-    "is_refresh_token_valid",
-    "is_safe_session_target",
-    "renewal_is_possible",
-    # Sub-package re-exports (AES702)
-    "taxonomy_core_constant",
-    "taxonomy_core_entity",
-    "taxonomy_core_error",
-    "taxonomy_core_event",
-    "taxonomy_core_vo",
-    "utility_core_capacity",
-    "utility_core_env",
-    "utility_core_events",
-    "utility_core_exit",
-    "utility_core_path",
-    "utility_core_path_validation",
-    "utility_core_prompt",
-    "utility_core_prompt_template",
-    "utility_core_session_backup",
-    "utility_core_status",
-    "utility_core_text",
-    "utility_core_validation",
-    "utility_core_version",
-    "utility_dom_helper",
-    "utility_dom_query",
-    "utility_error_mapping",
-    "utility_folder_compiler",
-    "utility_io_writer",
-    "utility_logger_factory",
-    "utility_response_normalizer",
-    "utility_telemetry_scrubber",
-    "contract_browser_aggregate",
-    "contract_browser_protocol",
-    "utility_browser_async_loop",
-    "contract_swarm_aggregate",
-    "contract_swarm_protocol",
-    "taxonomy_swarm_vo",
-    "contract_update_aggregate",
-    "contract_update_protocol",
-    "taxonomy_update_vo",
-    "utility_update_browser_binary",
-    "contract_logging_aggregate",
-    "contract_logging_protocol",
-    "taxonomy_logging_vo",
-    "contract_jobs_aggregate",
-    "contract_jobs_protocol",
-    "taxonomy_jobs_vo",
-    "contract_session_aggregate",
-    "contract_session_protocol",
-    "taxonomy_session_vo",
-    "utility_session_cloner",
-    "utility_session_guard",
-    "utility_session_renewal_cookie_probe",
-    "contract_config_aggregate",
-    "contract_config_protocol",
-    "taxonomy_config_vo",
-    "utility_config_app_factory",
-    "contract_prompt_aggregate",
-    "contract_prompt_protocol",
-    "taxonomy_prompt_vo",
-    "contract_prompt_runtime_aggregate",
-    "taxonomy_prompt_runtime_vo",
 ]
 
-# ─── Sub-package imports (AES702 feature subfolders) ───────────────
-# Import each subpackage and re-export every module name it owns as an
+# ─── Flat module re-exports ─────────────────────────────────────────────────
+# Re-export every module that lives directly under this package as an
 # attribute of modules.shared.src, so that
-# `from modules.shared.src import <module>` keeps working after the move.
-# The `from modules.shared.src.X import ...` statements below import the
-# parent packages as a side effect, so every subpackage stays reachable as
-# an attribute of modules.shared.src without separate bare imports.
-from modules.shared.src.browser import contract_browser_aggregate, contract_browser_protocol, utility_browser_async_loop
-from modules.shared.src.common import (
-    taxonomy_core_constant,
-    taxonomy_core_entity,
-    taxonomy_core_error,
-    taxonomy_core_event,
-    taxonomy_core_vo,
-    utility_core_capacity,
-    utility_core_env,
-    utility_core_events,
-    utility_core_exit,
-    utility_core_path,
-    utility_core_path_validation,
-    utility_core_prompt,
-    utility_core_prompt_template,
-    utility_core_session_backup,
-    utility_core_status,
-    utility_core_text,
-    utility_core_validation,
-    utility_core_version,
-    utility_dom_helper,
-    utility_dom_query,
-    utility_error_mapping,
-    utility_folder_compiler,
-    utility_io_writer,
-    utility_logger_factory,
-    utility_response_normalizer,
-    utility_telemetry_scrubber,
-)
-from modules.shared.src.config import (
-    contract_config_aggregate,
-    contract_config_protocol,
-    taxonomy_config_vo,
-    utility_config_app_factory,
-)
-from modules.shared.src.jobs import contract_jobs_aggregate, contract_jobs_protocol, taxonomy_jobs_vo
-from modules.shared.src.logging import contract_logging_aggregate, contract_logging_protocol, taxonomy_logging_vo
-from modules.shared.src.prompt import contract_prompt_aggregate, contract_prompt_protocol, taxonomy_prompt_vo
-from modules.shared.src.prompt_runtime import contract_prompt_runtime_aggregate, taxonomy_prompt_runtime_vo
-from modules.shared.src.session import (
-    contract_session_aggregate,
-    contract_session_protocol,
-    taxonomy_session_vo,
-    utility_session_cloner,
-    utility_session_guard,
-    utility_session_renewal_cookie_probe,
-)
-from modules.shared.src.swarm import contract_swarm_aggregate, contract_swarm_protocol, taxonomy_swarm_vo
-from modules.shared.src.update import (
-    contract_update_aggregate,
-    contract_update_protocol,
-    taxonomy_update_vo,
-    utility_update_browser_binary,
-)
+# `from modules.shared.src import <module>` keeps working after the
+# sub-folders were flattened. Each re-export below imports the module
+# directly from this package root, not from a subdirectory.

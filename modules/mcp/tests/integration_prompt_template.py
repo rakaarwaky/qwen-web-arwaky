@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from modules.mcp.src.surface_mcp_tool_command import McpToolCommand
-from modules.shared.src.common.taxonomy_core_vo import ResponseText
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptResponse
+from modules.prompt.src.taxonomy_prompt_vo import PromptResponse
+from modules.shared.src.taxonomy_core_vo import ResponseText
 
 
 class TestMcpPromptTemplateIntegration:

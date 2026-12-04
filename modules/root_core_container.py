@@ -13,6 +13,13 @@ from modules.browser.src.agent_browser_orchestrator import BrowserOrchestrator
 from modules.browser.src.capabilities_browser_diagnostics import BrowserDiagnostics
 from modules.browser.src.capabilities_browser_lifecycle import BrowserLifecycle
 from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
+from modules.browser.src.contract_browser_aggregate import IBrowserAggregate
+from modules.browser.src.contract_browser_protocol import (
+    IBrowserDiagnosticsProtocol,
+    IBrowserLifecycleProtocol,
+    IBrowserModelPolicyProtocol,
+    IBrowserNavigationProtocol,
+)
 
 # agent_config_orchestrator
 from modules.config.src.agent_config_orchestrator import ConfigOrchestrator
@@ -34,6 +41,8 @@ from modules.config.src.capabilities_config_validator import ConfigValidator
 # session feature, so the setup-labelled surfaces reuse
 # ``agent_session_orchestrator``.
 from modules.config.src.capabilities_workspace_provisioner import WorkspaceProvisioner
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.config.src.contract_config_protocol import IConfigSlotPlanProtocol
 
 # agent_job_orchestrator
 from modules.jobs.src.agent_job_orchestrator import AgentJobOrchestrator
@@ -41,11 +50,13 @@ from modules.jobs.src.capabilities_folder_compiler import FolderCompiler
 from modules.jobs.src.capabilities_folder_to_attachment import FolderToAttachmentAdapter
 from modules.jobs.src.capabilities_job_storage import JobStorage
 from modules.jobs.src.capabilities_status_writer import StatusFileWriter
+from modules.jobs.src.contract_jobs_aggregate import IJobManagerAggregate
 
 # agent_logging_orchestrator
 from modules.logging.src.agent_logging_orchestrator import LoggingOrchestrator
 from modules.logging.src.capabilities_metrics_counter import MetricsCounter
 from modules.logging.src.capabilities_observability_setup import ObservabilitySetup
+from modules.logging.src.contract_logging_aggregate import IObservabilityAggregate
 
 # capabilities_attachment_prompt_adapter
 from modules.prompt.src.agent_prompt_orchestrator import PromptOrchestrator
@@ -58,12 +69,20 @@ from modules.prompt.src.capabilities_direct_prompt_adapter import DirectPromptAd
 from modules.prompt.src.capabilities_prompt_file_adapter import PromptFileAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
+from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
+from modules.prompt.src.contract_prompt_protocol import (
+    IAttachmentPromptProtocol,
+    IDirectPromptProtocol,
+    IPromptFileProtocol,
+    IPromptFlowProtocol,
+)
 from modules.prompt_runtime.src.agent_prompt_runtime_orchestrator import PromptRuntimeOrchestrator
 from modules.prompt_runtime.src.capabilities_file_uploader import FileUploader
 from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
 from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
+from modules.prompt_runtime.src.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
 from modules.session.src.agent_session_orchestrator import SessionOrchestrator
 from modules.session.src.capabilities_session_brave_discovery import SessionBraveDiscovery
 from modules.session.src.capabilities_session_limit_checker import SessionLimitChecker
@@ -71,61 +90,42 @@ from modules.session.src.capabilities_session_login_checker import SessionLoginC
 from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.capabilities_session_profile_preparer import ProfilePreparer
 from modules.session.src.capabilities_session_renewal import SessionRenewer
-from modules.shared.src.browser.contract_browser_aggregate import IBrowserAggregate
-from modules.shared.src.browser.contract_browser_protocol import (
-    IBrowserDiagnosticsProtocol,
-    IBrowserLifecycleProtocol,
-    IBrowserModelPolicyProtocol,
-    IBrowserNavigationProtocol,
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.session.src.contract_session_protocol import (
+    ISessionBraveDiscoveryProtocol,
+    ISessionManagerProtocol,
+    ISessionRenewalProtocol,
+    ISessionRotatorProtocol,
 )
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_JOBS_DIR,
     DEFAULT_LOG,
     DEFAULT_PACKAGE_NAME,
     SWARM_CONCURRENCY_ENV,
     SWARM_OUTPUT_ROOT,
 )
-from modules.shared.src.common.taxonomy_core_entity import CircuitBreaker, RateLimiter
-from modules.shared.src.common.taxonomy_core_vo import FailureThreshold, MaxPerMinute, WindowSec
-from modules.shared.src.common.utility_core_capacity import recommended_max_workers
-from modules.shared.src.common.utility_core_status import status_path_for
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.config.contract_config_protocol import IConfigSlotPlanProtocol
-from modules.shared.src.jobs.contract_jobs_aggregate import IJobManagerAggregate
-from modules.shared.src.logging.contract_logging_aggregate import IObservabilityAggregate
-from modules.shared.src.prompt.contract_prompt_aggregate import IPromptAggregate
-from modules.shared.src.prompt.contract_prompt_protocol import (
-    IAttachmentPromptProtocol,
-    IDirectPromptProtocol,
-    IPromptFileProtocol,
-    IPromptFlowProtocol,
-)
-from modules.shared.src.prompt_runtime.contract_prompt_runtime_aggregate import IPromptRuntimeAggregate
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.session.contract_session_protocol import (
-    ISessionBraveDiscoveryProtocol,
-    ISessionManagerProtocol,
-    ISessionRenewalProtocol,
-    ISessionRotatorProtocol,
-)
-from modules.shared.src.swarm.contract_swarm_aggregate import ISwarmAggregate
-from modules.shared.src.update.contract_update_aggregate import IUpdateAggregate
-from modules.shared.src.update.contract_update_protocol import (
-    IUpdateCheckProtocol,
-    IUpdateRollbackProtocol,
-    IUpdateUpgradeProtocol,
-    IUpdateVerifyProtocol,
-)
+from modules.shared.src.taxonomy_core_entity import CircuitBreaker, RateLimiter
+from modules.shared.src.taxonomy_core_vo import FailureThreshold, MaxPerMinute, WindowSec
+from modules.shared.src.utility_core_capacity import recommended_max_workers
+from modules.shared.src.utility_core_status import status_path_for
 from modules.swarm.src.agent_swarm_orchestrator import SwarmOrchestrator
 from modules.swarm.src.capabilities_swarm_cancel import SwarmCancelRunner
 from modules.swarm.src.capabilities_swarm_progress import SwarmProgressRunner
 from modules.swarm.src.capabilities_swarm_registry import SwarmRegistry
 from modules.swarm.src.capabilities_swarm_runner import SwarmRunner
+from modules.swarm.src.contract_swarm_aggregate import ISwarmAggregate
 from modules.update.src.agent_update_orchestrator import UpdateOrchestrator
 from modules.update.src.capabilities_update_check import UpdateCheckCapability
 from modules.update.src.capabilities_update_rollback import UpdateRollbackCapability
 from modules.update.src.capabilities_update_upgrade import UpdateUpgradeCapability
 from modules.update.src.capabilities_update_verify import UpdateVerifyCapability
+from modules.update.src.contract_update_aggregate import IUpdateAggregate
+from modules.update.src.contract_update_protocol import (
+    IUpdateCheckProtocol,
+    IUpdateRollbackProtocol,
+    IUpdateUpgradeProtocol,
+    IUpdateVerifyProtocol,
+)
 
 
 def _new_browser_model_policy() -> IBrowserModelPolicyProtocol:

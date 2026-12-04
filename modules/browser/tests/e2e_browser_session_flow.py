@@ -17,9 +17,9 @@ from modules.browser.src.capabilities_browser_diagnostics import BrowserDiagnost
 from modules.browser.src.capabilities_browser_lifecycle import BrowserLifecycle
 from modules.browser.src.capabilities_browser_model_policy import BrowserModelPolicy
 from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
-from modules.shared.src.browser.utility_browser_session_check import check_session
-from modules.shared.src.common.taxonomy_core_error import AuthRequiredError
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
+from modules.shared.src.taxonomy_core_error import AuthRequiredError
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_browser_session_check import check_session
 
 
 def _make_orchestrator() -> BrowserOrchestrator:

@@ -24,14 +24,16 @@ from pathlib import Path
 from typing import Any
 
 from modules.cli.src.surface_cli_json_hook import status_glyph
-from modules.shared.src.common.taxonomy_core_constant import (
+from modules.session.src.contract_session_aggregate import ISessionAggregate
+from modules.session.src.taxonomy_session_vo import SessionRequest
+from modules.shared.src.taxonomy_core_constant import (
     DEFAULT_MAX_WORKERS,
     DEFAULT_OUTPUT,
     LOCAL_WS_DIR,
     SESSIONS_DIR,
 )
-from modules.shared.src.common.utility_core_capacity import describe_capacity, recommended_max_workers
-from modules.shared.src.common.utility_core_env import (
+from modules.shared.src.utility_core_capacity import describe_capacity, recommended_max_workers
+from modules.shared.src.utility_core_env import (
     ENVIRONMENT,
     SENTRY_DSN,
     effective_config,
@@ -39,9 +41,7 @@ from modules.shared.src.common.utility_core_env import (
     unknown_env_vars,
     validate_env,
 )
-from modules.shared.src.session.contract_session_aggregate import ISessionAggregate
-from modules.shared.src.session.taxonomy_session_vo import SessionRequest
-from modules.shared.src.update.utility_update_chromium import playwright_browsers_path
+from modules.update.src.utility_update_chromium import playwright_browsers_path
 
 RULE = "─" * 50
 PRODUCTION_ENV = "production"
@@ -135,7 +135,7 @@ def _check_chromium(include_heavy: bool) -> dict[str, Any]:
     expensive ``sync_playwright`` cold-start probe runs only when the deep
     probe is on so the default report stays fast.
     """
-    from modules.shared.src.update.utility_update_browser_binary import find_chrome_binary
+    from modules.browser.src.utility_update_browser_binary import find_chrome_binary
 
     trusted_binary = find_chrome_binary()
     browsers_dir = playwright_browsers_path()
@@ -344,7 +344,7 @@ def _smoke_check(session: ISessionAggregate | None) -> tuple[bool, str]:
     if session is None:
         return False, "No session aggregate is available; the smoke gate is not wired for this run."
     try:
-        from modules.shared.src.session.taxonomy_session_vo import SessionRequest
+        from modules.session.src.taxonomy_session_vo import SessionRequest
 
         response = session.execute(SessionRequest(verb="validate"))
         return response.valid, response.message or "Session validation returned no detail."

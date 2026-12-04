@@ -19,13 +19,13 @@ from typing import Any
 
 from playwright.sync_api import Error, Page
 
-from modules.shared.src.browser.contract_browser_protocol import IBrowserModelPolicyProtocol
-from modules.shared.src.browser.utility_browser_model_target import bind_target_model, target_model
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_MODEL, MODEL_SELECTOR_BUTTON
-from modules.shared.src.common.taxonomy_core_entity import LifecycleEmitter
-from modules.shared.src.common.taxonomy_core_error import ModelSwitchError
-from modules.shared.src.common.taxonomy_core_vo import ModelLabel, WaitTimeoutMs
-from modules.shared.src.common.utility_logger_factory import get_logger
+from modules.browser.src.contract_browser_protocol import IBrowserModelPolicyProtocol
+from modules.browser.src.utility_browser_model_target import bind_target_model, target_model
+from modules.shared.src.taxonomy_core_constant import DEFAULT_MODEL, MODEL_SELECTOR_BUTTON
+from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
+from modules.shared.src.taxonomy_core_error import ModelSwitchError
+from modules.shared.src.taxonomy_core_vo import ModelLabel, WaitTimeoutMs
+from modules.shared.src.utility_logger_factory import get_logger
 
 log = get_logger("browser.model_policy")
 

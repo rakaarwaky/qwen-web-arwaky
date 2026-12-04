@@ -22,23 +22,23 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from modules.shared.src.browser.utility_browser_session_check import (
-    assert_on_chat_page,
-    page_is_expired,
-    session_is_alive,
-)
-from modules.shared.src.common.taxonomy_core_error import AuthRequiredError
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.session.contract_session_protocol import ISessionLoginCheckerProtocol
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.session.src.contract_session_protocol import ISessionLoginCheckerProtocol
+from modules.session.src.taxonomy_session_vo import (
     HealthReason,
     SessionHealthResult,
     SessionInfo,
     SessionStatus,
 )
+from modules.shared.src.taxonomy_core_error import AuthRequiredError
+from modules.shared.src.taxonomy_core_vo import AppConfig
+from modules.shared.src.utility_browser_session_check import (
+    assert_on_chat_page,
+    page_is_expired,
+    session_is_alive,
+)
 
 if TYPE_CHECKING:
-    from modules.shared.src.browser.contract_browser_protocol import IBrowserLifecycleProtocol
+    from modules.browser.src.contract_browser_protocol import IBrowserLifecycleProtocol
 
 
 # ─── Block 1: Module Declaration ───

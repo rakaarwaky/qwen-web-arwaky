@@ -12,18 +12,18 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.shared.src.taxonomy_core_vo import (
     ForceFlag,
     UpdateCheckResult,
     UpdateStepResult,
     VersionString,
 )
-from modules.shared.src.update.taxonomy_update_vo import UpdateRequest
 from modules.update.src import capabilities_update_rollback as rollback_module
 from modules.update.src import capabilities_update_verify as verify_module
 from modules.update.src.agent_update_orchestrator import UpdateOrchestrator
 from modules.update.src.capabilities_update_rollback import UpdateRollbackCapability
 from modules.update.src.capabilities_update_verify import UpdateVerifyCapability
+from modules.update.src.taxonomy_update_vo import UpdateRequest
 
 
 def _step(name: str, success: bool = True, detail: str = "") -> UpdateStepResult:
@@ -117,7 +117,7 @@ def test_acceptance_a_failed_health_gate_restores_the_install_before_the_browser
     monkeypatch.chdir(tmp_path)
 
     with (
-        patch("modules.shared.src.common.taxonomy_core_constant.XDG_STATE_HOME", state_dir),
+        patch("modules.shared.src.taxonomy_core_constant.XDG_STATE_HOME", state_dir),
         patch.object(rollback_module, "resolve_editable_source_dir", return_value=None),
         patch.object(rollback_module, "resolve_github_pinned_url", return_value="git+https://example.invalid"),
         patch.object(rollback_module, "run_subprocess", side_effect=record_install_restore),

@@ -10,6 +10,7 @@ from playwright.sync_api import Error
 from modules.prompt.src.capabilities_attachment_prompt_adapter import AttachmentPromptAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
 from modules.prompt.src.capabilities_run_cancel_registry import CapabilitiesRunCancelRegistry
+from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, StreamVerdict
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.shared.src import (
     EVENT_DISPATCH_ACKNOWLEDGED,
@@ -25,8 +26,7 @@ from modules.shared.src import (
     SendDispatchError,
     StuckDetectedError,
 )
-from modules.shared.src.common.taxonomy_core_vo import MessageCount
-from modules.shared.src.prompt.taxonomy_prompt_vo import PromptRequest, StreamVerdict
+from modules.shared.src.taxonomy_core_vo import MessageCount
 
 
 def _make_attachment_orchestrator() -> AttachmentPromptAdapter:
@@ -94,7 +94,7 @@ class TestSendFile:
     def test_send_click_timeout_is_sourced_from_app_config(self, tmp_path) -> None:
         """BE-4-003: the parse/send ceiling comes from AppConfig, not a
         hardcoded 120s, so QWEN_SEND_CLICK_TIMEOUT_MS can tune it."""
-        from modules.shared.src.common.taxonomy_core_vo import AppConfig as VoAppConfig
+        from modules.shared.src.taxonomy_core_vo import AppConfig as VoAppConfig
 
         orch = _make_attachment_orchestrator()
         _configure_lifecycle_mocks(orch)
@@ -136,7 +136,7 @@ class TestSendFile:
 
     def test_send_click_timeout_defaults_to_the_documented_ceiling(self, tmp_path) -> None:
         """Without an override the ceiling stays 120s (FRD Assumptions)."""
-        from modules.shared.src.common.taxonomy_core_vo import AppConfig as VoAppConfig
+        from modules.shared.src.taxonomy_core_vo import AppConfig as VoAppConfig
 
         orch = _make_attachment_orchestrator()
         _configure_lifecycle_mocks(orch)

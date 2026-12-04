@@ -14,9 +14,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import AppConfig
-from modules.shared.src.config.contract_config_protocol import IConfigValidatorProtocol
-from modules.shared.src.config.taxonomy_config_vo import ConfigCategory, ConfigIssue, ConfigIssues
+from modules.config.src.contract_config_protocol import IConfigValidatorProtocol
+from modules.config.src.taxonomy_config_vo import ConfigCategory, ConfigIssue, ConfigIssues
+from modules.shared.src.taxonomy_core_vo import AppConfig
 
 
 # ─── Block 1: Module Declaration ───

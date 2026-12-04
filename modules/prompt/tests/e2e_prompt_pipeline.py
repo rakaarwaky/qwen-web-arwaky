@@ -16,11 +16,12 @@ import pytest
 
 from modules.prompt.src.capabilities_direct_prompt_adapter import DirectPromptAdapter
 from modules.prompt.src.capabilities_prompt_flow_dispatcher import PromptFlowDispatcher
+from modules.prompt.src.taxonomy_prompt_vo import StreamVerdict
 from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
 from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
 from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
-from modules.shared.src.common.taxonomy_core_event import (
+from modules.shared.src.taxonomy_core_event import (
     EVENT_DISPATCH_ACKNOWLEDGED,
     EVENT_GENERATION_FINISHED,
     EVENT_LOGIN_VERIFIED,
@@ -30,7 +31,6 @@ from modules.shared.src.common.taxonomy_core_event import (
     EVENT_THINKING_STARTED,
     EVENT_WEB_LOADED,
 )
-from modules.shared.src.prompt.taxonomy_prompt_vo import StreamVerdict
 
 
 @pytest.fixture

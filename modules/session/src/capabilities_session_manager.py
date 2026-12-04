@@ -10,23 +10,23 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
-import modules.shared.src.session.utility_session_guard as utility_session_guard
-from modules.shared.src.common import utility_core_session_backup
-from modules.shared.src.common.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
-from modules.shared.src.common.taxonomy_core_error import QwenCliError
-from modules.shared.src.common.utility_io_writer import exclusive_file_lock
-from modules.shared.src.common.utility_logger_factory import get_logger
-from modules.shared.src.session.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
-from modules.shared.src.session.taxonomy_session_brave_vo import BraveProfileInfo
-from modules.shared.src.session.taxonomy_session_vo import (
+from modules.session.src import utility_core_session_backup
+from modules.session.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
+from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
+from modules.session.src.taxonomy_session_vo import (
     SessionInfo,
     SessionList,
     SessionPool,
     SessionReason,
     SessionStatus,
 )
-from modules.shared.src.session.utility_session_brave_paths import is_brave_profile_path
-from modules.shared.src.session.utility_session_cloner import clone_session_profile
+from modules.session.src.utility_session_brave_paths import is_brave_profile_path
+from modules.session.src.utility_session_guard import is_safe_session_target
+from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
+from modules.shared.src.taxonomy_core_error import QwenCliError
+from modules.shared.src.utility_io_writer import exclusive_file_lock
+from modules.shared.src.utility_logger_factory import get_logger
+from modules.shared.src.utility_session_cloner import clone_session_profile
 
 log = get_logger("session_manager")
 
@@ -297,7 +297,7 @@ class SessionManager(ISessionManagerProtocol):
         target = profile_path.resolve()
         if not target.exists():
             return False
-        if not utility_session_guard.is_safe_session_target(target):
+        if not is_safe_session_target(target):
             raise QwenCliError(f"Refusing to delete unsafe session path: {target}")
         if force:
             log.warning("session_delete_forced_backup_guard_bypassed target=%s", target)

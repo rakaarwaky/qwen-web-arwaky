@@ -13,7 +13,7 @@ from modules.browser.src.capabilities_browser_diagnostics import BrowserDiagnost
 from modules.browser.src.capabilities_browser_lifecycle import BrowserLifecycle
 from modules.browser.src.capabilities_browser_model_policy import BrowserModelPolicy
 from modules.browser.src.capabilities_browser_navigation import BrowserNavigation
-from modules.shared.src.browser.utility_browser_session_check import check_session
+from modules.shared.src.utility_browser_session_check import check_session
 
 
 def _make_orchestrator() -> BrowserOrchestrator:
@@ -38,7 +38,7 @@ def _make_orchestrator() -> BrowserOrchestrator:
 
 _adapter = _make_orchestrator()
 from modules.session.src.agent_session_orchestrator import SessionOrchestrator
-from modules.shared.src.session.taxonomy_session_vo import SessionRequest
+from modules.session.src.taxonomy_session_vo import SessionRequest
 
 #: Seconds added to the Chromium epoch to produce a future expiry.
 _FUTURE_EXPIRY_OFFSET_SEC: int = 3600

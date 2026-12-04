@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Protocol
 
-from modules.shared.src.common.taxonomy_core_error import (
+from modules.shared.src.taxonomy_core_error import (
     FolderCompileError,
     FolderEmptyError,
     FolderValidationError,

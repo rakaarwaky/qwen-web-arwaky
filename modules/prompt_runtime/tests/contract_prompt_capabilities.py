@@ -8,10 +8,7 @@ from __future__ import annotations
 
 import inspect
 
-from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
-from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
-from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
-from modules.shared.src.prompt.contract_prompt_protocol import (
+from modules.prompt.src.contract_prompt_protocol import (
     IAttachmentPromptProtocol,
     IDirectPromptProtocol,
     IInjectionProtocol,
@@ -21,6 +18,9 @@ from modules.shared.src.prompt.contract_prompt_protocol import (
     ISendProtocol,
     IStreamProtocol,
 )
+from modules.prompt_runtime.src.capabilities_prompt_injector import PromptInjector
+from modules.prompt_runtime.src.capabilities_send_dispatcher import SendDispatcher
+from modules.prompt_runtime.src.capabilities_stream_monitor import StreamMonitor
 
 _REQUIRED_PROTOCOLS: tuple[type, ...] = (
     IInjectionProtocol,

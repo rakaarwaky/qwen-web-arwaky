@@ -12,8 +12,8 @@ import json
 from typing import Any
 
 from modules.cli.src.surface_cli_json_hook import _fail_json, status_glyph
-from modules.shared.src.logging.contract_logging_aggregate import IObservabilityAggregate
-from modules.shared.src.logging.taxonomy_logging_vo import (
+from modules.logging.src.contract_logging_aggregate import IObservabilityAggregate
+from modules.logging.src.taxonomy_logging_vo import (
     MetricsSnapshot,
     ObservabilityRequest,
 )
@@ -39,9 +39,9 @@ def _cmd_status(args: argparse.Namespace, orchestrator: IObservabilityAggregate)
     """Show the current status file contents and metrics snapshot."""
     json_output = bool(getattr(args, "json", False))
 
-    from modules.shared.src.common.taxonomy_core_constant import DEFAULT_LOG
-    from modules.shared.src.common.utility_core_path_validation import _get_workspace_root
-    from modules.shared.src.common.utility_core_status import status_path_for
+    from modules.cli.src.utility_core_path_validation import _get_workspace_root
+    from modules.shared.src.taxonomy_core_constant import DEFAULT_LOG
+    from modules.shared.src.utility_core_status import status_path_for
 
     status_path = status_path_for(DEFAULT_LOG)
 

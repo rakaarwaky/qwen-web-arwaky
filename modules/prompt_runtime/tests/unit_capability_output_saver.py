@@ -7,11 +7,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from modules.jobs.src.utility_core_text import strip_ui_noise
 from modules.prompt_runtime.src.capabilities_output_saver import Saver
 from modules.shared.src import RunContext, SaverConfig
-from modules.shared.src.common.taxonomy_core_error import OutputWriteError
-from modules.shared.src.common.utility_core_text import strip_ui_noise
-from modules.shared.src.common.utility_io_writer import ensure_dir, save_orchestrator_output, sidecar_path_for
+from modules.shared.src.taxonomy_core_error import OutputWriteError
+from modules.shared.src.utility_io_writer import ensure_dir, save_orchestrator_output, sidecar_path_for
 
 
 class TestStripUiNoise:
@@ -71,7 +71,7 @@ class TestSidecarPathFor:
         out_file = nested / "result.md"
         meta_dir = tmp_path / "meta"
         monkeypatch.setattr(
-            "modules.shared.src.common.utility_io_writer.DEFAULT_OUTPUT",
+            "modules.shared.src.utility_io_writer.DEFAULT_OUTPUT",
             default_output,
         )
         sidecar = sidecar_path_for(out_file, meta_dir)
