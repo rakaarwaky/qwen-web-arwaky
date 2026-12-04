@@ -80,7 +80,7 @@ Then run the remaining `python ...` and `qwen-web-arwaky --help` commands from t
 | `qwen-web-arwaky observability report` | Write the quality report for the last run. | The report path prints. |
 | `qwen-web-arwaky update --check` | Compare current and latest versions without installing. | The version verdict prints. |
 | `qwen-web-mcp` | Start the MCP server over standard input/output. | An MCP client can initialize the server; silence while waiting for input is normal. |
-| `python -m pytest modules/shared/tests/ modules/cli/tests/ modules/mcp/tests/ modules/prompt/tests/ modules/session/tests/ modules/jobs/tests/ modules/browser/tests/ modules/config/tests/ modules/logging/tests/ modules/swarm/tests/ modules/update/tests/ -m "not benchmark" -v` | Run the same test selection as CI. | Pytest ends with a passed summary and status 0. |
+| `uv run python -m pytest modules/shared/tests/ modules/cli/tests/ modules/tui/tests/ modules/mcp/tests/ modules/prompt/tests/ modules/prompt_runtime/tests/ modules/session/tests/ modules/jobs/tests/ modules/browser/tests/ modules/config/tests/ modules/logging/tests/ modules/swarm/tests/ modules/update/tests/ modules/shared/benches/ modules/prompt/benches/ modules/prompt_runtime/benches/ -m "not benchmark" -v` | Run the same test selection as CI. | Pytest ends with a passed summary and status 0. |
 | `bash scripts/ci.sh` | Run local lint, type, security, architecture, and test gates. | The script ends with `All 7 gates passed`. |
 | `python -m build` | Build a source archive and wheel. | Package files appear under `dist/`. |
 

@@ -57,7 +57,7 @@ Every command must match the exact CI gate in `.github/workflows/ci.yml`.
 
 | Category | Command | Scope | CI Gate |
 |----------|---------|-------|---------|
-| Test (all) | `uv run python -m pytest modules/shared/tests/ modules/cli/tests/ modules/tui/tests/ modules/mcp/tests/ modules/prompt/tests/ modules/prompt_runtime/tests/ modules/session/tests/ modules/jobs/tests/ modules/browser/tests/ modules/config/tests/ modules/logging/tests/ modules/swarm/tests/ modules/update/tests/ -m "not benchmark" -v` | All | ci.yml: `test` |
+| Test (all) | `uv run python -m pytest modules/shared/tests/ modules/cli/tests/ modules/tui/tests/ modules/mcp/tests/ modules/prompt/tests/ modules/prompt_runtime/tests/ modules/session/tests/ modules/jobs/tests/ modules/browser/tests/ modules/config/tests/ modules/logging/tests/ modules/swarm/tests/ modules/update/tests/ modules/shared/benches/ modules/prompt/benches/ modules/prompt_runtime/benches/ -m "not benchmark" -v` | All | ci.yml: `test` |
 | Test (unit) | `uv run python -m pytest modules/{name}/tests/ -v` | One unit | ci.yml: `test` |
 | Test (file) | `uv run python -m pytest modules/{name}/tests/{file}.py -v` | One file | ci.yml: `test` |
 | Format | `uv run ruff format --check modules/ tests/` | All | ci.yml: `format` |
@@ -96,9 +96,7 @@ qwen-web-mcp
 | TEST | Test strategy, markers, and fixture conventions | [TEST.md](TEST.md) |
 | UAT | Acceptance scenarios for a release | [UAT.md](UAT.md) |
 | ROADMAP | State vocabulary, phase plan, and workspace backlog | [ROADMAP.md](ROADMAP.md) |
-| MIGRATION_PYTHON | AES migration history and remaining debt | [MIGRATION_PYTHON.md](MIGRATION_PYTHON.md) |
 | CHANGELOG | What shipped in each version | [CHANGELOG.md](CHANGELOG.md) |
-| SKILL | How the skills under `.agents/skills/` are authored and used | [SKILL.md](SKILL.md) |
 | DEMO | A walkthrough of the shipped behaviour | [DEMO.md](DEMO.md) |
 | README | Install and usage | [README.md](README.md) |
 | ISSUE | Known issues and triage notes | [ISSUE.md](ISSUE.md) |
