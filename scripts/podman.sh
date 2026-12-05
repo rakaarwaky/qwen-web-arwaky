@@ -6,7 +6,7 @@ IMAGE_NAME="qwen-web-arwaky-slim"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-VOLUME_DIR="/home/raka/.local/share/containers/storage/volumes/qwen-web-arwaky/_data"
+VOLUME_DIR="$HOME/.local/share/containers/storage/volumes/qwen-web-arwaky/_data"
 mkdir -p "${VOLUME_DIR}/share" "${VOLUME_DIR}/state" "${VOLUME_DIR}/config" "${VOLUME_DIR}/share/finding"
 
 GUI_ENV="-e DISPLAY=${DISPLAY:-:0} -v /tmp/.X11-unix:/tmp/.X11-unix:ro --net=host"

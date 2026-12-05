@@ -128,8 +128,8 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
 | Updated      | 2026-10-25                                                                                                |
-| Spec         | [FRD](modules/jobs/FRD.md)                                                                                |
-| Backlog      | [BACKLOG](modules/jobs/BACKLOG.md)                                                                        |
+| Spec         | [DESIGN](modules/tui/DESIGN.md)                                                                           |
+| Backlog      | [BACKLOG](modules/tui/BACKLOG.md)                                                                         |
 
 ### PR-QWA-012: Workspace readiness diagnostics — update
 
@@ -139,8 +139,8 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
 | Updated      | 2026-10-25                                                                                                |
-| Spec         | [DESIGN](modules/cli/DESIGN.md)                                                                           |
-| Backlog      | [BACKLOG](modules/cli/BACKLOG.md)                                                                        |
+| Spec         | [FRD](modules/update/FRD.md)                                                                              |
+| Backlog      | [BACKLOG](modules/update/BACKLOG.md)                                                                      |
 
 
 ---
