@@ -612,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return _dispatch(_default_container(), raw_argv, args, cfg)
     except Exception as exc:
-        from modules.logging.src.utility_core_exit import exit_code_for
+        from modules.shared.src.utility_core_exit import exit_code_for
 
         print(f"{_ERROR_PREFIX} {exc}", file=sys.stderr)
         return exit_code_for(exc)

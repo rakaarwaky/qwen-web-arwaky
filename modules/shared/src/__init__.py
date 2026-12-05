@@ -35,9 +35,17 @@ verified by AST scan across the codebase at the time of this migration:
 - ``utility_dom_query``      — 2 modules
 - ``utility_session_cloner`` — 2 modules
 - ``utility_update_chromium``— 3 modules (config + cli + update)
+- ``utility_core_exit``      — 2 modules (cli entry + logging observability)
 
 Anything else — single-consumer utilities and every feature-specific
 contract/taxonomy — was moved flat into its owning ``modules/<feature>/src/``.
+
+QA-002 note (deep-review PR #802): ``utility_core_events`` is NOT re-exported
+here by design. Its single consumer, ``capabilities_stream_monitor``, imports it
+via the flat feature path ``modules.prompt_runtime.src.utility_core_events``;
+a "3-module consumer" count in the pre-flatten docstring was stale, and the
+kernel's own 2+ consumer rule excludes it. No import via the shared barrel
+depends on it.
 """
 
 from __future__ import annotations

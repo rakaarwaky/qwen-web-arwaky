@@ -47,7 +47,7 @@ with suppress(ImportError):
 
 from modules.jobs.src.contract_jobs_protocol import IStatusProtocol
 from modules.logging.src.contract_logging_protocol import IMetricsProtocol, IObservabilityProtocol
-from modules.logging.src.utility_core_exit import exit_code_for
+from modules.shared.src.utility_core_exit import exit_code_for
 from modules.logging.src.utility_telemetry_scrubber import (
     harden_private_dir,
     harden_private_file,
