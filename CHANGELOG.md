@@ -59,6 +59,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - test(tui): `unit_tui_session_action_buttons.py` — glyph and tooltip coverage on the three session-row buttons plus the delete-path tests
 - test(cli): `unit_surface_cli_sessions_command.py` — a UX-5-002 regression pinning the Status-column floor against a whole-pool `auth_required` render at 80 columns, plus TTY-confirm coverage on `session remove` (decline / accept / EOF)
 
+## [6.7.1] - 2026-12-05
+
+### Fixed
+
+- fix: resolve 5 P1 deep-review findings on the AES layer flatten
+
 ## [6.7.0] - 2026-10-18
 
 ### Added
