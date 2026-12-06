@@ -38,14 +38,12 @@ from modules.session.src.taxonomy_session_vo import (
     RotatorRequest,
     SessionHealthResult,
     SessionId,
-    SessionInfo,
     SessionList,
     SessionPool,
     SessionRequest,
     SessionResponse,
     SessionStatus,
 )
-from modules.session.src.utility_core_session_backup import take_snapshot
 from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
 from modules.shared.src.taxonomy_core_error import QwenCliError
@@ -96,10 +94,6 @@ class SessionOrchestrator(ISessionAggregate):
         ``response.sync_report``); ``status`` reads the pool through the
         session manager and reports per-session token presence.
 
-        Profile snapshots are taken via ``take_snapshot`` (from
-        ``utility_core_session_backup``) — the agent-layer consumer that
-        keeps the backup utility reachable for AES504.
-
         The ``check_health`` verb consults two checkers in sequence:
         *login_checker* (AUTH_REQUIRED on failure) then *limit_checker*
         (LIMITED on failure). Both are optional; ``check_health`` reports
@@ -120,9 +114,6 @@ class SessionOrchestrator(ISessionAggregate):
         self._rotator = rotator
         self._brave_discovery = brave_discovery
         self._session_pool_sync = session_pool_sync
-        # Snapshot seam (issue #300): destructive pool mutations are guarded
-        # by a retained backup generation; take_snapshot mints that generation.
-        self._snapshot = take_snapshot
 
     # Block 2: Protocol Method Implementation
 
@@ -174,7 +165,7 @@ class SessionOrchestrator(ISessionAggregate):
             )
         if request.verb == "list_sessions":
             list_pool: SessionPool | None = self._sessions.load_pool() if self._sessions is not None else None
-            sessions: list[SessionInfo] = list(list_pool.sessions) if list_pool is not None else []
+            sessions = list(list_pool.sessions) if list_pool is not None else []
             return SessionResponse(sessions=SessionList(sessions), message=f"{len(sessions)} session(s)")
         if request.verb == "remove_session":
             if self._sessions is None:
@@ -322,9 +313,12 @@ class SessionOrchestrator(ISessionAggregate):
             return True, "Saved Qwen session is valid and ready to use.", None, None
         return (
             False,
-            "Saved Qwen session is invalid or expired. Run session sync to re-mirror the pool.",
+            (
+                "Saved Qwen session is invalid or expired. "
+                "Sign in to chat.qwen.ai in Brave, then run 'qwen-web-arwaky session sync'."
+            ),
             HealthReason.EXPIRED.value,
-            "Run 'qwen-web-arwaky session sync' to re-mirror Brave profiles.",
+            "Sign in to chat.qwen.ai in Brave, then run 'qwen-web-arwaky session sync'.",
         )
 
     def _validate(self, session_path: Path | None) -> tuple[bool, str]:

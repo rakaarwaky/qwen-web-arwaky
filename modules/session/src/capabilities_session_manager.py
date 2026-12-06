@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
-from modules.session.src import utility_core_session_backup
+import modules.session.src.utility_core_session_backup as utility_core_session_backup
 from modules.session.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.taxonomy_session_vo import (
