@@ -365,13 +365,8 @@ class SessionManager(ISessionManagerProtocol):
     def check_cookie_presence(self, session: SessionInfo) -> CookiePresence:
         """Read-only, lock-free: delegates to ``cookie_presence_for_profile`` on
         ``session.path``. Returns a :data:`CookiePresence` map; both flags are
-        False when the cookie DB is absent or unreadable. A ``None`` or empty
-        ``session.path`` (a caller bug — the pool loader always materialises a
-        ``Path``) reports both flags False, matching the "missing DB" contract
-        rather than raising ``TypeError``.
+        False when the cookie DB is absent or unreadable.
         """
-        if not session.path:
-            return {"has_refresh_token": False, "has_auth_session": False}
         return cookie_presence_for_profile(session.path)
 
     def remove_non_brave_entries(self) -> PruneReport:
@@ -391,6 +386,12 @@ class SessionManager(ISessionManagerProtocol):
             if not sessions_dir.is_dir():
                 log.warning("non_brave_entries_skipped sessions_dir=%s absent", sessions_dir)
                 return PruneReport(dropped=0, kept=len(pool.sessions))
+            # ``is_dir`` above proved the dir exists, so ``resolve`` is safe.
+            # Both sides of ``is_relative_to`` must be canonically resolved:
+            # ``s.path.resolve()`` canonicalises symlinks, so an unresolved
+            # dir would silently fail the predicate when SESSIONS_DIR (or a
+            # parent) traverses a symlink.
+            sessions_dir = sessions_dir.resolve()
             # Drop is path-based: any entry under SESSIONS_DIR is a
             # qwen-managed clone/legacy profile and is removed even when it
             # carries marker files that is_brave_profile would recognise.
@@ -398,16 +399,19 @@ class SessionManager(ISessionManagerProtocol):
             for s in dropped:
                 log.debug(
                     "non_brave_entry_dropped session_id=%s name=%s path=%s — dir now orphaned; "
-                    "clean with session remove %s",
+                    "clean with session remove <path>",
                     s.session_id,
                     s.name,
                     s.path,
-                    s.path,
                 )
             kept = len(pool.sessions) - len(dropped)
-            pool.sessions = [s for s in pool.sessions if s not in dropped]
-            self.save_pool(pool)
-            log.info("non_brave_entries_removed total_dropped=%d kept=%d", len(dropped), kept)
+            if dropped:
+                dropped_ids = {s.session_id for s in dropped}
+                pool.sessions = [s for s in pool.sessions if s.session_id not in dropped_ids]
+                self.save_pool(pool)
+                log.info("non_brave_entries_removed total_dropped=%d kept=%d", len(dropped), kept)
+            else:
+                log.debug("non_brave_entries_removed total_dropped=0 kept=%d", kept)
             return PruneReport(dropped=len(dropped), kept=kept)
 
     def find_pool_profile_with_content(self) -> Path | None:

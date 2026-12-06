@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import dataclasses
 import inspect
+from pathlib import Path
 from typing import get_type_hints
 
 import pytest
 
+from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.capabilities_session_rotator import SessionRotator
 from modules.session.src.contract_session_aggregate import ISessionAggregate
 from modules.session.src.contract_session_protocol import (
@@ -90,3 +92,19 @@ def test_session_response_sync_fields_default_to_none() -> None:
 def test_session_response_carries_sync_report() -> None:
     response = SessionResponse(sync_report=SyncReport(added=2))
     assert response.sync_report.added == 2
+
+
+def test_session_manager_implements_both_new_abstract_methods() -> None:
+    """N6: pin that SessionManager is not abstract after the PR-4 additions —
+    every ISessionManagerProtocol method (including check_cookie_presence
+    and remove_non_brave_entries) is implemented."""
+    for name, _ in inspect.getmembers(ISessionManagerProtocol, predicate=inspect.isfunction):
+        assert hasattr(SessionManager, name), f"SessionManager missing {name}"
+    # The two PR-4 additions specifically:
+    assert hasattr(SessionManager, "check_cookie_presence")
+    assert hasattr(SessionManager, "remove_non_brave_entries")
+    # Instantiation must not raise TypeError (i.e. no unimplemented abstracts).
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        SessionManager(base_dir=Path(td))

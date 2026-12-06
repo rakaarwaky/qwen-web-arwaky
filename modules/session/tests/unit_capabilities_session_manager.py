@@ -11,7 +11,6 @@ deprecated read-only alias for legacy pool files).
 from __future__ import annotations
 
 import asyncio
-import inspect
 import json
 import os
 import stat
@@ -693,29 +692,6 @@ def test_check_cookie_presence_absent_db_reports_both_false(pool_home: Path) -> 
     assert result == {"has_refresh_token": False, "has_auth_session": False}
 
 
-def test_check_cookie_presence_none_path_reports_both_false(pool_home: Path) -> None:
-    """S6: a ``None`` ``session.path`` (a caller bug) reports both False rather
-    than raising ``TypeError`` through the capability seam."""
-    session = SessionInfo(
-        session_id="session_1",
-        name="x",
-        path=pool_home / "x",
-        status=SessionStatus.ACTIVE,
-    )
-    broken = type(session)(
-        session_id=session.session_id,
-        name=session.name,
-        path=None,
-        status=session.status,
-    )
-    manager = SessionManager(base_dir=pool_home)
-
-    result = manager.check_cookie_presence(broken)
-
-    assert result == {"has_refresh_token": False, "has_auth_session": False}
-    assert broken.path is None
-
-
 def test_check_cookie_presence_does_not_acquire_pool_lock(pool_home: Path) -> None:
     """B2: pin the lock-free guarantee — no ``_pool_lock`` call on the read path."""
     profile = _cookie_db_profile(pool_home)
@@ -861,21 +837,3 @@ def test_remove_non_brave_entries_missing_sessions_dir_is_noop(
     skipped = [r for r in caplog.records if "non_brave_entries_skipped" in r.getMessage()]
     assert len(skipped) == 1
     assert [s.name for s in manager.load_pool().sessions] == ["brave"]
-
-
-def test_session_manager_implements_both_new_abstract_methods() -> None:
-    """N6: pin that SessionManager is not abstract after the PR-4 additions —
-    every ISessionManagerProtocol method (including check_cookie_presence
-    and remove_non_brave_entries) is implemented."""
-    from modules.session.src.contract_session_protocol import ISessionManagerProtocol
-
-    for name, _ in inspect.getmembers(ISessionManagerProtocol, predicate=inspect.isfunction):
-        assert hasattr(SessionManager, name), f"SessionManager missing {name}"
-    # The two PR-4 additions specifically:
-    assert hasattr(SessionManager, "check_cookie_presence")
-    assert hasattr(SessionManager, "remove_non_brave_entries")
-    # Instantiation must not raise TypeError (i.e. no unimplemented abstracts).
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as td:
-        SessionManager(base_dir=Path(td))
