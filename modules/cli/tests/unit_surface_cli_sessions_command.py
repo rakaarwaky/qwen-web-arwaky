@@ -3,11 +3,11 @@
 An in-memory ``ISessionAggregate`` stub stands in for the real pool — no
 profile directory is ever touched. Covers the destructive ``remove`` path
 (by id, by name, ``--keep-profile``, missing token), the ``--json``
-envelope on ``list`` / ``status`` / ``health`` / ``remove``, the login
-re-prompt loop with a mocked ``input`` (including Ctrl+D and the empty-name
-fallback), and the display-width-aware pool table — including the
-``COLUMNS=60`` snapshot through the real ``cmd_list`` / ``cmd_status`` so
-the rendered table can never again ship a 350-character rule (issue 1).
+envelope on ``list`` / ``status`` / ``health`` / ``remove``, the ``sync``
+report envelope and the ``status`` ``Has Token`` column, and the
+display-width-aware pool table — including the ``COLUMNS=60`` snapshot
+through the real ``cmd_list`` / ``cmd_status`` so the rendered table can
+never again ship a 350-character rule (issue 1).
 """
 
 from __future__ import annotations
@@ -24,19 +24,21 @@ from modules.cli.src.surface_cli_sessions_command import (
     _fit,
     cmd_health_check,
     cmd_list,
-    cmd_login,
     cmd_remove,
     cmd_status,
+    cmd_sync,
     display_width,
     handle_sessions,
     render_pool_table,
 )
 from modules.session.src.taxonomy_session_vo import (
+    CookiePresence,
     SessionInfo,
     SessionList,
     SessionRequest,
     SessionResponse,
     SessionStatus,
+    SyncReport,
 )
 
 _NOW = datetime(2026, 10, 18, 9, 0)
@@ -72,20 +74,30 @@ class InMemorySessions:
         self.pool: list[SessionInfo] = list(pool or [])
         self.requests: list[SessionRequest] = []
         self.removes: list[str] = []
-        self.logins: list[str] = []
+        self.syncs: int = 0
         self.deletes: list[str] = []
+        self.cookie_presence: dict[str, CookiePresence] = {}
+        self.sync_report: SyncReport = SyncReport()
 
     def execute(self, request: SessionRequest) -> SessionResponse:
         self.requests.append(request)
         if request.verb == "list_sessions":
             return SessionResponse(valid=True, sessions=SessionList(self.pool))
-        if request.verb == "login":
-            self.logins.append(request.name)
-            self.pool.append(
-                _info(session_id=f"session_{len(self.pool) + 1}", name=request.name, path=f"/tmp/prof-{request.name}")
-            )
+        if request.verb == "status":
             return SessionResponse(
-                valid=True, message=f"Session '{request.name}' saved", profile_path=f"/tmp/prof-{request.name}"
+                valid=True,
+                sessions=SessionList(self.pool),
+                cookie_presence=dict(self.cookie_presence),
+                message=f"{len(self.pool)} session(s) checked for token presence",
+            )
+        if request.verb == "sync":
+            self.syncs += 1
+            if self.sync_report is None:
+                return SessionResponse(error="sync produced no report")
+            return SessionResponse(
+                valid=self.sync_report.error is None,
+                message=self.sync_report.message,
+                sync_report=self.sync_report,
             )
         if request.verb == "check_health":
             healthy = sum(1 for s in self.pool if s.is_healthy)
@@ -178,12 +190,19 @@ def test_status_json_payload_carries_counts(capsys) -> None:
     aggregate = InMemorySessions(
         [_info("session_1", "default"), _info("session_2", "work", status=SessionStatus.LIMITED)]
     )
+    aggregate.cookie_presence = {
+        "session_1": {"has_refresh_token": True, "has_auth_session": False},
+        "session_2": {"has_refresh_token": False, "has_auth_session": False},
+    }
     assert cmd_status(aggregate, json_output=True) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["success"] is True
     assert payload["healthy"] == 1
     assert payload["limited"] == 1
     assert len(payload["sessions"]) == 2
+    assert payload["cookie_presence"]["session_1"]["has_refresh_token"] is True
+    # status is the read path; list_sessions must not be consulted.
+    assert [r.verb for r in aggregate.requests] == ["status"]
 
 
 def test_list_renders_full_auth_required_cells_at_80_columns(capsys) -> None:
@@ -230,10 +249,10 @@ def test_list_renders_full_auth_required_cells_at_80_columns(capsys) -> None:
 def test_status_renders_full_auth_required_cells_when_squeezed() -> None:
     # UX-5-002 mirrors the list guard on `session status`: the Status floor of
     # 16 keeps the whole-pool auth_required verdict readable. The fixture
-    # pairs a wide ID (10 columns) with 6-digit request/failed counters so
-    # the budget squeezes the Status column toward its floor. At budget=54
-    # the floor of 16 keeps the full "auth_required" cell, while the pre-fix
-    # floor of 8 truncates it to "auth_requi" + "...".
+    # pairs a wide ID (10 columns) with 6-digit request/failed counters plus
+    # the Has Token column so the budget squeezes the Status column toward
+    # its floor. At budget=64 the floor of 16 keeps the full "auth_required"
+    # cell, while the pre-fix floor of 8 truncates it to "auth_requi" + "...".
     from modules.cli.src.surface_cli_sessions_command import (
         _STATUS_COLUMNS,
         _STATUS_FLOORS,
@@ -250,11 +269,11 @@ def test_status_renders_full_auth_required_cells_when_squeezed() -> None:
             "s_12345678", "staging", status=SessionStatus.AUTH_REQUIRED, total_requests=999999, failed_requests=999999
         ),
     ]
-    table = render_pool_table(pool, _STATUS_COLUMNS, _STATUS_FLOORS, budget=54)
+    table = render_pool_table(pool, _STATUS_COLUMNS, _STATUS_FLOORS, budget=64)
     assert _STATUS_FLOORS[2] == 16, "the status floor is pinned at 16"
 
     lines = table.splitlines()
-    assert max(display_width(line) for line in lines) <= 54, "the table must stay within the 54-column budget"
+    assert max(display_width(line) for line in lines) <= 64, "the table must stay within the 64-column budget"
 
     auth_required = SessionStatus.AUTH_REQUIRED.value
     header = lines[1]
@@ -412,139 +431,89 @@ def test_health_check_fails_when_the_aggregate_raises(capsys) -> None:
     assert "[ERROR]" in capsys.readouterr().err
 
 
-# ─── login ──────────────────────────────────────────────────────────────────
+# ─── sync ────────────────────────────────────────────────────────────────────
 
 
-def test_login_saves_the_session_and_stops(capsys) -> None:
+def test_sync_json_envelope(capsys) -> None:
+    """session sync --json: the flat {success, added, removed, total, message}
+    envelope sourced off the SyncReport, never a locally built report."""
     aggregate = InMemorySessions()
-    args = _args("login", name="work")
-    with patch("builtins.input", return_value="n"):
-        assert cmd_login(aggregate, args) == 0
-    assert aggregate.logins == ["work"]
+    aggregate.sync_report = SyncReport(added=2, removed=1, total=3, message="synced 3 session(s)")
+    assert cmd_sync(aggregate, json_output=True) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"success": True, "added": 2, "removed": 1, "total": 3, "message": "synced 3 session(s)"}
+    # The sync verb is the read path; the surface never consults response.valid.
+    assert [r.verb for r in aggregate.requests] == ["sync"]
 
 
-def test_login_banner_states_the_wait_window(capsys) -> None:
-    """The banner must promise the same ceiling the login loop honors (SA-4-02)."""
+def test_sync_human_mode_prints_the_report(capsys) -> None:
     aggregate = InMemorySessions()
-    args = _args("login", name="work")
-    with patch("builtins.input", return_value="n"):
-        assert cmd_login(aggregate, args) == 0
-    assert "up to 30 minutes" in capsys.readouterr().out
+    aggregate.sync_report = SyncReport(added=1, removed=0, total=1, message="synced 1 session(s)")
+    assert cmd_sync(aggregate) == 0
+    out = capsys.readouterr().out
+    assert "synced 1 session(s)" in out
+    assert "Added: 1" in out
+    assert "Removed: 0" in out
+    assert "Total: 1" in out
 
 
-def test_login_banner_honors_env_override(capsys, monkeypatch) -> None:
-    """QWEN_LOGIN_WAIT_SEC rewrites the window the banner prints."""
-    monkeypatch.setenv("QWEN_LOGIN_WAIT_SEC", "2700")
+def test_sync_failure_is_the_fixed_envelope(capsys) -> None:
+    """A SyncReport with error set exits 1 via the cli-500 envelope; the flat
+    success fields never print."""
     aggregate = InMemorySessions()
-    args = _args("login", name="work")
-    with patch("builtins.input", return_value="n"):
-        assert cmd_login(aggregate, args) == 0
-    assert "up to 45 minutes" in capsys.readouterr().out
-
-
-def test_login_json_emits_the_envelope_once(capsys) -> None:
-    """session login --json: exactly one login, the fixed-key success envelope
-    on stdout, no banner, no input() re-prompt, exit 0 (issue 2)."""
-    aggregate = InMemorySessions()
-    args = _args("login", name="work", json=True)
-    input_called = False
-
-    def _input(prompt: str) -> str:
-        nonlocal input_called
-        input_called = True
-        raise AssertionError("input() must not be called under --json")
-
-    with patch("builtins.input", side_effect=_input):
-        assert cmd_login(aggregate, args, json_output=True) == 0
-
-    # Exactly one login; no re-prompt offered under --json.
-    assert aggregate.logins == ["work"]
-    assert not input_called
-
-    captured = capsys.readouterr()
-    payload = json.loads(captured.out)
-    assert payload == {"success": True, "message": "Session 'work' saved"}
-    # No banner text reaches stdout under --json.
-    assert "Login to Qwen" not in captured.out
-
-
-def test_login_json_emits_the_failure_envelope_on_exception(capsys) -> None:
-    """session login --json: an aggregate exception emits the cli-500 envelope,
-    never a traceback (issue 3)."""
-    aggregate = InMemorySessions()
-
-    def _boom(request: SessionRequest) -> SessionResponse:
-        raise RuntimeError("oidc provider unreachable")
-
-    aggregate.execute = _boom
-    args = _args("login", name="work", json=True)
-
-    assert cmd_login(aggregate, args, json_output=True) == EXIT_FAILURE
-    captured = capsys.readouterr()
-    payload = json.loads(captured.out)
+    aggregate.sync_report = SyncReport(added=0, removed=0, total=0, message="", error="sync refused")
+    assert cmd_sync(aggregate, json_output=True) == EXIT_FAILURE
+    payload = json.loads(capsys.readouterr().out)
     assert payload["success"] is False
     assert payload["error_code"] == "cli-500"
-    assert "oidc provider unreachable" in payload["message"]
+    assert payload["message"] == "sync refused"
 
 
-def test_login_eof_exits_the_re_prompt_loop(capsys) -> None:
-    """Ctrl+D at the re-prompt exits the loop instead of raising a traceback (issue 9)."""
+def test_sync_missing_report_fails_cleanly(capsys) -> None:
     aggregate = InMemorySessions()
-    args = _args("login", name="work")
-    with patch("builtins.input", side_effect=EOFError):
-        assert cmd_login(aggregate, args) == 0
-    assert aggregate.logins == ["work"]
+    aggregate.sync_report = None  # type: ignore[assignment]
+    assert cmd_sync(aggregate, json_output=True) == EXIT_FAILURE
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["success"] is False
 
 
-def test_login_empty_name_falls_back_to_session_default(capsys) -> None:
-    """An empty answer at the name prompt registers ``session_default`` (issue 9)."""
-    aggregate = InMemorySessions()
-    args = _args("login", name="work")
-    answers = iter(["y", "", EOFError])
-
-    def _answer(_prompt: str) -> str:
-        nxt = next(answers)
-        if nxt is EOFError:
-            raise nxt
-        return nxt
-
-    with patch("builtins.input", side_effect=_answer):
-        assert cmd_login(aggregate, args) == 0
-    assert aggregate.logins == ["work", "session_default"]
+# ─── status: Has Token column ────────────────────────────────────────────────
 
 
-def test_login_prompt_loops_iteratively_through_many_cycles() -> None:
-    """A harness of ~1500 'y' cycles must exit cleanly with no RecursionError."""
-    aggregate = InMemorySessions()
-    args = _args("login", name="one")
-    # The re-prompt asks two questions per cycle: "add another?" then a name.
-    answers: list[str] = []
-    for _ in range(1499):
-        answers.extend(["y", "extra"])
-    answers.append("n")
-    with patch("builtins.input", side_effect=lambda _: answers.pop(0)):
-        assert cmd_login(aggregate, args) == 0
-    # 1500 logins: the initial name plus one per accepted "y".
-    assert len(aggregate.logins) == 1500
-    assert aggregate.logins[0] == "one"
-    assert aggregate.logins[-1] == "extra"
+def test_status_shows_has_token_column(capsys) -> None:
+    """status renders a 'Has Token' column joined to each row by session_id:
+    'yes' when either cookie is present, 'no' otherwise."""
+    aggregate = InMemorySessions(
+        [
+            _info("session_1", "default"),
+            _info("session_2", "work"),
+            _info("session_3", "staging"),
+        ]
+    )
+    aggregate.cookie_presence = {
+        "session_1": {"has_refresh_token": True, "has_auth_session": False},
+        "session_2": {"has_refresh_token": False, "has_auth_session": True},
+        "session_3": {"has_refresh_token": False, "has_auth_session": False},
+    }
+    assert cmd_status(aggregate) == 0
+    out = capsys.readouterr().out
+    assert "Has Token" in out
+    lines = out.splitlines()
+    row1 = next(line for line in lines if "session_1" in line)
+    row2 = next(line for line in lines if "session_2" in line)
+    row3 = next(line for line in lines if "session_3" in line)
+    assert "yes" in row1, f"refresh_token present must render yes: {row1!r}"
+    assert "yes" in row2, f"auth_session present must render yes: {row2!r}"
+    assert "no" in row3, f"no cookie present must render no: {row3!r}"
 
 
-def test_login_failure_stops_the_loop(capsys) -> None:
-    """A failed login exits 1 with the [ERROR] line on stderr — never ❌ on stdout (issue 8)."""
-    aggregate = InMemorySessions()
-
-    def _failing_login(request: SessionRequest) -> SessionResponse:
-        return SessionResponse(valid=False, error="login failed")
-
-    aggregate.execute = _failing_login
-    args = _args("login", name="work")
-    with patch("builtins.input", return_value="n"):
-        assert cmd_login(aggregate, args) == 1
-    captured = capsys.readouterr()
-    assert "[ERROR]" in captured.err
-    for line in captured.out.splitlines():
-        assert not line.startswith("❌"), f"stdout carried a cross-mark line: {line}"
+def test_status_absent_cookie_key_renders_no(capsys) -> None:
+    """A session_id absent from cookie_presence (defensive) renders 'no'."""
+    aggregate = InMemorySessions([_info("session_1", "default")])
+    aggregate.cookie_presence = {}  # key missing for session_1
+    assert cmd_status(aggregate) == 0
+    row = next(line for line in capsys.readouterr().out.splitlines() if "session_1" in line)
+    assert "no" in row, f"absent key must render no: {row!r}"
 
 
 # ─── handle_sessions dispatch + no-❌ guard ────────────────────────────────
@@ -572,11 +541,13 @@ def test_handle_sessions_dispatches_the_expected_verbs() -> None:
     handle_sessions(_args("list"), aggregate)
     handle_sessions(_args("status"), aggregate)
     handle_sessions(_args("health"), aggregate)
+    handle_sessions(_args("sync"), aggregate)
     handle_sessions(_args("remove", session_id="session_1", force=False, keep_profile=True), aggregate)
     assert [r.verb for r in aggregate.requests] == [
         "list_sessions",
-        "list_sessions",
+        "status",
         "check_health",
+        "sync",
         "remove_session",
     ]
 
@@ -737,15 +708,14 @@ def test_status_table_under_columns_60_never_overflows(capsys, monkeypatch) -> N
 
 
 def test_register_sessions_subparser_exposes_group_json_flag() -> None:
-    """--json is registered on the reporting subcommands (login carries it too, honored end to end)."""
+    """--json is registered on every reporting subcommand, sync included."""
     from modules.root_cli_main_entry import _parse_args
 
     assert _parse_args(["session", "list", "--json"]).json is True
     assert _parse_args(["session", "status", "--json"]).json is True
     assert _parse_args(["session", "health", "--json"]).json is True
+    assert _parse_args(["session", "sync", "--json"]).json is True
     remove = _parse_args(["session", "remove", "x", "--json", "--keep-profile"])
     assert remove.json is True
     assert remove.keep_profile is True
     assert _parse_args(["session", "list"]).json is False
-    # login --json is honored: one login, the envelope, no blocking prompt.
-    assert _parse_args(["session", "login", "--name", "x", "--json"]).json is True
