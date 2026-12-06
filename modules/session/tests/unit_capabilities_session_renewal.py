@@ -213,7 +213,7 @@ def test_copy_into_memory_fallback_on_locked_db(tmp_path: Path) -> None:
     The patch makes ``sqlite3.connect`` with ``?mode=ro`` raise
     ``OperationalError`` so the except branch fires; the fallback path then
     opens the real on-disk file (which is readable) via
-    ``tempfile.TemporaryFile`` + ``sqlite3.connect(tmp.name)``.
+    ``tempfile.mkstemp()`` + ``sqlite3.connect(tmp_path)``.
     """
     _make_cookie_db(tmp_path, auth_future=False, refresh_future=False)
     probe_mod = "modules.session.src.utility_session_renewal_cookie_probe"

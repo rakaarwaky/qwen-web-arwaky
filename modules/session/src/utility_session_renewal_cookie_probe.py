@@ -105,25 +105,6 @@ def _cookie_expires_at_utc(db: Path, cookie_name: str) -> float | None:
         return None
 
 
-def _cookie_row_exists(db: Path, cookie_name: str) -> bool | None:
-    """Tri-state row-exists probe.
-
-    Returns True when *cookie_name* has a cookie row, False when the row is
-    absent, and None when the cookie DB is unreadable. Expiry is irrelevant —
-    a present-but-expired cookie still reports True. Use
-    ``is_refresh_token_valid`` / ``is_auth_session_expired`` for validity.
-    """
-    try:
-        with _open_cookie_db_ro(db) as conn:
-            row = conn.execute(
-                f"SELECT 1 FROM cookies WHERE name = ? AND host_key IN {_QWEN_HOSTS_SQL} LIMIT 1",
-                (cookie_name,),
-            ).fetchone()
-        return row is not None
-    except (sqlite3.Error, OSError):
-        return None
-
-
 def cookie_presence_for_profile(profile_dir: Path) -> CookiePresence:
     """Reports row-existence only — a present-but-expired cookie still returns
     True; use ``is_refresh_token_valid`` / ``is_auth_session_expired`` for
