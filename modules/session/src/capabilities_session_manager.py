@@ -22,6 +22,7 @@ from modules.session.src.taxonomy_session_vo import (
 )
 from modules.session.src.utility_session_brave_paths import is_brave_profile_path
 from modules.session.src.utility_session_guard import is_safe_session_target
+from modules.session.src.utility_session_renewal_cookie_probe import cookie_presence_for_profile
 from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
 from modules.shared.src.taxonomy_core_error import QwenCliError
 from modules.shared.src.utility_io_writer import exclusive_file_lock
@@ -358,6 +359,46 @@ class SessionManager(ISessionManagerProtocol):
     def is_brave_profile(self, path: Path) -> bool:
         """True when *path* is a Brave master profile directory."""
         return is_brave_profile_path(path)
+
+    def check_cookie_presence(self, session: SessionInfo) -> dict[str, bool]:
+        """Report cookie presence in *session*'s profile, by name only.
+
+        Reads the Chromium cookie DB under ``session.path`` and returns
+        ``{"has_refresh_token": bool, "has_auth_session": bool}``. Presence
+        only — never values, never expiry. Read-only: it neither mutates the
+        pool nor saves it, so it runs lock-free. A missing or unreadable
+        cookie DB reports both flags False.
+        """
+        return cookie_presence_for_profile(Path(session.path))
+
+    def remove_non_brave_entries(self) -> int:
+        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the count.
+
+        The drop predicate is path-based, not marker-based: qwen-managed
+        writable clones and legacy login profiles live inside ``SESSIONS_DIR``,
+        and every other entry (Brave masters registered read-only by
+        ``register_brave_profile``, whose paths live outside ``SESSIONS_DIR``)
+        is kept. Per D3 only the pool row is dropped — no
+        ``delete_session_profile``; each orphaned clone dir is logged for the
+        operator to clean with ``session remove``.
+        """
+        with self._pool_lock():
+            pool = self._load_pool_under_lock()
+            sessions_dir = SESSIONS_DIR.resolve()
+            keep: list[SessionInfo] = []
+            dropped = 0
+            for s in pool.sessions:
+                if Path(s.path).resolve().is_relative_to(sessions_dir):
+                    dropped += 1
+                    log.info(
+                        "non_brave_entry_dropped path=%s (orphaned dir; remove via session remove)",
+                        s.path,
+                    )
+                else:
+                    keep.append(s)
+            pool.sessions = keep
+            self.save_pool(pool)
+            return dropped
 
     def find_pool_profile_with_content(self) -> Path | None:
         """Return the first pool session path holding real Chromium content.

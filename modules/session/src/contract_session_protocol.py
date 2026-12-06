@@ -193,6 +193,28 @@ class ISessionManagerProtocol(ABC):
         """
         ...
 
+    @abstractmethod
+    def check_cookie_presence(self, session: SessionInfo) -> dict[str, bool]:
+        """Report cookie presence in *session*'s profile, by name only.
+
+        Returns ``{"has_refresh_token": bool, "has_auth_session": bool}``;
+        presence only — never values, never expiry. Read-only (lock-free):
+        it neither mutates nor saves the pool. A missing or unreadable cookie
+        DB reports both flags False.
+        """
+        ...
+
+    @abstractmethod
+    def remove_non_brave_entries(self) -> int:
+        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the count.
+
+        Drops qwen-managed writable clones and legacy login profiles (paths
+        under ``SESSIONS_DIR``), keeping every entry whose path lives outside
+        it (Brave masters registered read-only). Per D3 only the pool row is
+        dropped — no ``delete_session_profile``.
+        """
+        ...
+
 
 class ISessionLoginCheckerProtocol(ABC):
     """Login-session check contract.
