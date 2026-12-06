@@ -183,7 +183,7 @@ class TestSessionKeysAreSessionsPaneGated:
 
         asyncio.run(_run())
 
-    def test_add_stays_global_off_the_sessions_pane(self) -> None:
+    def test_sync_stays_global_off_the_sessions_pane(self) -> None:
         app = _make_app()
 
         async def _run() -> None:
@@ -192,9 +192,9 @@ class TestSessionKeysAreSessionsPaneGated:
 
                 app.query_one(TabbedContent).active = "tab-overview"
                 await pilot.pause(0.1)
-                with patch.object(app, "action_session_add_new") as mock_add:
+                with patch.object(app, "action_session_sync") as mock_sync:
                     app.action_session_add()
-                    mock_add.assert_called_once()
+                    mock_sync.assert_called_once()
 
         asyncio.run(_run())
 
@@ -262,7 +262,7 @@ class TestSessionStateActionCallToAction:
             written.clear()
             app._apply_session_state(state)
             assert any("SESSION:" in line and state in line for line in written), written
-            assert any("ACTION:" in line and "ctrl+l" in line for line in written), written
+            assert any("ACTION:" in line and "SYNC SESSIONS" in line for line in written), written
 
     def test_a_valid_verdict_writes_only_the_verdict_line(self) -> None:
         app = _make_app()
@@ -276,54 +276,58 @@ class TestSessionStateActionCallToAction:
         assert not any("ACTION:" in line for line in written), written
 
 
-class TestLoginFailureRetryGuidance:
-    """UX-1-003: the failure branch writes the retry line, the success branch does not."""
+class TestSessionSyncWorker:
+    """The SYNC SESSIONS worker logs the SyncReport outcome and repaints the table."""
 
-    def _session_stub(self, *, valid: bool, error: str | None = None) -> MagicMock:
+    def _session_stub(
+        self, *, added: int, removed: int, total: int, message: str, error: str | None = None
+    ) -> MagicMock:
         session = MagicMock()
         response = MagicMock()
-        response.valid = valid
-        response.error = error
-        response.message = None
-        response.profile_path = None
+        report = MagicMock()
+        report.added = added
+        report.removed = removed
+        report.total = total
+        report.message = message
+        report.error = error
+        response.sync_report = report
         session.execute.return_value = response
         return session
 
-    def test_the_failure_branch_writes_the_retry_line(self) -> None:
+    def test_the_worker_logs_the_sync_counts_and_refreshes(self) -> None:
         app = _make_app()
-        app._session = self._session_stub(valid=False, error="browser closed early")
+        app._session = self._session_stub(added=2, removed=1, total=5, message="pool synced")
         written: list[str] = []
         app._log_msg = lambda msg, *a, **k: written.append(str(msg))
 
         async def _run() -> None:
             async with app.run_test(size=(100, 40)):
-                with patch.object(app, "notify"):
-                    worker = app._run_add_session_worker("work")
+                with patch.object(app, "_refresh_sessions_table") as mock_refresh:
+                    worker = app._run_session_sync()
                     if worker is not None:
                         with contextlib.suppress(WorkerFailed):
                             await worker.wait()
+                    mock_refresh.assert_called()
 
         asyncio.run(_run())
-        assert any("LOGIN FAILED:" in line for line in written), written
-        assert any("ACTION:" in line and "Press A (or ADD SESSION) to retry login" in line for line in written), written
+        assert any("SYNC:" in line and "2 added, 1 removed, 5 total" in line for line in written), written
 
-    def test_the_success_branch_writes_no_retry_line(self) -> None:
+    def test_the_error_branch_logs_a_sync_error(self) -> None:
         app = _make_app()
-        app._session = self._session_stub(valid=True)
+        app._session = self._session_stub(added=0, removed=0, total=0, message="", error="brave missing")
         written: list[str] = []
         app._log_msg = lambda msg, *a, **k: written.append(str(msg))
 
         async def _run() -> None:
             async with app.run_test(size=(100, 40)):
-                with patch.object(app, "notify"):
-                    worker = app._run_add_session_worker("work")
+                with patch.object(app, "_refresh_sessions_table"):
+                    worker = app._run_session_sync()
                     if worker is not None:
                         with contextlib.suppress(WorkerFailed):
                             await worker.wait()
 
         asyncio.run(_run())
-        assert any("SUCCESS:" in line for line in written), written
-        assert not any("to retry login" in line for line in written), written
+        assert any("SYNC ERROR:" in line and "brave missing" in line for line in written), written
 
 
 class TestSlotCarouselTiers:
@@ -509,7 +513,7 @@ __all__ = [
     "TestSessionKeysAreSessionsPaneGated",
     "TestOneSessionEmptyHint",
     "TestSessionStateActionCallToAction",
-    "TestLoginFailureRetryGuidance",
+    "TestSessionSyncWorker",
     "TestSlotCarouselTiers",
     "TestSessionKeyHintStrip",
     "TestSwarmStartLabel",

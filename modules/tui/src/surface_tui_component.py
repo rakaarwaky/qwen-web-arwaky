@@ -7,10 +7,6 @@ independently testable.
 SA-1: ``ConfirmModal`` lives here (not in ``surface_cli_session_setup``) so
 the TUI handler, slot-cancel confirm, and session-setup flow all reference one
 single, well-tested modal component.
-
-The session-setup flow is the name dialog: ``AddSessionModal`` asks for the
-session name and Start runs the headed browser login for that name. The
-legacy ``SessionSetupScreen`` (which never asked for a name) was removed.
 """
 
 from __future__ import annotations
@@ -26,7 +22,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Center, Horizontal, Vertical
 from textual.screen import ModalScreen
-from textual.widgets import Button, DirectoryTree, Input, Label, RichLog, Static
+from textual.widgets import Button, DirectoryTree, Label, RichLog, Static
 
 from modules.tui.src.surface_tui_css_view import THEME
 
@@ -149,7 +145,6 @@ class HelpScreen(ModalScreen[None]):
             "ctrl+c           Copy active log to clipboard",
             "ctrl+alt+s       Swarm tab",
             "ctrl+comma       Settings tab",
-            "ctrl+l           Login / session setup",
             "ctrl+i           Init workspace",
             "ctrl+q           Quit (confirm when jobs running)",
             "alt+left         Previous slot",
@@ -157,7 +152,7 @@ class HelpScreen(ModalScreen[None]):
             "escape           Dismiss modal / quit when idle",
             "?                This help screen",
             "↑ / ↓            Navigate session rows (Sessions tab)",
-            "a                Add a new session",
+            "a                Sync the session pool",
             "r                Refresh the session pool",
             "e                Health-check the selected session",
             "d                Delete the selected session (guarded)",
@@ -233,53 +228,6 @@ class ConfirmModal(ModalScreen[bool]):
     def action_dismiss_yes(self) -> None:
         """Dismiss answering yes."""
         self.dismiss(True)
-
-
-class AddSessionModal(ModalScreen[str | None]):
-    """Modal screen for adding a new session.
-
-    User provides a session name, then clicks "Start Login" which opens
-    a headed browser for manual authentication at chat.qwen.ai.
-    When the browser closes, the session is validated and registered.
-    """
-
-    BINDINGS = [
-        Binding("escape", "dismiss_cancel", "Cancel"),
-    ]
-
-    def __init__(self, title: str = "Add New Session") -> None:
-        super().__init__()
-        self._title = title
-
-    def compose(self) -> ComposeResult:
-        """Build the name input field and action buttons."""
-        with Vertical(id="add-session-container"):
-            yield Static(f"[ {self._title} ]", id="add-session-title", markup=False)
-            yield Static("\nSession name:")
-            yield Input(placeholder="e.g., personal, work, dev", id="input-session-name")
-            with Horizontal(id="add-session-btn-row"):
-                yield Button("Start Login", id="btn-start-login", variant="primary")
-                yield Button("Cancel (Esc)", id="btn-cancel", variant="default")
-
-    def on_mount(self) -> None:
-        """Focus the session name input on open."""
-        self.query_one("#input-session-name").focus()
-
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        """Dismiss with session name on Start Login, None on Cancel."""
-        if event.button.id == "btn-start-login":
-            name_input = self.query_one("#input-session-name", Input)
-            name = name_input.value.strip()
-            if not name:
-                self.notify("Session name cannot be empty", severity="error")
-                return
-            self.dismiss(name)
-        elif event.button.id == "btn-cancel":
-            self.dismiss(None)
-
-    def action_dismiss_cancel(self) -> None:
-        """Cancel the modal without a selection."""
-        self.dismiss(None)
 
 
 class TemplatePickerModal(ModalScreen[str | None]):

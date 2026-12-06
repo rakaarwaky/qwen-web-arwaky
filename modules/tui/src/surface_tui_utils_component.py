@@ -29,7 +29,7 @@ from modules.tui.src.surface_tui_css_view import _COLORS, THEME
 # UX-5-001: one shared empty-state string for the session list, consumed by
 # the compose tree and both dynamic repaint paths so the pane never shows two
 # different wordings for the same state.
-SESSION_EMPTY_HINT = "No sessions yet — press A or click ADD SESSION to log in"
+SESSION_EMPTY_HINT = "No sessions yet — press A or click ↻ SYNC SESSIONS to discover browser profiles"
 
 # UX-3-002: the canonical failure glyph (✗, U+2717) is declared once in the
 # shared Taxonomy layer (modules/shared/src/taxonomy_core_constant.py)
@@ -135,7 +135,6 @@ _GLYPHS: dict[str, tuple[str, str]] = {
     "delete": ("×", "x"),
     # Unified glyph set for all UI icons (monochrome, no wide/emoji)
     "overview": ("■", "O"),
-    "login": ("○", "L"),
     "chat": ("□", "C"),
     "swarm": ("◆", "S"),
     "settings": ("⚙", "S"),
