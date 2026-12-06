@@ -56,9 +56,6 @@ class _TuiChatLogHandlerMixin:
     _update_orchestrator: Any
     _setup: Any
 
-    # Stubs for methods provided by _TuiSessionsWorkerMixin.
-    start_add_session_login: Any
-
     _toggle_headless: Any
 
     # System-action workers live in _TuiSessionsWorkerMixin; declared here

@@ -104,7 +104,7 @@ class SessionRenewer(ISessionRenewalProtocol):
             raise AuthRequiredError(
                 "Session expired and refresh token is invalid or missing — "
                 "the saved login session can no longer be renewed automatically. "
-                "Run `qwen-web-arwaky session login` to re-authenticate, then retry.",
+                "Run `qwen-web-arwaky session sync` to refresh the pool, then retry.",
                 session_expired=True,
             )
 
@@ -118,7 +118,7 @@ class SessionRenewer(ISessionRenewalProtocol):
             raise AuthRequiredError(
                 f"Session renewal attempt failed: {exc}. "
                 "The refresh token may be invalid or the network may be unreachable. "
-                "Run `qwen-web-arwaky session login` to re-authenticate, then retry.",
+                "Run `qwen-web-arwaky session sync` to refresh the pool, then retry.",
                 session_expired=True,
             ) from exc
 

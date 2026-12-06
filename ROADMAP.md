@@ -49,7 +49,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 |--------------|----------------------------------------------------------------------------------------------------------|
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
-| Next Action  | `SESSION-03`                                                                                             |
+| Next Action  | `SESSION-03`, `FR-Session-008` (cookie-presence consumer in `check_health`)                                                                                             |
 | Updated      | 2026-10-25                                                                                                |
 | Spec         | [FRD](modules/session/FRD.md)                                                                            |
 | Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |

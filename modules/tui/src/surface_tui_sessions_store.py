@@ -1,8 +1,9 @@
-"""Session and login workers for the Qwen TUI application.
+"""Session, validation, sync, and health workers for the Qwen TUI application.
 
 Surface layer (surface_cli): Mixin providing the ``@work(thread=True)``
 workers that validate the stored session, load the account pool into the
-Sessions screen, and run health checks. Splitting them from
+Sessions screen, sync the pool with on-disk browser profiles, and run
+health checks. Splitting them from
 :class:`~modules.tui.src.surface_tui_workers_store._TuiWorkersMixin` keeps that
 file on slot/swarm execution and both files inside the AES surface complexity
 budget.
@@ -124,13 +125,12 @@ class _TuiSessionsWorkerMixin:
         self._last_session_state = state
         self._log_msg("[bold {}]SESSION:[/] {}".format(self._theme["muted"], state))
         # UX-1-001: a non-usable verdict pairs its log line with an action
-        # line naming the login keys, mirroring the CLI doctor footer's
+        # line naming the sync key, mirroring the CLI doctor footer's
         # re-login guidance (event-log CTA only this cycle — no badge tile).
         if state in ("EXPIRED", "N/A", "TIMEOUT"):
             self._log_msg(
-                "[bold {}]ACTION:[/] No usable session — press ctrl+l (or Sessions → ADD SESSION) to log in.".format(
-                    self._theme["warn"],
-                ),
+                "[bold {}]ACTION:[/] No usable session — press A (or Sessions → ↻ SYNC"
+                " SESSIONS) to refresh the pool.".format(self._theme["warn"])
             )
 
     # ── Session Pool Management ────────────────────────────────────────
@@ -311,71 +311,44 @@ class _TuiSessionsWorkerMixin:
                 "[bold {}]HEALTH CHECK ERROR:[/] {}".format(self._theme["err"], escape(str(exc))),
             )
 
-    # ── Add Session Worker ──────────────────────────────────────────────
+    # ── Session Pool Sync ───────────────────────────────────────────────
 
-    def start_add_session_login(self, session_name: str) -> None:
-        """Start the background worker to run headed browser login for a new session.
+    @work(thread=True)
+    def _run_session_sync(self) -> None:
+        """Sync the session pool with on-disk browser profiles.
 
-        Registers ``session_name`` in the pool by running the ``login`` session
-        verb, which opens the headed browser and waits for a valid session.
-        Logs the outcome to the event log and shows a success/error toast when
-        the worker completes.
+        Runs the ``sync`` session verb, logs the outcome, and repaints the
+        Sessions table when the worker completes.
         """
         if getattr(self, "_session", None) is None:
             self._log_msg("[bold {}]ERROR:[/] Session orchestrator not available.".format(self._theme["err"]))
             return
 
-        self._log_msg(
-            "[bold {}]LAUNCHING BROWSER:[/] Please log in at chat.qwen.ai, then close the window.".format(
-                self._theme["accent_fg"]
-            )
-        )
-        self.notify(
-            "Browser opened for login. Complete sign-in at chat.qwen.ai, then close the window.",
-            title="Add Session",
-            severity="information",
-            timeout=10,
-        )
-
-        self._run_add_session_worker(session_name)
-
-    @work(thread=True)
-    def _run_add_session_worker(self, session_name: str) -> None:
-        """Background worker that runs the headed browser login and validates the session."""
+        self._log_msg("[bold {}]SYNC:[/] Syncing session pool...".format(self._theme["accent_fg"]))
         try:
-            response = self._session.execute(SessionRequest(verb="login", name=session_name))
-            if response.valid and not response.error:
+            response = self._session.execute(SessionRequest(verb="sync"))
+            report = response.sync_report
+            if report.error:
                 self.call_from_thread(
                     self._log_msg,
-                    "[bold {}]SUCCESS:[/] Session '{}' saved at {}".format(
-                        self._theme["ok"], escape(session_name), escape(str(response.profile_path or ""))
-                    ),
+                    "[bold {}]SYNC ERROR:[/] {}".format(self._theme["err"], escape(str(report.error))),
                 )
-                self.call_from_thread(self.notify, f"Session '{session_name}' added successfully!", "success", 5)
-                self.call_from_thread(self._refresh_sessions_table)
-            else:
-                error_msg = response.error or response.message or "Login failed"
-                self.call_from_thread(
-                    self._log_msg,
-                    "[bold {}]LOGIN FAILED:[/] {}".format(self._theme["err"], escape(str(error_msg))),
-                )
-                # UX-1-003: an explicit retry line in the event log. Retry is
-                # operator-initiated only — the modal never re-opens itself
-                # (an unwanted browser launch on a headless misconfiguration
-                # is worse than a silent failure).
-                self.call_from_thread(
-                    self._log_msg,
-                    "[bold {}]ACTION:[/] Press A (or ADD SESSION) to retry login for the same name.".format(
-                        self._theme["warn"],
-                    ),
-                )
-                self.call_from_thread(self.notify, f"Login failed: {error_msg}", "error", 8)
+            self.call_from_thread(
+                self._log_msg,
+                "[bold {}]SYNC:[/] {} added, {} removed, {} total — {}".format(
+                    self._theme["ok"],
+                    report.added,
+                    report.removed,
+                    report.total,
+                    escape(str(report.message)),
+                ),
+            )
+            self.call_from_thread(self._refresh_sessions_table)
         except Exception as exc:
             self.call_from_thread(
                 self._log_msg,
-                "[bold {}]LOGIN ERROR:[/] {}".format(self._theme["err"], escape(str(exc))),
+                "[bold {}]SYNC ERROR:[/] {}".format(self._theme["err"], escape(str(exc))),
             )
-            self.call_from_thread(self.notify, f"Login error: {exc}", "error", 8)
 
 
 __all__ = ["_TuiSessionsWorkerMixin"]

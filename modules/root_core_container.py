@@ -88,12 +88,14 @@ from modules.session.src.capabilities_session_brave_discovery import SessionBrav
 from modules.session.src.capabilities_session_limit_checker import SessionLimitChecker
 from modules.session.src.capabilities_session_login_checker import SessionLoginChecker
 from modules.session.src.capabilities_session_manager import SessionManager
+from modules.session.src.capabilities_session_pool_sync import SessionPoolSync
 from modules.session.src.capabilities_session_profile_preparer import ProfilePreparer
 from modules.session.src.capabilities_session_renewal import SessionRenewer
 from modules.session.src.contract_session_aggregate import ISessionAggregate
 from modules.session.src.contract_session_protocol import (
     ISessionBraveDiscoveryProtocol,
     ISessionManagerProtocol,
+    ISessionPoolSyncProtocol,
     ISessionRenewalProtocol,
     ISessionRotatorProtocol,
 )
@@ -221,6 +223,11 @@ class SharedContainer:
         self.workspace = WorkspaceProvisioner()
         self.session_brave_discovery: ISessionBraveDiscoveryProtocol = SessionBraveDiscovery()
         self.session_manager: ISessionManagerProtocol = SessionManager(brave_discovery=self.session_brave_discovery)
+        self.session_pool_sync: ISessionPoolSyncProtocol = SessionPoolSync(
+            manager=self.session_manager,
+            discovery=self.session_brave_discovery,
+        )
+        self.session_pool_sync.sync()  # eager, every qwa start (error-safe, see §3.7 / D4)
         self.profile_preparer: ProfilePreparer = ProfilePreparer()
         # Session infrastructure (login + limit checkers, renewer) is composed here;
         # the rotator and session aggregate follow later after the prompt adapters.
@@ -336,6 +343,7 @@ class SharedContainer:
             limit_checker=self.session_limit_checker,
             rotator=self.session_rotator,
             brave_discovery=self.session_brave_discovery,
+            session_pool_sync=self.session_pool_sync,
         )
         # updater_verify and the update aggregate depend on the session orchestrator
         # (smoke gate) so they are composed after it.

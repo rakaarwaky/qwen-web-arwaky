@@ -19,7 +19,6 @@ from modules.jobs.src.taxonomy_jobs_vo import JobRequest
 from modules.prompt.src.contract_prompt_aggregate import IPromptAggregate
 from modules.prompt.src.taxonomy_prompt_vo import PromptRequest, PromptResponse
 from modules.session.src.contract_session_aggregate import ISessionAggregate
-from modules.session.src.taxonomy_session_vo import SessionRequest
 from modules.shared.src.taxonomy_core_error import JobQueueFullError, QwenCliError, RateLimitError
 from modules.shared.src.taxonomy_core_vo import (
     FilePath,
@@ -63,7 +62,7 @@ def _check_execution_result(res_str: str) -> str | None:
     if fail_msg:
         code = "AUTH_REQUIRED" if "AUTH_REQUIRED" in fail_msg else "EXECUTION_ERROR"
         hint = (
-            "Session expired or not authenticated. Call setup_session tool to log in."
+            "Session expired or not authenticated. Run qwa session sync."
             if code == "AUTH_REQUIRED"
             else "Execution failed on core pipeline."
         )
@@ -332,7 +331,7 @@ class McpToolCommand:
             return _format_error_payload(
                 code="EXECUTION_ERROR",
                 message=str(exc),
-                hint="Verify network connectivity and session login status.",
+                hint="Verify network connectivity and session sync status.",
                 retryable=True,
             )
 
@@ -655,7 +654,7 @@ class McpToolCommand:
                 "session_valid": bool(response.valid),
                 "status": status_val,
                 "message": str(response.message),
-                "next_action": None if response.valid else "setup_session",
+                "next_action": None if response.valid else "sync",
             }
             if response.reason:
                 payload["reason"] = response.reason
@@ -666,7 +665,7 @@ class McpToolCommand:
             return _format_error_payload(
                 code="SESSION_CHECK_FAILED",
                 message=str(exc),
-                hint="Call setup_session to log in manually.",
+                hint="Run qwa session sync.",
             )
 
     def delete_session(self, session_name: str = "", confirm: bool = False, force: bool = False) -> str:
@@ -703,7 +702,7 @@ class McpToolCommand:
                 {
                     "success": True,
                     "message": "Saved browser session tokens deleted successfully.",
-                    "next_action": "setup_session",
+                    "next_action": "sync",
                 },
                 indent=2,
             )
@@ -718,22 +717,6 @@ class McpToolCommand:
         """Release background job resources when the MCP server exits."""
         if self._jobs is not None:
             self._jobs.execute(JobRequest(verb="shutdown"))
-
-    def setup_session(self) -> str:
-        """Launch visible browser on chat.qwen.ai for manual login / session setup.
-
-        Returns:
-            JSON string with setup result message.
-        """
-        try:
-            response = self._session.execute(SessionRequest(verb="login"))
-            return _format_success_payload(str(response.error or response.message or response.profile_path or ""))
-        except Exception as exc:
-            return _format_error_payload(
-                code="SETUP_SESSION_FAILED",
-                message=str(exc),
-                hint="Ensure Chromium browser dependencies are installed.",
-            )
 
     def init_workspace(self, target_dir: str = ".") -> str:
         """Initialize workspace directory structure and SKILL.md guide.

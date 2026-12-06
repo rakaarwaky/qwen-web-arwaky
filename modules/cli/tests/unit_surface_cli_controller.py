@@ -124,9 +124,9 @@ class TestMain:
             assert result == 1
             assert "Interactive TUI mode requires a terminal (TTY)" in captured.err
 
-    def test_main_session_login_dispatches(self):
+    def test_main_session_sync_dispatches(self):
         with (
-            patch("sys.argv", ["qwen-cli", "session", "login", "--name", "default"]),
+            patch("sys.argv", ["qwen-cli", "session", "sync"]),
             patch("modules.root_cli_main_entry.handle_sessions", return_value=0) as mock_sessions,
         ):
             result = main()

@@ -23,7 +23,7 @@ CLI commands.
 | Prompt file only | `process_prompt_file_only` | `qwa prompt file -i <prompt.md> [-o <out>]` |
 | Prompt with attachment | `process_prompt_with_attachment` | `qwa prompt attach -i <prompt.md> -a <file> [-o <out>]` |
 | Check session health | `check_session` | `qwa session health` |
-| Manual login / CAPTCHA | `setup_session` | `qwa session login --name <name>` |
+| Sync session pool from Brave | `check_session` (next_action: `sync`) | `qwa session sync` |
 | Reset session | `delete_session` | `qwa session remove <name>` |
 | Initialize workspace | `init` | `qwa init` |
 
@@ -149,16 +149,17 @@ qwa prompt attach -i software-architect -a README.md -o \
 
 ---
 
-### Use Case 5: Session Setup & Authentication
+### Use Case 5: Session Sync & Health
 
-Use to verify login status or authenticate a new browser session when cookies expire.
+The session pool mirrors the discovered Brave browser profiles; there is no
+manual login or CAPTCHA step.
 
 1. **Check session health:**
    - MCP: call `check_session`
    - CLI: `qwa session health`
-2. **Login / Re-authenticate (opens visible browser for login / CAPTCHA):**
-   - MCP: call `setup_session`
-   - CLI: `qwa session login --name <name>`
+2. **Sync the pool from Brave (run when `check_session` reports `AUTH_REQUIRED`):**
+   - CLI: `qwa session sync`
+   - MCP: `check_session` returns `next_action: "sync"`; re-run after syncing.
 3. **Reset session profile (if corrupted):**
    - MCP: `delete_session` with `{"confirm": true}`
    - CLI: `qwa session remove <name>`
@@ -207,8 +208,8 @@ To ensure Qwen produces complete code without placeholders or omitted sections:
 
 | Error / Condition | Cause | Action |
 | :--- | :--- | :--- |
-| `AuthRequiredError` / `AUTH_REQUIRED` | Session expired or login needed | Call `setup_session` (MCP) or run `qwa session login --name <name>` (CLI) to re-authenticate. |
-| `OutputValidationError` (CAPTCHA) | Bot verification challenge | Run `setup_session` or `qwa session login --name <name>` to solve challenge manually. |
+| `AuthRequiredError` / `AUTH_REQUIRED` | Session expired or cookies missing | Run `qwa session sync` (CLI) to mirror the Brave profiles into the pool, then retry. |
+| `OutputValidationError` (CAPTCHA) | Bot verification challenge | Run `qwa session sync` to refresh the pool from a signed-in Brave profile, then retry. |
 | `NetworkTimeoutError` | Temporary network latency | Retry the request; if persistent, verify internet connection via `qwa doctor`. |
 | `FileValidationError` / `FILE_NOT_FOUND` | Missing, unreadable, or file > 100 MB | Verify file path, permissions, and ensure file size is under 100 MB. |
 | `CircuitBreakerOpenError` | Repeated consecutive failures | Wait 30 seconds before sending next request. |

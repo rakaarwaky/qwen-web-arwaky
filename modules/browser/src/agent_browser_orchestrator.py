@@ -188,7 +188,7 @@ def _raise_if_session_expired(page: Page) -> None:
         raise AuthRequiredError(
             "Session expired — the saved Qwen login session is no longer valid "
             f"(in-page notice detected on {page.url}). "
-            "Run `qwen-web-arwaky session login` to re-authenticate, then retry.",
+            "Run `qwen-web-arwaky session sync` to refresh the pool, then retry.",
             session_expired=True,
         )
 

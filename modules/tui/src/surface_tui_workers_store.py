@@ -1,7 +1,7 @@
 """Background workers and slot execution logic for the Qwen TUI application.
 
 Surface layer (surface_cli): Mixin providing all ``@work(thread=True)``
-workers, slot run/cancel/finalise cycle, session badge refresh, and login.
+workers, slot run/cancel/finalise cycle, and session badge refresh.
 Imported by :class:`~modules.tui.src.surface_tui_app_screen.QwenTuiApp`.
 """
 
@@ -54,7 +54,7 @@ _BADGE_UNAVAILABLE: tuple[type[BaseException], ...] = (
 
 
 class _TuiWorkersMixin:
-    """Mixin that owns slot execution, session-check, and login workers."""
+    """Mixin that owns slot execution and session-check workers."""
 
     # Class-level annotations for attributes set by QwenTuiApp.__init__.
     _slot_workers: dict[int, Any]

@@ -13,6 +13,7 @@ Seams:
 - ``ISessionRotatorProtocol``       → ``SessionRotator``         (round-robin selection)
 - ``ISessionRenewalProtocol``       → ``SessionRenewer``        (token renewal, self-heal)
 - ``ISessionBraveDiscoveryProtocol`` → ``SessionBraveDiscovery`` (discover Brave browser profiles)
+- ``ISessionPoolSyncProtocol``       → ``SessionPoolSync``     (mirror Brave profiles into the pool, drop non-Brave)
 
 The outward export surface for outer layers is ``ISessionAggregate``
 (validate/delete) in ``contract_session_aggregate.py``. Rotation has no
@@ -28,6 +29,8 @@ from pathlib import Path
 
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.taxonomy_session_vo import (
+    CookiePresence,
+    PruneReport,
     RotatorRequest,
     RotatorResponse,
     SessionHealthResult,
@@ -37,6 +40,7 @@ from modules.session.src.taxonomy_session_vo import (
     SessionName,
     SessionPool,
     SessionReason,
+    SyncReport,
 )
 from modules.shared.src.taxonomy_core_vo import AppConfig
 
@@ -191,6 +195,40 @@ class ISessionManagerProtocol(ABC):
         """
         ...
 
+    @abstractmethod
+    def check_cookie_presence(self, session: SessionInfo) -> CookiePresence:
+        """Report cookie presence in *session*'s profile, by name only.
+
+        Returns a :data:`CookiePresence` map keyed
+        ``{"has_refresh_token": bool, "has_auth_session": bool}``;
+        presence only — never values, never expiry. Read-only (lock-free):
+        it neither mutates nor saves the pool. A missing or unreadable
+        cookie DB reports both flags False; the two False flags do not
+        distinguish "DB absent" from "DB unreadable" from "no qwen rows" —
+        add a third signal (e.g. a ``db_readable`` key) at the surface if
+        the operator ever needs to tell those apart.
+        """
+        ...
+
+    @abstractmethod
+    def remove_non_brave_entries(self) -> PruneReport:
+        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the report.
+
+        Note: the drop predicate is the ``SESSIONS_DIR`` path check
+        (``is_relative_to``), NOT the marker check ``is_brave_profile`` —
+        entries under ``SESSIONS_DIR`` are dropped even when they carry
+        marker files, and entries outside are kept even when they do not.
+
+        Drops qwen-managed writable clones and legacy login profiles
+        (paths under ``SESSIONS_DIR``), keeping every entry whose path
+        lives outside it (Brave masters registered read-only). Per D3
+        only the pool row is dropped — no ``delete_session_profile``; each
+        orphaned clone dir is left in place for the operator to clean.
+        Returns a :class:`PruneReport` with the ``dropped`` and ``kept``
+        counts.
+        """
+        ...
+
 
 class ISessionLoginCheckerProtocol(ABC):
     """Login-session check contract.
@@ -272,7 +310,7 @@ class ISessionRenewalProtocol(ABC):
     caller invokes :meth:`renew_session_if_stale` before driving a chat
     prompt so an expired ``auth-session`` cookie can be transparently
     exchanged via the site's own refresh-token flow, without forcing the
-    user back to ``qwa session login``.
+    user to re-sync the pool from a signed-in Brave profile.
     """
 
     @abstractmethod
@@ -300,6 +338,41 @@ class ISessionRenewalProtocol(ABC):
         ...
 
 
+class ISessionPoolSyncProtocol(ABC):
+    """Session-pool synchronization contract.
+
+    Sync is the migration path from manually-logged-in sessions to
+    Brave-mirrored sessions: it removes any pool entry that is not a
+    discovered Brave profile (including manually registered sessions such
+    as ones created via ``qwa session add`` or an old ``qwa session login``),
+    then registers every discovered Brave master profile into the pool.
+    Removals are guarded by a backup generation, mirroring the
+    ``delete_session_profile`` contract. A failed sync never raises: it
+    persists a partial report with ``error`` set instead. No verb invokes
+    this seam yet — the implementor lands in a follow-up PR (the ``sync``
+    verb, then the CLI/TUI surface).
+    """
+
+    @abstractmethod
+    def sync(self) -> SyncReport:
+        """Mirror discovered Brave profiles into the pool and report the outcome.
+
+        Removes any pool entry that is not a discovered Brave profile
+        (destructive: the pool entry disappears; a backup generation is
+        retained before removal), then registers every discovered Brave
+        master profile. Idempotent: re-running with no change yields a
+        report with zero ``added``/``removed``.
+
+        Returns a :class:`SyncReport` describing the outcome:
+        ``added``/``removed`` count the pool entries this sync changed,
+        ``total`` is the post-sync pool size, ``message`` is a
+        human-readable summary, and ``error`` is set when the sync failed.
+        The method never raises: on failure it returns the report with
+        ``error`` set and ``added``/``removed`` left at 0.
+        """
+        ...
+
+
 __all__ = [
     "ISessionManagerProtocol",
     "ISessionLoginCheckerProtocol",
@@ -308,6 +381,7 @@ __all__ = [
     "ISessionRenewalProtocol",
     "IProfilePreparerProtocol",
     "ISessionBraveDiscoveryProtocol",
+    "ISessionPoolSyncProtocol",
 ]
 
 # Layer-symbol registry (runtime reference for harness/loader introspection).
@@ -319,4 +393,5 @@ _layer_symbols = {
     "ISessionRenewalProtocol": ISessionRenewalProtocol,
     "IProfilePreparerProtocol": IProfilePreparerProtocol,
     "ISessionBraveDiscoveryProtocol": ISessionBraveDiscoveryProtocol,
+    "ISessionPoolSyncProtocol": ISessionPoolSyncProtocol,
 }

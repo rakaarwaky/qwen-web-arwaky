@@ -193,7 +193,7 @@ rate-limited ones.
 **Description:**
 
 Detect a stale auth session and renew it via the site's own refresh-token
-flow, without forcing the user back to `session login`.
+flow, without forcing the user to re-sync the pool from a signed-in Brave profile.
 
 #### Business Logic
 
@@ -269,6 +269,57 @@ Path.
 | --- | --- |
 | Mode→clone decision correctness | 100% |
 
+### FR-Session-008: Cookie-presence read for session health
+
+**Description:**
+
+Report whether the two qwen credential cookies (``auth-session``,
+``refresh_token``) are present in a profile's Chromium cookie store,
+independent of expiry. This backs the upcoming ``check_health`` verb
+enhancement that surfaces credential state to the operator.
+
+#### Business Logic
+
+- ``cookie_presence_for_profile`` opens the cookie DB once and runs a single
+  row-existence query for both cookie names; expiry is irrelevant.
+- Both values are ``False`` when the cookie DB is absent or unreadable.
+- The function is a utility-leaf; no surface (CLI, MCP, capability) calls it
+  yet. The first real consumer lands with the ``check_health`` verb
+  enhancement in the session module.
+
+#### Edge Cases
+
+- A DB locked by a running browser is still read via the copy-into-memory
+  fallback in ``_open_cookie_db_ro``.
+- A corrupt or zero-byte file placed at the cookie DB path reports both
+  values ``False`` — the probe cannot distinguish "no rows" from
+  "unreadable" without opening the store.
+
+#### Technical Specification
+
+| Aspect | Detail |
+| --- | --- |
+| **Input** | A profile directory path. |
+| **Output** | A closed-key presence map (`has_refresh_token`, `has_auth_session`) with each value a boolean. |
+| **Protocol** | Utility-layer row-exists probe; no aggregate protocol. |
+| **Method** | `cookie_presence_for_profile` — single DB open, single row-existence query for both cookie names. |
+| **Event** | None — the presence map is the observable result. |
+| **Error** | None — the probe never raises; unreadable stores report both `False`. |
+
+#### Test
+
+| Context | When Action | Then Observable Result |
+| --- | --- | --- |
+| Both cookies expired | ``cookie_presence_for_profile`` runs | Both flags ``True`` (presence ignores expiry) |
+| Only auth-session row present | ``cookie_presence_for_profile`` runs | ``has_auth_session`` ``True``, ``has_refresh_token`` ``False`` |
+| Profile has no cookie DB | ``cookie_presence_for_profile`` runs | Both flags ``False`` |
+
+#### Metric
+
+| Target Metric | Value |
+| --- | --- |
+| Row-existence probe correctness | 100% |
+
 ### FR-Session-007: Source login sessions from Brave browser profiles
 
 **Description:**
@@ -286,7 +337,7 @@ running Brave browser.
 - `brave_profile_name()` reads the display name from `Local State` (`profile.info.<dir>.name`), falling back to the directory name.
 - Discovered profiles are reported via `ISessionBraveDiscoveryProtocol.discover()` returning `list[BraveProfileInfo]` (path, name, source, is_regular_browser, is_web_app_hub). Best-effort: missing directories return an empty list and never raise.
 - `SessionManager.register_brave_profile()` records the Brave master path as the session path with `SessionStatus.AUTH_REQUIRED` until validated. Idempotent by path.
-- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `session login`.
+- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `qwa session sync`.
 - The profile preparer forces an ephemeral clone for Brave masters even in login mode (never exposes the live Brave path as writable).
 - CLI exposes `session brave-list` and `session brave-import --name <name> --brave-profile <path>`.
 
@@ -315,7 +366,7 @@ running Brave browser.
 | Flatpak Brave profiles exist | `discover()` runs | Returns each profile with `source=flatpak` |
 | A Brave profile is imported | `register_brave_profile` runs | Pool entry with `path` = Brave master, `status=AUTH_REQUIRED` |
 | A Brave master is prepared in login mode | `prepare` runs | Yields an ephemeral clone, not the live Brave path |
-| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `session login` |
+| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `qwa session sync` |
 
 #### Metric
 
