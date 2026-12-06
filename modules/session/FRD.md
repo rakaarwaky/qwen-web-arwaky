@@ -269,6 +269,57 @@ Path.
 | --- | --- |
 | Mode→clone decision correctness | 100% |
 
+### FR-Session-008: Cookie-presence read for session health
+
+**Description:**
+
+Report whether the two qwen credential cookies (``auth-session``,
+``refresh_token``) are present in a profile's Chromium cookie store,
+independent of expiry. This backs the upcoming ``check_health`` verb
+enhancement that surfaces credential state to the operator.
+
+#### Business Logic
+
+- ``cookie_presence_for_profile`` opens the cookie DB once and runs a single
+  row-existence query for both cookie names; expiry is irrelevant.
+- Both values are ``False`` when the cookie DB is absent or unreadable.
+- The function is a utility-leaf; no surface (CLI, MCP, capability) calls it
+  yet. The first real consumer lands with the ``check_health`` verb
+  enhancement in the session module.
+
+#### Edge Cases
+
+- A DB locked by a running browser is still read via the copy-into-memory
+  fallback in ``_open_cookie_db_ro``.
+- A corrupt or zero-byte file placed at the cookie DB path reports both
+  values ``False`` — the probe cannot distinguish "no rows" from
+  "unreadable" without opening the store.
+
+#### Technical Specification
+
+| Aspect | Detail |
+| --- | --- |
+| **Input** | A profile directory path. |
+| **Output** | A closed-key presence map (`has_refresh_token`, `has_auth_session`) with each value a boolean. |
+| **Protocol** | Utility-layer row-exists probe; no aggregate protocol. |
+| **Method** | `cookie_presence_for_profile` — single DB open, single row-existence query for both cookie names. |
+| **Event** | None — the presence map is the observable result. |
+| **Error** | None — the probe never raises; unreadable stores report both `False`. |
+
+#### Test
+
+| Context | When Action | Then Observable Result |
+| --- | --- | --- |
+| Both cookies expired | ``cookie_presence_for_profile`` runs | Both flags ``True`` (presence ignores expiry) |
+| Only auth-session row present | ``cookie_presence_for_profile`` runs | ``has_auth_session`` ``True``, ``has_refresh_token`` ``False`` |
+| Profile has no cookie DB | ``cookie_presence_for_profile`` runs | Both flags ``False`` |
+
+#### Metric
+
+| Target Metric | Value |
+| --- | --- |
+| Row-existence probe correctness | 100% |
+
 ### FR-Session-007: Source login sessions from Brave browser profiles
 
 **Description:**
