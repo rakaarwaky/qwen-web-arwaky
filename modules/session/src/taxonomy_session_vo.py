@@ -307,7 +307,15 @@ class SessionRequest:
 
 @dataclass(frozen=True)
 class SyncReport:
-    """Result of a session-pool sync operation."""
+    """Result of a session-pool sync operation.
+
+    ``added``/``removed`` count the pool entries this sync changed;
+    ``total`` is the post-sync pool size (distinct from
+    ``added + removed``: removed legacy entries and added Brave profiles
+    are different sets). ``message`` is the human-readable outcome and
+    ``error`` the failure reason; producers fill ``error`` on failure and
+    leave ``added``/``removed`` at 0.
+    """
 
     added: int = 0
     removed: int = 0
@@ -335,8 +343,11 @@ class SessionResponse:
     ``throttled`` reports whether the ``rotate`` verb found every pooled
     session rate-limited. ``brave_profiles`` carries the discovered Brave
     profile list for the ``brave_list`` verb. ``cookie_presence`` carries
-    a per-profile cookie presence map for the ``sync`` verb; ``sync_report``
-    carries the sync outcome.
+    a per-session-id cookie presence map for the ``status`` verb;
+    ``sync_report`` carries the sync outcome. If a third verb-specific
+    payload lands here, revisit whether verb-specific responses should be
+    per-verb types (as ``RotatorResponse`` already is) rather than fields
+    on this shared class.
     """
 
     valid: bool = False
@@ -362,8 +373,9 @@ class SessionResponse:
     throttled: bool = False
     #: Discovered Brave profiles, set by the ``brave_list`` verb.
     brave_profiles: list[BraveProfileInfo] | None = None
-    #: Per-profile cookie presence map, set by the ``sync`` verb.
-    cookie_presence: dict[str, dict[str, bool]] | None = None
+    #: Per-session cookie presence map (keys are the manager's session ids),
+    #: set by the ``status`` verb.
+    cookie_presence: dict[SessionId, dict[str, bool]] | None = None
     #: Sync outcome, set by the ``sync`` verb.
     sync_report: SyncReport | None = None
 

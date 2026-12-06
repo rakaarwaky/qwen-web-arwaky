@@ -13,6 +13,7 @@ Seams:
 - ``ISessionRotatorProtocol``       → ``SessionRotator``         (round-robin selection)
 - ``ISessionRenewalProtocol``       → ``SessionRenewer``        (token renewal, self-heal)
 - ``ISessionBraveDiscoveryProtocol`` → ``SessionBraveDiscovery`` (discover Brave browser profiles)
+- ``ISessionPoolSyncProtocol``       → ``SessionPoolSyncer``     (mirror Brave profiles into the pool, drop non-Brave)
 
 The outward export surface for outer layers is ``ISessionAggregate``
 (validate/delete) in ``contract_session_aggregate.py``. Rotation has no
@@ -304,14 +305,37 @@ class ISessionRenewalProtocol(ABC):
 class ISessionPoolSyncProtocol(ABC):
     """Session-pool synchronization contract.
 
-    Mirrors discovered Brave profiles into the session pool and drops
-    legacy non-Brave entries, reporting the counts through
-    ``SyncReport``.
+    Sync is the migration path from manually-logged-in sessions to
+    Brave-mirrored sessions: it removes any pool entry that is not a
+    discovered Brave profile (including manually registered sessions such
+    as ones created via ``qwa session add`` or an old ``qwa session login``),
+    then registers every discovered Brave master profile into the pool.
+    Removals are guarded by a backup generation, mirroring the
+    ``delete_session_profile`` contract; a failed sync still persists a
+    partial report with ``error`` set rather than raising. No verb invokes
+    this seam yet — the implementor lands in a follow-up PR (the ``sync``
+    verb, then the CLI/TUI surface).
     """
 
     @abstractmethod
     def sync(self) -> SyncReport:
-        """Mirror Brave profiles into the pool; drop legacy non-Brave entries."""
+        """Mirror discovered Brave profiles into the pool and report the outcome.
+
+        Removes any pool entry that is not a discovered Brave profile
+        (destructive: the pool entry disappears; a backup generation is
+        retained before removal), then registers every discovered Brave
+        master profile. Idempotent: re-running with no change yields a
+        report with zero ``added``/``removed``.
+
+        Returns a :class:`SyncReport` describing the outcome:
+        ``added``/``removed`` count the pool entries this sync changed,
+        ``total`` is the post-sync pool size, ``message`` is a
+        human-readable summary, and ``error`` is set when the sync failed.
+        On failure the method returns the report with ``error`` set and
+        ``added``/``removed`` left at 0 — it does not raise.
+
+        :raises QwenCliError: When the pool file cannot be read or written.
+        """
         ...
 
 
