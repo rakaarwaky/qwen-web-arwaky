@@ -26,6 +26,7 @@ from modules.browser.src.contract_browser_protocol import (
 )
 from modules.session.src.capabilities_session_renewal import SessionRenewer
 from modules.session.src.utility_session_renewal_cookie_probe import (
+    cookie_presence_for_profile,
     is_auth_session_expired,
     is_refresh_token_valid,
     renewal_is_possible,
@@ -120,6 +121,18 @@ def test_missing_profile_reports_expired_and_not_renewable(tmp_path: Path) -> No
     assert is_auth_session_expired(tmp_path / "absent") is True
     assert is_refresh_token_valid(tmp_path / "absent") is False
     assert renewal_is_possible(tmp_path / "absent") is False
+    assert cookie_presence_for_profile(tmp_path / "absent") == {
+        "has_refresh_token": False,
+        "has_auth_session": False,
+    }
+
+
+def test_cookie_presence_ignores_expiry(tmp_path: Path) -> None:
+    _make_cookie_db(tmp_path, auth_future=False, refresh_future=False)
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": True,
+        "has_auth_session": True,
+    }
 
 
 # ── SessionRenewer tests ────────────────────────────────────────────────────

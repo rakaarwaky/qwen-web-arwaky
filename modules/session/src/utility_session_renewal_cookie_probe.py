@@ -80,6 +80,53 @@ def _cookie_expires_at_utc(db: Path, cookie_name: str) -> float | None:
             conn.close()
 
 
+def _cookie_row_exists(db: Path, cookie_name: str) -> bool:
+    """True when *cookie_name* has a cookie row, ignoring expiry.
+
+    The two qwen cookie hosts are ``auth.qwen.ai`` (``auth-session``) and
+    ``.qwen.ai`` (``refresh_token``) — see the module docstring of this
+    file. The ``host_key LIKE '%qwen.ai%'`` predicate matches both host
+    keys by substring; there is no cookie under a bare ``qwen.ai`` host.
+    Reuses the read-only / copy-into-memory fallback from
+    ``_cookie_expires_at_utc`` so a cookie DB locked by a running Brave
+    instance is still readable.
+    """
+    conn = None
+    try:
+        try:
+            conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        except sqlite3.OperationalError:
+            with tempfile.TemporaryFile(suffix=".db") as tmp:
+                with open(db, "rb") as src:
+                    tmp.write(src.read())
+                tmp.flush()
+                conn = sqlite3.connect(tmp.name)
+        row = conn.execute(
+            "SELECT 1 FROM cookies WHERE name = ? AND host_key LIKE '%qwen.ai%' LIMIT 1",
+            (cookie_name,),
+        ).fetchone()
+        return row is not None
+    except (sqlite3.Error, OSError):
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def cookie_presence_for_profile(profile_dir: Path) -> dict[str, bool]:
+    """Row-exists presence of the two qwen cookies; ignores expiry.
+
+    Both values are False when the cookie DB is absent or locked.
+    """
+    db = find_cookie_db(profile_dir)
+    if db is None:
+        return {"has_refresh_token": False, "has_auth_session": False}
+    return {
+        "has_refresh_token": _cookie_row_exists(db, REFRESH_TOKEN_COOKIE),
+        "has_auth_session": _cookie_row_exists(db, AUTH_SESSION_COOKIE),
+    }
+
+
 def is_refresh_token_valid(profile_dir: Path, *, now: datetime | None = None) -> bool:
     """True when a non-expired ``refresh_token`` cookie exists in the profile.
 
@@ -132,6 +179,7 @@ def renewal_is_possible(profile_dir: Path, *, now: datetime | None = None) -> bo
 __all__ = [
     "AUTH_SESSION_COOKIE",
     "REFRESH_TOKEN_COOKIE",
+    "cookie_presence_for_profile",
     "find_cookie_db",
     "is_auth_session_expired",
     "is_refresh_token_valid",
