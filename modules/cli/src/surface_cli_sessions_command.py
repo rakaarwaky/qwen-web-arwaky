@@ -6,12 +6,12 @@ Smart surface: delegates to the session aggregate
 the pool tables render through ``render_pool_table``, fitted to the terminal
 in display columns so wide status glyphs never overflow.
 
-Two subcommands are interactive on a TTY. ``login`` opens a headed browser
-for a manual sign-in and — without ``--json`` — offers an "add another"
-re-prompt; ``remove`` — without ``--json``, ``--force``, or ``--keep-profile``
-— asks a ``[y/N]`` confirmation before it deletes the profile. With
-``--json`` both run unattended and emit the fixed-key envelope, so
-non-interactive callers never block on ``input()``.
+``remove`` is interactive on a TTY: without ``--json``, ``--force``, or
+``--keep-profile`` it asks a ``[y/N]`` confirmation before it deletes the
+profile. With ``--json`` it runs unattended and emits the fixed-key
+envelope, so non-interactive callers never block on ``input()``. ``sync``
+mirrors the discovered Brave profiles into the pool and ``status`` reports
+per-session token presence; both are read/refresh paths with no prompt.
 """
 
 from __future__ import annotations
@@ -24,12 +24,10 @@ import unicodedata
 from typing import TYPE_CHECKING, Any
 
 from modules.cli.src.surface_cli_json_hook import (
-    EXIT_FAILURE,
     _fail_json,
     status_glyph,
 )
 from modules.session.src.taxonomy_session_vo import SessionRequest, SessionResponse
-from modules.shared.src.utility_core_env import login_wait_seconds
 
 if TYPE_CHECKING:
     from modules.session.src.contract_session_aggregate import ISessionAggregate
@@ -41,8 +39,8 @@ _LIST_COLUMNS = ("ID", "Name", "Status", "Last Used")
 # (2 + 13 display columns) never truncates to ``…`` — the auth-required
 # verdict is the one a whole pool can sit in, so it must render in full.
 _LIST_FLOORS = (6, 8, 16, 10)
-_STATUS_COLUMNS = ("ID", "Name", "Status", "Requests", "Failed")
-_STATUS_FLOORS = (6, 8, 16, 8, 6)
+_STATUS_COLUMNS = ("ID", "Name", "Status", "Requests", "Failed", "Has Token")
+_STATUS_FLOORS = (6, 8, 16, 8, 6, 3)
 _PAD = 2
 
 #: Glyphs that render two columns wide in the CLI's monospaced fonts even
@@ -114,15 +112,6 @@ def register_sessions_subparser(subparsers: Any) -> None:
     list_parser = sessions_sub.add_parser("list", help="List all sessions")
     list_parser.add_argument("--json", action="store_true", help="Format output as JSON")
 
-    # Login command
-    login_parser = sessions_sub.add_parser("login", help="Add a new session")
-    login_parser.add_argument("--json", action="store_true", help="Format output as JSON")
-    login_parser.add_argument(
-        "--name",
-        required=True,
-        help="Session name (e.g., personal, work)",
-    )
-
     # Health check command
     health_parser = sessions_sub.add_parser("health", help="Check health of all sessions")
     health_parser.add_argument("--json", action="store_true", help="Format output as JSON")
@@ -148,6 +137,10 @@ def register_sessions_subparser(subparsers: Any) -> None:
     # Status command
     status_parser = sessions_sub.add_parser("status", help="Show detailed session status")
     status_parser.add_argument("--json", action="store_true", help="Format output as JSON")
+
+    # Sync command
+    sync_parser = sessions_sub.add_parser("sync", help="Sync the session pool with discovered Brave profiles")
+    sync_parser.add_argument("--json", action="store_true", help="Format output as JSON")
 
     # Brave list command
     brave_list_parser = sessions_sub.add_parser("brave-list", help="List discoverable Brave browser profiles")
@@ -185,14 +178,14 @@ def handle_sessions(args: argparse.Namespace, session: ISessionAggregate | None 
     json_output = bool(getattr(args, "json", False))
     if args.session_command == "list":
         return cmd_list(session, json_output)
-    if args.session_command == "login":
-        return cmd_login(session, args, json_output)
     if args.session_command == "health":
         return cmd_health_check(session, json_output)
     if args.session_command == "remove":
         return cmd_remove(session, args, json_output)
     if args.session_command == "status":
         return cmd_status(session, json_output)
+    if args.session_command == "sync":
+        return cmd_sync(session, json_output)
     if args.session_command == "brave-list":
         return cmd_brave_list(session, json_output)
     if args.session_command == "brave-import":
@@ -202,13 +195,15 @@ def handle_sessions(args: argparse.Namespace, session: ISessionAggregate | None 
     return 1
 
 
-def _pool_row(s: Any, columns: tuple[str, ...]) -> tuple[str, ...]:
+def _pool_row(s: Any, columns: tuple[str, ...], cookie_presence: dict[str, Any] | None = None) -> tuple[str, ...]:
     """One pool row: the cell for each column of either table."""
     key = (
         "health_ok"
         if s.is_healthy
         else ("health_limited" if s.is_limited else ("health_auth" if s.is_auth_required else "health_unknown"))
     )
+    presence = (cookie_presence or {}).get(str(s.session_id)) or {}
+    has_token = "yes" if (presence.get("has_refresh_token") or presence.get("has_auth_session")) else "no"
     values = {
         "ID": str(s.session_id),
         "Name": str(s.name),
@@ -216,6 +211,7 @@ def _pool_row(s: Any, columns: tuple[str, ...]) -> tuple[str, ...]:
         "Last Used": s.last_used.strftime("%Y-%m-%d %H:%M") if s.last_used else "Never",
         "Requests": str(s.total_requests),
         "Failed": str(s.failed_requests),
+        "Has Token": has_token,
     }
     return tuple(values[column] for column in columns)
 
@@ -226,6 +222,7 @@ def render_pool_table(
     floors: tuple[int, ...],
     *,
     budget: int | None = None,
+    cookie_presence: dict[str, Any] | None = None,
 ) -> str:
     """Render the sessions list/status table fitted to the terminal width.
 
@@ -238,7 +235,7 @@ def render_pool_table(
     """
     available = max(20, shutil.get_terminal_size(fallback=(80, 24)).columns) if budget is None else max(20, int(budget))
     gapless = available - _PAD * (len(columns) - 1)
-    rows: list[tuple[str, ...]] = [tuple(columns)] + [_pool_row(s, columns) for s in pool]
+    rows: list[tuple[str, ...]] = [tuple(columns)] + [_pool_row(s, columns, cookie_presence) for s in pool]
     widths = _column_widths(rows, floors, gapless)
 
     def _line(row: tuple[str, ...]) -> str:
@@ -319,81 +316,6 @@ def cmd_list(session: ISessionAggregate, json_output: bool = False) -> int:
     print()
 
     return 0
-
-
-def _login_once(session: ISessionAggregate, name: str, json_output: bool = False) -> int:
-    """Run one headed login and report it; the re-prompt loop drives iteration.
-
-    With *json_output* the banner and every human line are skipped and the
-    fixed-key envelope carries the result, so a non-interactive caller gets
-    one machine-readable answer and never blocks on ``input()``.
-    """
-    if not json_output:
-        print(f"\n🔐 Login to Qwen ({name})")
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        print("Creating isolated browser profile...")
-        print()
-        print("⏳ Launching browser for manual login...")
-        minutes, _ = divmod(login_wait_seconds(), 60)
-        print("   Login at chat.qwen.ai, then close the browser window when done.")
-        print(f"   Waiting up to {minutes} minutes for the login to finish.")
-        print()
-        print("💡 Tip: Close the browser window to continue.")
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-
-    try:
-        response: SessionResponse = session.execute(
-            SessionRequest(
-                verb="login",
-                name=name,
-                wait_for_confirmation=lambda: False,
-            )
-        )
-    except Exception as exc:
-        # An aggregate exception must not escape as a traceback under --json;
-        # emit the same failure envelope every other surface honors.
-        return _fail_json(f"Login failed: {exc}", "cli-500", json_output)
-
-    if not response.valid:
-        message = f"Login failed: {response.error or response.message or 'login failed'}"
-        return _fail_json(message, "cli-500", json_output)
-
-    if json_output:
-        print(json.dumps({"success": True, "message": f"Session '{name}' saved"}, indent=2))
-        return 0
-
-    print(f"\n{status_glyph('ok')} Session '{name}' saved!")
-    if response.profile_path:
-        print(f"   Path: {response.profile_path}")
-    print()
-    return 0
-
-
-def cmd_login(session: ISessionAggregate, args: argparse.Namespace, json_output: bool = False) -> int:
-    """Add a new session by launching a headed browser for manual login.
-
-    Delegates to the ``login`` verb on the session aggregate, which runs
-    the headed browser and registers the profile in the pool. The
-    "add another" prompt is iterative so long runs cannot recurse through
-    ``args`` mutation. Under ``--json`` exactly one login runs and no
-    re-prompt is offered, so non-interactive callers never block.
-    """
-    name = args.name
-    if json_output:
-        return _login_once(session, name, json_output=True)
-    while True:
-        if _login_once(session, name) != 0:
-            return EXIT_FAILURE
-        try:
-            again = input("Add another session? [y/N]: ").strip().lower()
-            if again not in ("y", "yes"):
-                return 0
-            next_name = input("Session name: ").strip()
-        except EOFError:
-            # A closed stdin (piped input, Ctrl+D) ends the session instead of
-            # escaping as a traceback.
-            return 0
-        name = next_name or "session_default"
 
 
 def cmd_health_check(session: ISessionAggregate, json_output: bool = False) -> int:
@@ -513,11 +435,18 @@ def cmd_remove(session: ISessionAggregate, args: argparse.Namespace, json_output
 
 
 def cmd_status(session: ISessionAggregate, json_output: bool = False) -> int:
-    """Show detailed session status."""
-    response = session.execute(SessionRequest(verb="list_sessions"))
+    """Show detailed session status, including per-session token presence.
+
+    Runs the ``status`` verb (the sole read path for cookie presence): it
+    returns the pool listing plus a per-session-id ``cookie_presence`` map.
+    The surface joins the two by ``session_id`` — no id translation — and
+    renders a ``Has Token`` column, ``yes`` when either cookie is present.
+    """
+    response = session.execute(SessionRequest(verb="status"))
     if response.error:
         return _fail_json(str(response.error), "cli-500", json_output)
     pool: list[Any] = list(response.sessions) if response.sessions else []
+    cookie_presence: dict[str, Any] = dict(response.cookie_presence or {})
 
     if json_output:
         payload = {
@@ -535,6 +464,7 @@ def cmd_status(session: ISessionAggregate, json_output: bool = False) -> int:
             "healthy": sum(1 for s in pool if s.is_healthy),
             "limited": sum(1 for s in pool if s.is_limited),
             "auth_required": sum(1 for s in pool if s.is_auth_required),
+            "cookie_presence": cookie_presence,
         }
         print(json.dumps(payload, indent=2, default=str))
         return 0
@@ -544,12 +474,48 @@ def cmd_status(session: ISessionAggregate, json_output: bool = False) -> int:
         return 0
 
     print("\n📊 Session Pool Status")
-    print(render_pool_table(pool, _STATUS_COLUMNS, _STATUS_FLOORS))
+    print(render_pool_table(pool, _STATUS_COLUMNS, _STATUS_FLOORS, cookie_presence=cookie_presence))
     print(f"Healthy: {sum(1 for s in pool if s.is_healthy)}")
     print(f"Limited: {sum(1 for s in pool if s.is_limited)}")
     print(f"Auth Required: {sum(1 for s in pool if s.is_auth_required)}")
     print()
 
+    return 0
+
+
+def cmd_sync(session: ISessionAggregate, json_output: bool = False) -> int:
+    """Sync the session pool with discovered Brave profiles.
+
+    Runs the ``sync`` verb and reads the :class:`SyncReport` from
+    ``response.sync_report`` — every flat envelope field sources off that
+    report, never a locally constructed one. ``success`` mirrors
+    ``report.error is None`` (the same value as ``response.valid`` on the
+    sync path), and ``total`` is the post-sync pool count, not ``added``.
+    """
+    response = session.execute(SessionRequest(verb="sync"))
+    report = response.sync_report
+    if report is None:
+        return _fail_json(response.error or response.message or "sync produced no report", "cli-500", json_output)
+
+    if report.error is not None:
+        return _fail_json(str(report.error), "cli-500", json_output)
+
+    if json_output:
+        payload = {
+            "success": True,
+            "added": report.added,
+            "removed": report.removed,
+            "total": report.total,
+            "message": report.message,
+        }
+        print(json.dumps(payload, indent=2, default=str))
+        return 0
+
+    print(f"\n{status_glyph('ok')} {report.message}")
+    print(f"   Added: {report.added}")
+    print(f"   Removed: {report.removed}")
+    print(f"   Total: {report.total}")
+    print()
     return 0
 
 

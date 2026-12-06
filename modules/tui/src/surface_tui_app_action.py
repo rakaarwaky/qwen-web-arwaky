@@ -1,4 +1,4 @@
-"""System actions, workspace init, session setup/login, quit guard.
+"""System actions, workspace init, quit guard.
 
 Split from ``modules/tui/src/surface_tui_main_action.py`` so every handler
 file stays on the AES surface complexity budget (AES406, 50 control-flow
@@ -17,14 +17,13 @@ from rich.markup import escape
 from textual import work
 
 from modules.tui.src.surface_tui_component import (
-    AddSessionModal,
     ConfirmModal,
 )
 from modules.tui.src.surface_tui_css_view import THEME
 
 
 class _TuiAppHandlerMixin:
-    """System actions, workspace init, legacy session setup/login, quit guard."""
+    """System actions, workspace init, quit guard."""
 
     """Mixin that owns all Textual event handlers and action bindings."""
 
@@ -57,15 +56,13 @@ class _TuiAppHandlerMixin:
     _session_manager: Any
     _refresh_sessions_table: Any
     _run_session_health_check: Any
+    _run_session_sync: Any
     _render_account_cards: Any
     _jobs: Any
     _job_storage: Any
     _updater: Any
     _update_orchestrator: Any
     _setup: Any
-
-    # Stubs for methods provided by _TuiSessionsWorkerMixin.
-    start_add_session_login: Any
 
     _toggle_headless: Any
 
@@ -93,33 +90,14 @@ class _TuiAppHandlerMixin:
             return
         handler()
 
-    def action_login_action(self) -> None:
-        """Open the session name dialog, then run the headed browser login."""
-        self.action_session_add_new()
+    def action_session_sync(self) -> None:
+        """a: sync the session pool with on-disk browser profiles."""
+        self._run_session_sync()
 
     def action_init_action(self) -> None:
         """U8: trigger workspace initialization on a background thread."""
         self._log_msg("[bold {}]>>> Initializing workspace...[/]".format(THEME["accent_fg"]))
         self._init_worker()
-
-    def action_session_add_new(self) -> None:
-        """a: add a new session — opens name dialog then starts headed browser login."""
-        if not hasattr(self, "_session_manager") or self._session_manager is None:
-            self._log_msg("[yellow]Session manager not available.[/]")
-            return
-        self.push_screen(
-            AddSessionModal(),
-            self._on_add_session_name,
-        )
-
-    def _on_add_session_name(self, session_name: str | None) -> None:
-        """Callback when AddSessionModal returns a session name."""
-        if not session_name:
-            self._log_msg("[dim]Add session cancelled.[/]")
-            return
-        self._log_msg("[bold {}]>>> Starting login for session '{}'...[/]".format(THEME["accent_fg"], session_name))
-        # Delegate to the sessions worker mixin
-        self.start_add_session_login(session_name)
 
     @work(thread=True)
     def _init_worker(self) -> None:

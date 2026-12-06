@@ -205,12 +205,12 @@ class _TuiComposeMixin:
                         yield Label("EXPIRED", classes="login-metric-label")
                         yield Label("0", id="session-metric-expired", classes="login-metric-value")
 
-                # The pane's one and only add control: the contained primary
-                # action, wired to the real interactive login flow.
+                # The pane's one and only sync control: the contained
+                # primary action, wired to the session-pool sync flow.
                 with Horizontal(classes="session-add-row"):
                     yield Static("", classes="session-add-spacer")
                     yield Button(
-                        "+ ADD SESSION",
+                        "↻ SYNC SESSIONS",
                         id="btn-session-add",
                         classes="btn-session-add-contained",
                     )
@@ -484,7 +484,9 @@ class _TuiComposeMixin:
             yield Button(
                 f"{_TuiUtilsMixin._glyph('overview')}\nOVERVIEW", id="nav-overview", classes="nav-item nav-active"
             )
-            yield Button(f"{_TuiUtilsMixin._glyph('login')}\nLOGIN", id="nav-login", classes="nav-item nav-inactive")
+            yield Button(
+                f"{_TuiUtilsMixin._glyph('refresh')}\nSESSIONS", id="nav-login", classes="nav-item nav-inactive"
+            )
             yield Button(f"{_TuiUtilsMixin._glyph('chat')}\nCHAT", id="nav-chat", classes="nav-item nav-inactive")
             yield Button(f"{_TuiUtilsMixin._glyph('swarm')}\nSWARM", id="nav-swarm", classes="nav-item nav-inactive")
             yield Button(
