@@ -715,6 +715,74 @@ def test_check_cookie_presence_does_not_acquire_pool_lock(pool_home: Path) -> No
     assert acquisitions == [], "check_cookie_presence must be lock-free"
 
 
+# ── check_cookie_presence edge cases (PR 10) ───────────────────────────────
+
+
+def test_check_cookie_presence_returns_false_for_missing_db(pool_home: Path) -> None:
+    """A profile directory with no cookie DB reports both flags False."""
+    profile = pool_home / "no_db"
+    profile.mkdir()
+    session = SessionInfo(
+        session_id="session_1",
+        name="no_db",
+        path=profile,
+        status=SessionStatus.ACTIVE,
+    )
+    manager = SessionManager(base_dir=pool_home)
+
+    result = manager.check_cookie_presence(session)
+
+    assert result == {"has_refresh_token": False, "has_auth_session": False}
+
+
+def test_check_cookie_presence_reads_real_sqlite(pool_home: Path) -> None:
+    """A real SQLite cookie DB with both qwen cookies reports both flags True.
+
+    Mirrors the real-SQLite fixture style in
+    ``unit_capabilities_session_renewal.py`` (``_make_cookie_db``).
+    """
+    import sqlite3
+    from datetime import datetime, timezone
+
+    epoch_offset_us = 11_644_473_600_000_000
+
+    def _ts_us(moment: datetime) -> int:
+        return int(moment.timestamp() * 1_000_000) + epoch_offset_us
+
+    now = datetime.now(timezone.utc)
+    profile = pool_home / "sqlite_profile"
+    (profile / "Default").mkdir(parents=True)
+    db_path = profile / "Default" / "Cookies"
+    conn = sqlite3.connect(str(db_path))
+    try:
+        conn.execute(
+            "CREATE TABLE cookies (name TEXT, value TEXT, host_key TEXT, expires_utc INTEGER, is_persistent INTEGER)"
+        )
+        conn.execute(
+            "INSERT INTO cookies (name, value, host_key, expires_utc, is_persistent) VALUES (?, ?, ?, ?, ?)",
+            ("refresh_token", "tok", ".qwen.ai", _ts_us(now) + 30 * 86_400_000_000, 1),
+        )
+        conn.execute(
+            "INSERT INTO cookies (name, value, host_key, expires_utc, is_persistent) VALUES (?, ?, ?, ?, ?)",
+            ("auth-session", "sess", "auth.qwen.ai", _ts_us(now) + 86_400_000_000, 1),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    session = SessionInfo(
+        session_id="session_1",
+        name="sqlite_profile",
+        path=profile,
+        status=SessionStatus.ACTIVE,
+    )
+    manager = SessionManager(base_dir=pool_home)
+
+    result = manager.check_cookie_presence(session)
+
+    assert result == {"has_refresh_token": True, "has_auth_session": True}
+
+
 def test_remove_non_brave_entries_drops_sessions_dir_clones(pool_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Mixed pool: a qwen clone under SESSIONS_DIR is dropped; a Brave master
     outside it survives. Returns a PruneReport with dropped=1, kept=1."""
