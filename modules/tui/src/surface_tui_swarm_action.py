@@ -62,7 +62,6 @@ class _TuiSwarmHandlerMixin:
 
     # Stubs for methods provided by _TuiSessionsWorkerMixin.
     _open_picker: Any
-    start_add_session_login: Any
 
     _toggle_headless: Any
 

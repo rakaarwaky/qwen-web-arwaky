@@ -1,19 +1,19 @@
 """Agent: session orchestrator (AES405).
 
-Orchestrates session validation, deletion, and interactive manual login
+Orchestrates session validation, deletion, and pool synchronization
 using browser protocol. The single agent in the session feature folder;
-it implements both the session aggregate (validate/delete) and the setup
-aggregate (login) so a surface holds one object for the whole feature.
+it implements both the session aggregate (validate/delete) and the pool
+synchronization aggregate (sync/status) so a surface holds one object
+for the whole feature.
 
 When session validation fails, the orchestrator attempts a transparent
 renewal via :class:`SessionRenewer` before reporting the session as
-invalid, so operators do not need to re-login while the refresh token
-is still valid.
+invalid, so operators do not need to re-authenticate while the refresh
+token is still valid.
 """
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
@@ -29,6 +29,7 @@ from modules.session.src.contract_session_protocol import (
     ISessionLimitCheckerProtocol,
     ISessionLoginCheckerProtocol,
     ISessionManagerProtocol,
+    ISessionPoolSyncProtocol,
     ISessionRenewalProtocol,
     ISessionRotatorProtocol,
 )
@@ -43,23 +44,23 @@ from modules.session.src.taxonomy_session_vo import (
     SessionResponse,
     SessionStatus,
 )
-from modules.session.src.utility_core_session_backup import take_snapshot
-from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT, SESSIONS_DIR
+from modules.shared.src.taxonomy_core_constant import DEFAULT_OUTPUT
 from modules.shared.src.taxonomy_core_entity import LifecycleEmitter
 from modules.shared.src.taxonomy_core_error import QwenCliError
 from modules.shared.src.taxonomy_core_vo import AppConfig
 from modules.shared.src.utility_browser_session_check import check_session
 from modules.shared.src.utility_config_app_factory import build_app_config
-from modules.shared.src.utility_core_env import login_wait_seconds
 
 
 class SessionOrchestrator(ISessionAggregate):
-    """Orchestrates Qwen session checking, deletion, and manual login.
+    """Orchestrates Qwen session checking, deletion, and pool sync.
 
     Implements :class:`ISessionAggregate` (``execute``) for the session
-    verbs: ``validate``, ``inspect``, ``rotate``, ``delete``, ``login``,
-    ``list_sessions``, ``remove_session``, and ``check_health``. The
-    ``login`` verb is the interactive manual-authentication flow; the
+    verbs: ``validate``, ``inspect``, ``rotate``, ``delete``, ``sync``,
+    ``status``, ``list_sessions``, ``remove_session``, ``check_health``,
+    ``brave_list``, and ``brave_import``. The ``sync`` verb mirrors
+    discovered Brave profiles into the pool; the ``status`` verb reports
+    per-session token presence without launching a browser. The
     ``rotate`` verb needs a rotator wired through the container.
     """
 
@@ -72,6 +73,7 @@ class SessionOrchestrator(ISessionAggregate):
         limit_checker: ISessionLimitCheckerProtocol | None = None,
         rotator: ISessionRotatorProtocol | None = None,
         brave_discovery: ISessionBraveDiscoveryProtocol | None = None,
+        session_pool_sync: ISessionPoolSyncProtocol | None = None,
         *,
         browser: IBrowserLifecycleProtocol | IBrowserNavigationProtocol | None = None,
         browser_lifecycle: IBrowserLifecycleProtocol | None = None,
@@ -87,6 +89,10 @@ class SessionOrchestrator(ISessionAggregate):
         *session_probe* is an injectable per-page liveness verdict that
         defaults to the shared ``utility_browser_session_check`` probe, so
         tests can steer the verdict without monkeypatching the module.
+        *session_pool_sync* is the Brave-mirror sync seam: the ``sync``
+        verb delegates to it (``SyncReport`` returned in
+        ``response.sync_report``); ``status`` reads the pool through the
+        session manager and reports per-session token presence.
 
         The ``check_health`` verb consults two checkers in sequence:
         *login_checker* (AUTH_REQUIRED on failure) then *limit_checker*
@@ -107,6 +113,7 @@ class SessionOrchestrator(ISessionAggregate):
         self._limit_checker = limit_checker
         self._rotator = rotator
         self._brave_discovery = brave_discovery
+        self._session_pool_sync = session_pool_sync
 
     # Block 2: Protocol Method Implementation
 
@@ -115,11 +122,15 @@ class SessionOrchestrator(ISessionAggregate):
 
         Routes on ``request.verb``: ``validate`` runs the headless auth
         check and returns the verdict; ``delete`` runs the path-safety
-        guard then removes the profile; ``login`` mirrors the setup flow
-        via the session-verb spelling; ``list_sessions`` returns the whole
-        pool in pool order; ``remove_session`` drops one pool entry by
-        path or name. All I/O is delegated to the capability seams —
-        this agent only routes and wraps results.
+        guard then removes the profile; ``sync`` mirrors discovered Brave
+        profiles into the pool via the ``session_pool_sync`` seam (the
+        ``SyncReport`` is returned in ``response.sync_report``);
+        ``status`` reports the per-session cookie-presence map (returned
+        in ``response.cookie_presence``) without launching a browser;
+        ``list_sessions`` returns the whole pool in pool order;
+        ``remove_session`` drops one pool entry by path or name. All I/O
+        is delegated to the capability seams — this agent only routes
+        and wraps results.
         """
         if request.verb == "validate":
             valid, message, reason, recovery_action = self._validate_with_reason(request.session_path)
@@ -136,24 +147,25 @@ class SessionOrchestrator(ISessionAggregate):
             return SessionResponse(deleted=True, message=message)
         if request.verb == "inspect":
             return self._inspect(request.session_path, request.name)
-        if request.verb == "login":
-            outcome = self._login(
-                request.session_path,
-                request.name,
-                wait_for_confirmation=request.wait_for_confirmation,
-            )
-            error_val: str | None = outcome["error"] if isinstance(outcome["error"], str) else None
-            profile_val = outcome.get("profile_path")
-            profile_val_typed: Path | str | None = profile_val if isinstance(profile_val, (Path, str)) else None
+        if request.verb == "sync":
+            if self._session_pool_sync is None:
+                return SessionResponse(error="session pool sync not wired")
+            report = self._session_pool_sync.sync()
+            return SessionResponse(sync_report=report, valid=report.error is None, message=report.message)
+        if request.verb == "status":
+            if self._sessions is None:
+                return SessionResponse(error="no session pool available")
+            pool = self._sessions.load_pool()
+            presence = {s.session_id: self._sessions.check_cookie_presence(s) for s in pool.sessions}
             return SessionResponse(
-                valid=bool(outcome["success"]),
-                message=str(outcome["message"] or outcome["error"] or ""),
-                error=error_val,
-                profile_path=profile_val_typed,
+                sessions=SessionList(pool.sessions),
+                cookie_presence=presence,
+                valid=True,
+                message=f"{len(presence)} session(s) checked for token presence",
             )
         if request.verb == "list_sessions":
-            pool = self._sessions.load_pool() if self._sessions is not None else None
-            sessions = list(pool.sessions) if pool is not None else []
+            list_pool: SessionPool | None = self._sessions.load_pool() if self._sessions is not None else None
+            sessions = list(list_pool.sessions) if list_pool is not None else []
             return SessionResponse(sessions=SessionList(sessions), message=f"{len(sessions)} session(s)")
         if request.verb == "remove_session":
             if self._sessions is None:
@@ -261,94 +273,6 @@ class SessionOrchestrator(ISessionAggregate):
 
     # Block 3: Dunder Methods, Factories, Helpers
 
-    def _login(
-        self,
-        session_path: Path | None,
-        name: str,
-        wait_for_confirmation: Callable[[], bool] | None = None,
-    ) -> dict[str, object]:
-        """Run the interactive manual-login flow for the ``login`` session verb.
-
-        Resolves the profile path (``session_path`` when set, otherwise
-        ``SESSIONS_DIR / name``), then opens a **headed browser** (the
-        ``login`` verb is the explicit (re)authentication flow and must always
-        show a window — the headless "already valid" fast-path belongs to the
-        ``validate``/``check``/``health`` verbs, not here), navigates to
-        chat.qwen.ai, and waits for the browser to close or the confirmation
-        callback to fire.  On success the profile is snapshotted and
-        registered in the session pool so rotation and ``session list`` see
-        it.
-
-        Returns the result in the dict shape the session-verb route in
-        :meth:`execute` wraps into a ``SessionResponse``.
-        """
-        profile_path = session_path
-        if profile_path is None:
-            profile_path = SESSIONS_DIR / name
-
-        # Manual login requires a visible browser window (AES205: the user
-        # types credentials, so a hidden browser makes no sense). Force
-        # headless=False unconditionally.
-        cfg = build_app_config(
-            mode="login",
-            input_path=DEFAULT_OUTPUT,
-            output_path=DEFAULT_OUTPUT,
-            session_path=profile_path,
-            headless=False,
-        )
-
-        # Delegate the browser mechanics (prepare → browser_session → first
-        # page → goto) to the open_login_page capability instead of
-        # re-implementing them here.
-        with self._browser_navigation.open_login_page(cfg) as page:
-            # The human wait ceiling is its own budget: a typed login must
-            # never be cut short by the generic run timeout.
-            deadline = time.monotonic() + login_wait_seconds()
-            while True:
-                try:
-                    if page.is_closed():
-                        break
-                except Exception:
-                    break
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    break
-                try:
-                    if wait_for_confirmation is not None and wait_for_confirmation():
-                        break
-                    sleep_ms = min(500, max(100, int(remaining * 1000)))
-                    page.wait_for_timeout(sleep_ms)
-                except Exception:
-                    break
-
-        if self._validate_saved_session(cfg):
-            try:
-                take_snapshot(cfg.session_path)
-            except Exception as exc:
-                self._observability.get_logger().warning(
-                    "session_backup_failed", error=str(exc), session_path=str(cfg.session_path)
-                )
-            if self._sessions is not None:
-                try:
-                    self._sessions.add_session(name, cfg.session_path)
-                except Exception as exc:
-                    self._observability.get_logger().warning(
-                        "session_pool_register_failed", error=str(exc), session_path=str(cfg.session_path)
-                    )
-            return {
-                "success": True,
-                "message": "Manual login completed successfully.",
-                "error": None,
-                "profile_path": str(cfg.session_path),
-            }
-
-        return {
-            "success": False,
-            "message": "Manual login did not produce a valid Qwen session.",
-            "error": "Please run 'qwen-web-arwaky session login --name <name>' again and finish the login or CAPTCHA.",
-            "profile_path": None,
-        }
-
     def _resolve_profile(self, session_path: Path | None) -> Path | None:
         """Resolve the profile directory to act on for read-only verbs.
 
@@ -381,27 +305,30 @@ class SessionOrchestrator(ISessionAggregate):
         if not cfg.session_path.is_dir():
             return (
                 False,
-                "Session not found. Please log in first.",
+                "Session not found. Run 'qwen-web-arwaky session sync' to populate the pool.",
                 HealthReason.LAUNCH_FAILURE.value,
-                "Run 'qwen-web-arwaky session login' to create a session.",
+                "Run 'qwen-web-arwaky session sync' to populate the pool.",
             )
         if self._validate_saved_session(cfg):
             return True, "Saved Qwen session is valid and ready to use.", None, None
         return (
             False,
-            "Saved Qwen session is invalid or expired. Please log in again.",
+            (
+                "Saved Qwen session is invalid or expired. "
+                "Sign in to chat.qwen.ai in Brave, then run 'qwen-web-arwaky session sync'."
+            ),
             HealthReason.EXPIRED.value,
-            "Run 'qwen-web-arwaky session login' to re-authenticate.",
+            "Sign in to chat.qwen.ai in Brave, then run 'qwen-web-arwaky session sync'.",
         )
 
     def _validate(self, session_path: Path | None) -> tuple[bool, str]:
         """Validate an existing saved Qwen browser session in headless mode.
 
         Runs the browser check first; on failure attempts a transparent
-        token renewal so the user does not have to re-login while the
-        ``refresh_token`` is still valid. When both the session and the
-        refresh token are dead, raises ``AuthRequiredError`` so the
-        caller can surface the actionable message.
+        token renewal so the pool stays usable while the ``refresh_token``
+        is still valid. When both the session and the refresh token are
+        dead, raises ``AuthRequiredError`` so the caller can surface the
+        actionable message.
         """
         valid, message, _, _ = self._validate_with_reason(session_path)
         return valid, message
@@ -474,8 +401,9 @@ class SessionOrchestrator(ISessionAggregate):
     def _brave_import(self) -> SessionResponse:
         """Import the first regular-browser Brave profile into the session pool.
 
-        Copies the Brave master profile into SESSIONS_DIR and registers it.
-        Pass ``name`` to name the session explicitly.
+        Registers the Brave master profile read-only (qwen never writes
+        into a Brave directory). Pass ``name`` to name the session
+        explicitly.
         """
         if self._brave_discovery is None or self._sessions is None:
             return SessionResponse(error="brave discovery or session pool not wired")
@@ -570,7 +498,7 @@ class SessionOrchestrator(ISessionAggregate):
         return "Session deleted successfully."
 
     def _validate_saved_session(self, cfg: AppConfig) -> bool:
-        """Check an existing profile without opening a visible login window.
+        """Check an existing profile without opening a visible browser window.
 
         When the initial browser probe fails, attempts a transparent token
         renewal via the browser self-heal path before giving up.
@@ -592,9 +520,9 @@ class SessionOrchestrator(ISessionAggregate):
         except Exception:
             # Validation is a best-effort fast path: when the headless
             # probe cannot launch (missing browser binary, sandbox failure,
-            # or CDP crash), it must not poison the manual login that
-            # follows.  Log the detail and fall through so the caller can
-            # still open the visible login window.
+            # or CDP crash), it must not poison the pool that follows.
+            # Log the detail and fall through so the renewal path below
+            # still gets a chance.
             log_debug = self._observability.get_logger().debug
             log_debug("saved_session_validation_failed")
 
@@ -602,7 +530,7 @@ class SessionOrchestrator(ISessionAggregate):
         # the session as invalid. Brave master profiles are read-only: qwen
         # never writes to a live Brave profile, so renewal (which persists
         # cookies back to the master) is skipped and the operator is directed
-        # to ``session login`` instead.
+        # to ``session sync`` instead.
         if self._is_brave_path(cfg.session_path):
             return False
         if self._renewer is not None:

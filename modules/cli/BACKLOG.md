@@ -3,7 +3,7 @@
 DESIGN: [DESIGN.md](DESIGN.md)
 Architecture: [ARCHITECTURE.md](../../ARCHITECTURE.md)
 State: values from root [ROADMAP.md](../../ROADMAP.md).
-Last Updated: 2026-10-25
+Last Updated: 2026-12-06
 
 ## Progress Overview
 
@@ -76,7 +76,7 @@ The CLI surface is Done. `uv run python -m pytest modules/cli/tests/ -m "not ben
 | Aspect | Detail |
 | --- | --- |
 | State | Done |
-| Done | Status glyphs `STATUS_GLYPHS` declared in the shared Taxonomy layer (`modules/shared/src/common/taxonomy_core_constant.py`) and re-exported by `surface_cli_json_hook` (UX-3-002); CLI and TUI cannot drift apart. Verified `uv run python -m pytest modules/cli/tests/ -m "not benchmark" -v` → 197 passed (commit `02e54b7`). |
+| Done | Status glyphs `STATUS_GLYPHS` declared in the shared Taxonomy layer (`modules/shared/src/taxonomy_core_constant.py`) and re-exported by `surface_cli_json_hook` (UX-3-002); CLI and TUI cannot drift apart. Verified `uv run python -m pytest modules/cli/tests/ -m "not benchmark" -v` → 197 passed (commit `02e54b7`). |
 | In Progress | None |
 | Risk | None |
 | Updated | 2026-10-25 |

@@ -76,7 +76,6 @@ _TOOL_METHOD_MAP: dict[str, str] = {
     "list_jobs": "list_jobs",
     "check_session": "check_session",
     "delete_session": "delete_session",
-    "setup_session": "setup_session",
     "init": "init_workspace",
 }
 
@@ -126,7 +125,7 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="process_direct_prompt",
-        description="Process a direct text prompt string to chat.qwen.ai and return the AI answer. Requires a valid login session; call setup_session if not authenticated."
+        description="Process a direct text prompt string to chat.qwen.ai and return the AI answer. Requires a valid login session; run `qwa session sync` if not authenticated."
         + _RESULT_TRUST_NOTICE,
         input_schema={
             "type": "object",
@@ -296,11 +295,6 @@ TOOLS: list[Tool] = [
             "required": ["session_name", "confirm"],
         },
     ),
-    Tool(
-        name="setup_session",
-        description="Launch a visible browser on chat.qwen.ai for manual login / session setup. Call this first when check_session reports an invalid or missing session.",
-        input_schema={"type": "object", "properties": {}},
-    ),
 ]
 
 # Build async handlers for each tool — extract name from Tool objects
@@ -317,7 +311,6 @@ get_job_status = _async_tool("get_job_status")
 list_jobs = _async_tool("list_jobs")
 check_session = _async_tool("check_session")
 delete_session = _async_tool("delete_session")
-setup_session = _async_tool("setup_session")
 
 GENERATED_TOOLS = TOOL_HANDLERS
 

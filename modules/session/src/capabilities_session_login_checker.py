@@ -225,7 +225,7 @@ def _auth_required(session_id: str, reason: HealthReason, evidence: str) -> Sess
         status=SessionStatus.AUTH_REQUIRED,
         reason=reason.value,
         evidence=evidence,
-        recovery_action="Run `qwen-web-arwaky session login` to re-authenticate.",
+        recovery_action="Run `qwen-web-arwaky session sync` to refresh the pool from Brave.",
     )
 
 

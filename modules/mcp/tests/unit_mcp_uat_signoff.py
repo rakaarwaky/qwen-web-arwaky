@@ -91,7 +91,7 @@ def test_uat_mcp_005_delete_session_with_confirm_succeeds(tools_and_mocks) -> No
     payload = json.loads(tools.delete_session(session_name="default", confirm=True))
 
     assert payload["success"] is True
-    assert payload["next_action"] == "setup_session"
+    assert payload["next_action"] == "sync"
     mocks["session"].execute.assert_called_once()
 
 
@@ -137,15 +137,15 @@ def test_uat_mcp_007_empty_prompt_is_rejected(tools_and_mocks) -> None:
     mocks["prompt"].execute.assert_not_called()
 
 
-def test_uat_mcp_008_setup_session_error_carries_actionable_hint(tools_and_mocks) -> None:
-    """UAT-MCP-008: a failed setup_session surfaces a hint, not a bare traceback."""
+def test_uat_mcp_008_check_session_failure_carries_actionable_hint(tools_and_mocks) -> None:
+    """UAT-MCP-008: a failed session check surfaces a hint, not a bare traceback."""
     tools, mocks, _ = tools_and_mocks
     mocks["session"].execute.side_effect = RuntimeError("Browser launch requires a display")
 
-    payload = json.loads(tools.setup_session())
+    payload = json.loads(tools.check_session())
 
     assert payload["success"] is False
-    assert payload["error"]["code"] == "SETUP_SESSION_FAILED"
+    assert payload["error"]["code"] == "SESSION_CHECK_FAILED"
     assert payload["error"]["hint"]
     assert payload["error"]["retryable"] is False
 

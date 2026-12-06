@@ -204,7 +204,7 @@ def test_restore_is_byte_identical_after_a_full_corruption_cycle(tmp_path: Path)
 
 def test_restore_latest_refuses_when_no_generation_is_retained(tmp_path: Path):
     _write_profile(tmp_path)
-    with pytest.raises(FileNotFoundError, match="login"):
+    with pytest.raises(FileNotFoundError, match="session sync"):
         restore_latest(tmp_path)
 
 

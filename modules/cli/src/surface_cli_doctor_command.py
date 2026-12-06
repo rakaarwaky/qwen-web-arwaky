@@ -224,7 +224,7 @@ def _check_session(session: ISessionAggregate) -> dict[str, Any]:
     return _check(
         "Session Authentication Token",
         False,
-        f"No session in the pool under {SESSIONS_DIR} (run: qwen-web-arwaky session login --name default)",
+        f"No session in the pool under {SESSIONS_DIR} (run: qwen-web-arwaky session sync)",
     )
 
 

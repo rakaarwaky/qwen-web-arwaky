@@ -273,7 +273,7 @@ def test_session_age_warning_flags_stale_profile(tmp_path: Path) -> None:
 
     assert warning is not None
     assert "45.0 days" in warning
-    assert "login" in warning
+    assert "session sync" in warning
 
 
 def test_session_age_warning_quiet_for_fresh_profile(tmp_path: Path) -> None:
