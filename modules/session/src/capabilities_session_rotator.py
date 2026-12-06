@@ -89,8 +89,8 @@ class SessionRotator(ISessionRotatorProtocol):
                 outcome="no_eligible_session",
                 reason="empty_pool",
                 recovery_action=(
-                    "No sessions configured. Run 'qwen-web-arwaky session login --name <name>' "
-                    "to add an authorized session."
+                    "No sessions in the pool. Run 'qwen-web-arwaky session sync' "
+                    "to mirror the discovered Brave profiles, then retry."
                 ),
             )
 

@@ -305,7 +305,7 @@ def cmd_list(session: ISessionAggregate, json_output: bool = False) -> int:
         return 0
 
     if not pool:
-        print("No sessions found. Use 'session login --name <name>' to add one.")
+        print("No sessions found. Use 'session sync' to mirror the Brave profiles into the pool.")
         return 0
 
     print("\n📊 Session Pool")

@@ -331,7 +331,7 @@ class McpToolCommand:
             return _format_error_payload(
                 code="EXECUTION_ERROR",
                 message=str(exc),
-                hint="Verify network connectivity and session login status.",
+                hint="Verify network connectivity and session sync status.",
                 retryable=True,
             )
 

@@ -193,7 +193,7 @@ rate-limited ones.
 **Description:**
 
 Detect a stale auth session and renew it via the site's own refresh-token
-flow, without forcing the user back to `session login`.
+flow, without forcing the user to re-sync the pool from a signed-in Brave profile.
 
 #### Business Logic
 
@@ -337,7 +337,7 @@ running Brave browser.
 - `brave_profile_name()` reads the display name from `Local State` (`profile.info.<dir>.name`), falling back to the directory name.
 - Discovered profiles are reported via `ISessionBraveDiscoveryProtocol.discover()` returning `list[BraveProfileInfo]` (path, name, source, is_regular_browser, is_web_app_hub). Best-effort: missing directories return an empty list and never raise.
 - `SessionManager.register_brave_profile()` records the Brave master path as the session path with `SessionStatus.AUTH_REQUIRED` until validated. Idempotent by path.
-- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `session login`.
+- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `qwa session sync`.
 - The profile preparer forces an ephemeral clone for Brave masters even in login mode (never exposes the live Brave path as writable).
 - CLI exposes `session brave-list` and `session brave-import --name <name> --brave-profile <path>`.
 
@@ -366,7 +366,7 @@ running Brave browser.
 | Flatpak Brave profiles exist | `discover()` runs | Returns each profile with `source=flatpak` |
 | A Brave profile is imported | `register_brave_profile` runs | Pool entry with `path` = Brave master, `status=AUTH_REQUIRED` |
 | A Brave master is prepared in login mode | `prepare` runs | Yields an ephemeral clone, not the live Brave path |
-| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `session login` |
+| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `qwa session sync` |
 
 #### Metric
 

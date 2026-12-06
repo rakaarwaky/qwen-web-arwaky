@@ -310,7 +310,7 @@ class ISessionRenewalProtocol(ABC):
     caller invokes :meth:`renew_session_if_stale` before driving a chat
     prompt so an expired ``auth-session`` cookie can be transparently
     exchanged via the site's own refresh-token flow, without forcing the
-    user back to ``qwa session login``.
+    user to re-sync the pool from a signed-in Brave profile.
     """
 
     @abstractmethod

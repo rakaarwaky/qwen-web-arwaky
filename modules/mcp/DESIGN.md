@@ -27,7 +27,6 @@ Nine tools. Each row: tool name → `McpToolCommand` method → delegate aggrega
 | `list_jobs` | List job records | `list_jobs()` | `IJobManagerAggregate` |
 | `check_session` | Probe the active session | `check_session()` | `ISessionAggregate` |
 | `delete_session` | Remove a session | `delete_session()` | `ISessionAggregate` |
-| `setup_session` | Interactive login | `setup_session()` | `ISessionAggregate` |
 | `init` | Workspace initialization | `init_workspace()` | `IConfigAggregate` |
 
 ### DS-MCP-003: Job Manager Dependency

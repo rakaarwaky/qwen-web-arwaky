@@ -295,7 +295,7 @@ def test_browser_renewal_failure_raises_auth_required(tmp_path: Path) -> None:
     with pytest.raises(AuthRequiredError) as excinfo:
         renewer.renew_session_if_stale(_cfg(tmp_path))
     assert excinfo.value.session_expired is True
-    assert "login" in str(excinfo.value).lower()
+    assert "session sync" in str(excinfo.value).lower()
 
 
 def test_missing_refresh_cookie_raises_auth_required(tmp_path: Path) -> None:
