@@ -29,6 +29,8 @@ from pathlib import Path
 
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.taxonomy_session_vo import (
+    CookiePresence,
+    PruneReport,
     RotatorRequest,
     RotatorResponse,
     SessionHealthResult,
@@ -194,24 +196,36 @@ class ISessionManagerProtocol(ABC):
         ...
 
     @abstractmethod
-    def check_cookie_presence(self, session: SessionInfo) -> dict[str, bool]:
+    def check_cookie_presence(self, session: SessionInfo) -> CookiePresence:
         """Report cookie presence in *session*'s profile, by name only.
 
-        Returns ``{"has_refresh_token": bool, "has_auth_session": bool}``;
+        Returns a :data:`CookiePresence` map keyed
+        ``{"has_refresh_token": bool, "has_auth_session": bool}``;
         presence only — never values, never expiry. Read-only (lock-free):
-        it neither mutates nor saves the pool. A missing or unreadable cookie
-        DB reports both flags False.
+        it neither mutates nor saves the pool. A missing or unreadable
+        cookie DB reports both flags False; the two False flags do not
+        distinguish "DB absent" from "DB unreadable" from "no qwen rows" —
+        add a third signal (e.g. a ``db_readable`` key) at the surface if
+        the operator ever needs to tell those apart.
         """
         ...
 
     @abstractmethod
-    def remove_non_brave_entries(self) -> int:
-        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the count.
+    def remove_non_brave_entries(self) -> PruneReport:
+        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the report.
 
-        Drops qwen-managed writable clones and legacy login profiles (paths
-        under ``SESSIONS_DIR``), keeping every entry whose path lives outside
-        it (Brave masters registered read-only). Per D3 only the pool row is
-        dropped — no ``delete_session_profile``.
+        Note: the drop predicate is the ``SESSIONS_DIR`` path check
+        (``is_relative_to``), NOT the marker check ``is_brave_profile`` —
+        entries under ``SESSIONS_DIR`` are dropped even when they carry
+        marker files, and entries outside are kept even when they do not.
+
+        Drops qwen-managed writable clones and legacy login profiles
+        (paths under ``SESSIONS_DIR``), keeping every entry whose path
+        lives outside it (Brave masters registered read-only). Per D3
+        only the pool row is dropped — no ``delete_session_profile``; each
+        orphaned clone dir is left in place for the operator to clean.
+        Returns a :class:`PruneReport` with the ``dropped`` and ``kept``
+        counts.
         """
         ...
 

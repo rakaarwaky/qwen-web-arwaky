@@ -261,6 +261,22 @@ class RotatorResponse:
 
 
 @dataclass(frozen=True)
+class PruneReport:
+    """Result of dropping pool entries whose paths resolve under ``SESSIONS_DIR``.
+
+    ``dropped`` is the count of pool rows removed (qwen-managed writable
+    clones and legacy login profiles); ``kept`` is the post-drop pool size
+    (Brave masters registered read-only whose paths live outside
+    ``SESSIONS_DIR``). Carries the drop count at the contract boundary so
+    the signature speaks in a taxonomy VO rather than a bare primitive
+    (AES402).
+    """
+
+    dropped: int = 0
+    kept: int = 0
+
+
+@dataclass(frozen=True)
 class SessionRequest:
     """One session verb plus everything the agent needs to run it.
 
@@ -380,7 +396,7 @@ class SessionResponse:
     brave_profiles: list[BraveProfileInfo] | None = None
     #: Per-session cookie presence map (keys are the manager's session ids),
     #: set by the ``status`` verb.
-    cookie_presence: dict[SessionId, dict[str, bool]] | None = None
+    cookie_presence: dict[SessionId, CookiePresence] | None = None
     #: Sync outcome, set by the ``sync`` verb.
     sync_report: SyncReport | None = None
 
@@ -389,6 +405,7 @@ __all__ = [
     "BraveProfileInfo",
     "CookiePresence",
     "HealthReason",
+    "PruneReport",
     "RotatorRequest",
     "RotatorResponse",
     "SessionHealthResult",

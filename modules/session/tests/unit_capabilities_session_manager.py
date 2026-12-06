@@ -11,6 +11,7 @@ deprecated read-only alias for legacy pool files).
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import stat
@@ -22,9 +23,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from modules.session.src import capabilities_session_manager as session_manager_module
 from modules.session.src.agent_session_orchestrator import SessionOrchestrator
 from modules.session.src.capabilities_session_manager import SessionManager
 from modules.session.src.taxonomy_session_vo import (
+    PruneReport,
     SessionHealthResult,
     SessionInfo,
     SessionPool,
@@ -608,3 +611,271 @@ def test_session_directory_stays_owner_only_after_a_refused_delete(
             manager.delete_session_profile(target)
 
     assert stat.S_IMODE(target.stat().st_mode) & 0o077 == 0
+
+
+# ── check_cookie_presence / remove_non_brave_entries (PR-4) ───────────────
+
+
+def _cookie_db_profile(tmp_path: Path, with_cooks: bool = True) -> Path:
+    """Build a Chromium-shaped profile; when *with_cooks*, plant a qwen cookie DB."""
+    profile = tmp_path / "profile"
+    (profile / "Default").mkdir(parents=True)
+    if not with_cooks:
+        (profile / "Default" / "Cookies").write_bytes(b"empty")
+        return profile
+    import sqlite3
+
+    db = profile / "Default" / "Cookies"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db)
+    try:
+        conn.execute(
+            "CREATE TABLE cookies (name TEXT, value TEXT, host_key TEXT, expires_utc INTEGER, is_persistent INTEGER)"
+        )
+        conn.execute(
+            "INSERT INTO cookies (name, value, host_key, expires_utc, is_persistent) VALUES (?, ?, ?, ?, ?)",
+            (
+                "refresh_token",
+                "tok",
+                ".qwen.ai",
+                1_800_000_000,
+                1,
+            ),
+        )
+        conn.execute(
+            "INSERT INTO cookies (name, value, host_key, expires_utc, is_persistent) VALUES (?, ?, ?, ?, ?)",
+            (
+                "auth-session",
+                "sess",
+                "auth.qwen.ai",
+                1_800_000_000,
+                1,
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return profile
+
+
+def test_check_cookie_presence_reports_present_flags(pool_home: Path) -> None:
+    """A profile with both qwen cookies reports both flags True; the return
+    type is the closed-key ``CookiePresence`` map (N2)."""
+    profile = _cookie_db_profile(pool_home)
+    session = SessionInfo(
+        session_id="session_1",
+        name="alpha",
+        path=profile,
+        status=SessionStatus.ACTIVE,
+    )
+    manager = SessionManager(base_dir=pool_home)
+
+    result = manager.check_cookie_presence(session)
+
+    assert result == {"has_refresh_token": True, "has_auth_session": True}
+    assert set(result.keys()) == {"has_refresh_token", "has_auth_session"}
+
+
+def test_check_cookie_presence_absent_db_reports_both_false(pool_home: Path) -> None:
+    """A profile with no cookie DB reports both flags False (missing-DB contract)."""
+    profile = pool_home / "empty"
+    profile.mkdir()
+    session = SessionInfo(
+        session_id="session_1",
+        name="empty",
+        path=profile,
+        status=SessionStatus.ACTIVE,
+    )
+    manager = SessionManager(base_dir=pool_home)
+
+    result = manager.check_cookie_presence(session)
+
+    assert result == {"has_refresh_token": False, "has_auth_session": False}
+
+
+def test_check_cookie_presence_none_path_reports_both_false(pool_home: Path) -> None:
+    """S6: a ``None`` ``session.path`` (a caller bug) reports both False rather
+    than raising ``TypeError`` through the capability seam."""
+    session = SessionInfo(
+        session_id="session_1",
+        name="x",
+        path=pool_home / "x",
+        status=SessionStatus.ACTIVE,
+    )
+    broken = type(session)(
+        session_id=session.session_id,
+        name=session.name,
+        path=None,
+        status=session.status,
+    )
+    manager = SessionManager(base_dir=pool_home)
+
+    result = manager.check_cookie_presence(broken)
+
+    assert result == {"has_refresh_token": False, "has_auth_session": False}
+    assert broken.path is None
+
+
+def test_check_cookie_presence_does_not_acquire_pool_lock(pool_home: Path) -> None:
+    """B2: pin the lock-free guarantee — no ``_pool_lock`` call on the read path."""
+    profile = _cookie_db_profile(pool_home)
+    session = SessionInfo(
+        session_id="session_1",
+        name="alpha",
+        path=profile,
+        status=SessionStatus.ACTIVE,
+    )
+    manager = SessionManager(base_dir=pool_home)
+    acquisitions: list[int] = []
+    real_lock = session_manager_module.exclusive_file_lock
+
+    def _counting(lock: Path) -> object:
+        acquisitions.append(1)
+        return real_lock(lock)
+
+    with patch.object(session_manager_module, "exclusive_file_lock", _counting):
+        manager.check_cookie_presence(session)
+
+    assert acquisitions == [], "check_cookie_presence must be lock-free"
+
+
+def test_remove_non_brave_entries_drops_sessions_dir_clones(pool_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mixed pool: a qwen clone under SESSIONS_DIR is dropped; a Brave master
+    outside it survives. Returns a PruneReport with dropped=1, kept=1."""
+    clone = pool_home / "default"
+    (clone / "Default").mkdir(parents=True)
+    (clone / "Default" / "Cookies").write_bytes(b"c")
+    brave_master = pool_home.parent / "brave-master"
+    (brave_master / "Default").mkdir(parents=True)
+    (brave_master / "Default" / "Cookies").write_bytes(b"c")
+
+    # Prevent auto-discovery from re-adding the clone on every load_pool.
+    import modules.session.src.capabilities_session_manager as cm
+
+    monkeypatch.setattr(cm.SessionManager, "_register_discovered_profiles", lambda self, pool: 0)
+    manager = SessionManager(base_dir=pool_home)
+    manager.add_session("default", clone)
+    manager.add_session("brave", brave_master)
+
+    report = manager.remove_non_brave_entries()
+
+    assert isinstance(report, PruneReport)
+    assert report.dropped == 1
+    assert report.kept == 1
+    pool = manager.load_pool()
+    assert len(pool.sessions) == 1
+    assert pool.sessions[0].path == brave_master
+    assert pool.sessions[0].name == "brave"
+
+
+def test_remove_non_brave_entries_all_brave_pool_drops_nothing(
+    pool_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An all-Brave pool (no entries under SESSIONS_DIR) drops nothing and
+    still saves the pool (idempotent no-op rewrite)."""
+    brave1 = pool_home.parent / "brave-1"
+    brave2 = pool_home.parent / "brave-2"
+    for b in (brave1, brave2):
+        (b / "Default").mkdir(parents=True)
+        (b / "Default" / "Cookies").write_bytes(b"c")
+
+    import modules.session.src.capabilities_session_manager as cm
+
+    monkeypatch.setattr(cm.SessionManager, "_register_discovered_profiles", lambda self, pool: 0)
+    manager = SessionManager(base_dir=pool_home)
+    manager.add_session("brave-1", brave1)
+    manager.add_session("brave-2", brave2)
+
+    report = manager.remove_non_brave_entries()
+
+    assert report.dropped == 0
+    assert report.kept == 2
+    assert [s.name for s in manager.load_pool().sessions] == ["brave-1", "brave-2"]
+
+
+def test_remove_non_brave_entries_logs_per_entry_and_summary(
+    pool_home: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S2/S4: each dropped entry logs id+name+path at debug; the summary line
+    is at info with total_dropped/kept."""
+    clone1 = pool_home / "a"
+    clone2 = pool_home / "b"
+    for c in (clone1, clone2):
+        (c / "Default").mkdir(parents=True)
+        (c / "Default" / "Cookies").write_bytes(b"c")
+    brave = pool_home.parent / "brave"
+    (brave / "Default").mkdir(parents=True)
+    (brave / "Default" / "Cookies").write_bytes(b"c")
+
+    import modules.session.src.capabilities_session_manager as cm
+
+    monkeypatch.setattr(cm.SessionManager, "_register_discovered_profiles", lambda self, pool: 0)
+    manager = SessionManager(base_dir=pool_home)
+    manager.add_session("a", clone1)
+    manager.add_session("b", clone2)
+    manager.add_session("brave", brave)
+
+    with caplog.at_level("DEBUG", logger="session_manager"):
+        report = manager.remove_non_brave_entries()
+
+    # After add_session, the pool is [a, b, brave]; the two clones are dropped,
+    # so the surviving pool is [brave].
+    per_entry = [r for r in caplog.records if "non_brave_entry_dropped" in r.getMessage()]
+    assert len(per_entry) == 2
+    # Per-entry lines follow pool order: clone1 then clone2.
+    expected_paths = [str(clone1), str(clone2)]
+    for rec, expected_path in zip(per_entry, expected_paths, strict=True):
+        msg = rec.getMessage()
+        assert expected_path in msg, "each per-entry line must carry the path"
+        assert "name=" in msg, "each per-entry line must carry the name"
+        assert "session_id=" in msg, "each per-entry line must carry the session_id"
+    summary = [r for r in caplog.records if "non_brave_entries_removed" in r.getMessage()]
+    assert len(summary) == 1
+    assert "total_dropped=2" in summary[0].getMessage()
+    assert "kept=1" in summary[0].getMessage()
+    assert report.dropped == 2 and report.kept == 1
+
+
+def test_remove_non_brave_entries_missing_sessions_dir_is_noop(
+    pool_home: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """S7: when SESSIONS_DIR does not exist on a fresh host, the method is a
+    no-op (dropped=0, kept=full pool size) and logs a warning rather than
+    raising while the pool lock is held."""
+    missing_dir = pool_home / "does-not-exist"
+    import modules.session.src.capabilities_session_manager as cm
+
+    monkeypatch.setattr(cm.SessionManager, "_register_discovered_profiles", lambda self, pool: 0)
+    with patch.object(cm, "SESSIONS_DIR", missing_dir):
+        manager = SessionManager(base_dir=pool_home)
+        brave = pool_home.parent / "brave"
+        (brave / "Default").mkdir(parents=True)
+        (brave / "Default" / "Cookies").write_bytes(b"c")
+        manager.add_session("brave", brave)
+
+        with caplog.at_level("WARNING", logger="session_manager"):
+            report = manager.remove_non_brave_entries()
+
+    assert report.dropped == 0
+    assert report.kept == 1
+    skipped = [r for r in caplog.records if "non_brave_entries_skipped" in r.getMessage()]
+    assert len(skipped) == 1
+    assert [s.name for s in manager.load_pool().sessions] == ["brave"]
+
+
+def test_session_manager_implements_both_new_abstract_methods() -> None:
+    """N6: pin that SessionManager is not abstract after the PR-4 additions —
+    every ISessionManagerProtocol method (including check_cookie_presence
+    and remove_non_brave_entries) is implemented."""
+    from modules.session.src.contract_session_protocol import ISessionManagerProtocol
+
+    for name, _ in inspect.getmembers(ISessionManagerProtocol, predicate=inspect.isfunction):
+        assert hasattr(SessionManager, name), f"SessionManager missing {name}"
+    # The two PR-4 additions specifically:
+    assert hasattr(SessionManager, "check_cookie_presence")
+    assert hasattr(SessionManager, "remove_non_brave_entries")
+    # Instantiation must not raise TypeError (i.e. no unimplemented abstracts).
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        SessionManager(base_dir=Path(td))

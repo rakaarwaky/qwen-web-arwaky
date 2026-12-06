@@ -14,6 +14,8 @@ from modules.session.src import utility_core_session_backup
 from modules.session.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.taxonomy_session_vo import (
+    CookiePresence,
+    PruneReport,
     SessionInfo,
     SessionList,
     SessionPool,
@@ -360,45 +362,53 @@ class SessionManager(ISessionManagerProtocol):
         """True when *path* is a Brave master profile directory."""
         return is_brave_profile_path(path)
 
-    def check_cookie_presence(self, session: SessionInfo) -> dict[str, bool]:
-        """Report cookie presence in *session*'s profile, by name only.
-
-        Reads the Chromium cookie DB under ``session.path`` and returns
-        ``{"has_refresh_token": bool, "has_auth_session": bool}``. Presence
-        only — never values, never expiry. Read-only: it neither mutates the
-        pool nor saves it, so it runs lock-free. A missing or unreadable
-        cookie DB reports both flags False.
+    def check_cookie_presence(self, session: SessionInfo) -> CookiePresence:
+        """Read-only, lock-free: delegates to ``cookie_presence_for_profile`` on
+        ``session.path``. Returns a :data:`CookiePresence` map; both flags are
+        False when the cookie DB is absent or unreadable. A ``None`` or empty
+        ``session.path`` (a caller bug — the pool loader always materialises a
+        ``Path``) reports both flags False, matching the "missing DB" contract
+        rather than raising ``TypeError``.
         """
-        return cookie_presence_for_profile(Path(session.path))
+        if not session.path:
+            return {"has_refresh_token": False, "has_auth_session": False}
+        return cookie_presence_for_profile(session.path)
 
-    def remove_non_brave_entries(self) -> int:
-        """Drop pool entries that resolve under ``SESSIONS_DIR``; return the count.
+    def remove_non_brave_entries(self) -> PruneReport:
+        """Drop pool entries whose path resolves under ``SESSIONS_DIR``; return
+        the :class:`PruneReport`.
 
-        The drop predicate is path-based, not marker-based: qwen-managed
-        writable clones and legacy login profiles live inside ``SESSIONS_DIR``,
-        and every other entry (Brave masters registered read-only by
-        ``register_brave_profile``, whose paths live outside ``SESSIONS_DIR``)
-        is kept. Per D3 only the pool row is dropped — no
-        ``delete_session_profile``; each orphaned clone dir is logged for the
-        operator to clean with ``session remove``.
+        Per D3 only the pool row is dropped — no ``delete_session_profile``.
+        Each dropped entry's id, name, and path are logged so the operator can
+        clean the orphaned dir with ``session remove``.
         """
         with self._pool_lock():
             pool = self._load_pool_under_lock()
-            sessions_dir = SESSIONS_DIR.resolve()
-            keep: list[SessionInfo] = []
-            dropped = 0
-            for s in pool.sessions:
-                if Path(s.path).resolve().is_relative_to(sessions_dir):
-                    dropped += 1
-                    log.info(
-                        "non_brave_entry_dropped path=%s (orphaned dir; remove via session remove)",
-                        s.path,
-                    )
-                else:
-                    keep.append(s)
-            pool.sessions = keep
+            # Guard against a fresh host where SESSIONS_DIR has not been
+            # created yet: ``expanduser`` touches no filesystem, so the
+            # lock never holds across a ``resolve()`` that could raise.
+            sessions_dir = SESSIONS_DIR.expanduser()
+            if not sessions_dir.is_dir():
+                log.warning("non_brave_entries_skipped sessions_dir=%s absent", sessions_dir)
+                return PruneReport(dropped=0, kept=len(pool.sessions))
+            # Drop is path-based: any entry under SESSIONS_DIR is a
+            # qwen-managed clone/legacy profile and is removed even when it
+            # carries marker files that is_brave_profile would recognise.
+            dropped = [s for s in pool.sessions if s.path.resolve().is_relative_to(sessions_dir)]
+            for s in dropped:
+                log.debug(
+                    "non_brave_entry_dropped session_id=%s name=%s path=%s — dir now orphaned; "
+                    "clean with session remove %s",
+                    s.session_id,
+                    s.name,
+                    s.path,
+                    s.path,
+                )
+            kept = len(pool.sessions) - len(dropped)
+            pool.sessions = [s for s in pool.sessions if s not in dropped]
             self.save_pool(pool)
-            return dropped
+            log.info("non_brave_entries_removed total_dropped=%d kept=%d", len(dropped), kept)
+            return PruneReport(dropped=len(dropped), kept=kept)
 
     def find_pool_profile_with_content(self) -> Path | None:
         """Return the first pool session path holding real Chromium content.
