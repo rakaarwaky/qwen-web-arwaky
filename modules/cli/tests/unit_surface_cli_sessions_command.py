@@ -48,7 +48,7 @@ def _info(
     session_id: str = "session_1",
     name: str = "default",
     status: SessionStatus = SessionStatus.ACTIVE,
-    path: str = "/home/raka/.qwen-web-arwaky/sessions/session_1",
+    path: str = "$HOME/.qwen-web-arwaky/sessions/session_1",
     total_requests: int = 3,
     failed_requests: int = 0,
 ) -> SessionInfo:
