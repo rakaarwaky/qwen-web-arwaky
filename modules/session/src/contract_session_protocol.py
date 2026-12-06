@@ -37,6 +37,7 @@ from modules.session.src.taxonomy_session_vo import (
     SessionName,
     SessionPool,
     SessionReason,
+    SyncReport,
 )
 from modules.shared.src.taxonomy_core_vo import AppConfig
 
@@ -300,6 +301,20 @@ class ISessionRenewalProtocol(ABC):
         ...
 
 
+class ISessionPoolSyncProtocol(ABC):
+    """Session-pool synchronization contract.
+
+    Mirrors discovered Brave profiles into the session pool and drops
+    legacy non-Brave entries, reporting the counts through
+    ``SyncReport``.
+    """
+
+    @abstractmethod
+    def sync(self) -> SyncReport:
+        """Mirror Brave profiles into the pool; drop legacy non-Brave entries."""
+        ...
+
+
 __all__ = [
     "ISessionManagerProtocol",
     "ISessionLoginCheckerProtocol",
@@ -308,6 +323,7 @@ __all__ = [
     "ISessionRenewalProtocol",
     "IProfilePreparerProtocol",
     "ISessionBraveDiscoveryProtocol",
+    "ISessionPoolSyncProtocol",
 ]
 
 # Layer-symbol registry (runtime reference for harness/loader introspection).
@@ -319,4 +335,5 @@ _layer_symbols = {
     "ISessionRenewalProtocol": ISessionRenewalProtocol,
     "IProfilePreparerProtocol": IProfilePreparerProtocol,
     "ISessionBraveDiscoveryProtocol": ISessionBraveDiscoveryProtocol,
+    "ISessionPoolSyncProtocol": ISessionPoolSyncProtocol,
 }
