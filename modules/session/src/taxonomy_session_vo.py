@@ -265,7 +265,8 @@ class SessionRequest:
     ``session_path`` (or ``name`` under ``SESSIONS_DIR``) and
     ``wait_for_confirmation``; ``list_sessions`` returns the whole pool in
     pool order; ``remove_session`` reads ``session_path`` (or ``name``) and
-    ``force``. Fields the chosen verb does not read stay
+    ``force``; ``sync`` reads none of these fields and performs a
+    session-pool sync. Fields the chosen verb does not read stay
     at their defaults, so no verb passes arguments another ignores.
 
     ``browser_headless`` is read only by the ``login`` verb. Manual login
@@ -305,6 +306,17 @@ class SessionRequest:
 
 
 @dataclass(frozen=True)
+class SyncReport:
+    """Result of a session-pool sync operation."""
+
+    added: int = 0
+    removed: int = 0
+    total: int = 0
+    message: str = ""
+    error: str | None = None
+
+
+@dataclass(frozen=True)
 class SessionResponse:
     """What a session verb produced.
 
@@ -322,7 +334,9 @@ class SessionResponse:
     ``removed`` reports whether ``remove_session`` dropped a pool entry.
     ``throttled`` reports whether the ``rotate`` verb found every pooled
     session rate-limited. ``brave_profiles`` carries the discovered Brave
-    profile list for the ``brave_list`` verb.
+    profile list for the ``brave_list`` verb. ``cookie_presence`` carries
+    a per-profile cookie presence map for the ``sync`` verb; ``sync_report``
+    carries the sync outcome.
     """
 
     valid: bool = False
@@ -348,6 +362,10 @@ class SessionResponse:
     throttled: bool = False
     #: Discovered Brave profiles, set by the ``brave_list`` verb.
     brave_profiles: list[BraveProfileInfo] | None = None
+    #: Per-profile cookie presence map, set by the ``sync`` verb.
+    cookie_presence: dict[str, dict[str, bool]] | None = None
+    #: Sync outcome, set by the ``sync`` verb.
+    sync_report: SyncReport | None = None
 
 
 __all__ = [
@@ -362,6 +380,7 @@ __all__ = [
     "SessionRequest",
     "SessionResponse",
     "SessionStatus",
+    "SyncReport",
     "SessionId",
     "SessionName",
     "SessionReason",
