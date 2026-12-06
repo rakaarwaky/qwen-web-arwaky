@@ -15,10 +15,15 @@ names, expiry and presence — so this module cannot leak credentials.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+
+from modules.session.src.taxonomy_session_vo import CookiePresence
 
 #: Chromium cookie DB locations, newest layout first.
 _COOKIE_DB_CANDIDATES: tuple[str, ...] = ("Network/Cookies", "Default/Cookies")
@@ -26,6 +31,12 @@ _COOKIE_DB_CANDIDATES: tuple[str, ...] = ("Network/Cookies", "Default/Cookies")
 #: Qwen credentials in the cookie store.
 AUTH_SESSION_COOKIE = "auth-session"
 REFRESH_TOKEN_COOKIE = "refresh_token"
+
+#: Explicit host keys for qwen cookies. An ``IN`` predicate on these two
+#: values avoids the substring false-positives of ``LIKE '%qwen.ai%'``
+#: (e.g. a ``fakeqwen.ai`` host would match the ``LIKE`` form).
+_QWEN_COOKIE_HOSTS: tuple[str, ...] = ("auth.qwen.ai", ".qwen.ai")
+_QWEN_HOSTS_SQL = "('" + "', '".join(_QWEN_COOKIE_HOSTS) + "')"
 
 #: Chromium's cookie epoch offset (microseconds since 1601-01-01 -> UTC).
 _CHROMIUM_EPOCH_OFFSET_SEC: float = 11644473600.0
@@ -40,33 +51,50 @@ def find_cookie_db(profile_dir: Path) -> Path | None:
     return None
 
 
-def _cookie_expires_at_utc(db: Path, cookie_name: str) -> float | None:
-    """Return the UTC expiry (seconds since epoch) of *cookie_name*, or None.
+@contextmanager
+def _open_cookie_db_ro(db: Path) -> Iterator[sqlite3.Connection]:
+    """Yield a read-only connection to *db*.
 
-    Returns None when the cookie is absent or is a session cookie
-    (``expires_utc == 0`` / non-persistent). Read-only connection: the DB
-    may be held by a running Chromium, so the open tolerates lock errors
-    and falls back to a copy-into-memory read.
+    Falls back to a copy-into-memory read when the file is locked by a
+    running Chromium instance: the copy is cheap (~1 MB) so the read never
+    blocks on the writer's lock. The caller's context manager guarantees the
+    connection is closed on exit.
     """
-    conn = None
+    conn: sqlite3.Connection | None = None
+    tmp_path: str | None = None
     try:
         try:
             conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-            cursor = conn.cursor()
         except sqlite3.OperationalError:
-            # Profile locked by a running browser: copy the file (cheap,
-            # ~1 MB) so the read never blocks on the writer's lock.
-            with tempfile.TemporaryFile(suffix=".db") as tmp:
-                with open(db, "rb") as src:
-                    tmp.write(src.read())
-                tmp.flush()
-                conn = sqlite3.connect(tmp.name)
-                cursor = conn.cursor()
-        cursor.execute(
-            "SELECT expires_utc, is_persistent FROM cookies WHERE name = ? AND host_key LIKE '%qwen.ai%' LIMIT 1",
-            (cookie_name,),
-        )
-        row = cursor.fetchone()
+            # Profile locked by a running browser: copy the file so the read
+            # never blocks on the writer's lock. Use mkstemp (a real path
+            # string) so sqlite3.connect works across Python versions.
+            fd, tmp_path = tempfile.mkstemp()
+            with os.fdopen(fd, "wb") as tmp, open(db, "rb") as src:
+                tmp.write(src.read())
+            conn = sqlite3.connect(tmp_path)
+        assert conn is not None
+        yield conn
+    finally:
+        if conn is not None:
+            conn.close()
+        if tmp_path is not None:
+            os.unlink(tmp_path)
+
+
+def _cookie_expires_at_utc(db: Path, cookie_name: str) -> float | None:
+    """Return the UTC expiry (seconds since epoch) of *cookie_name*, or None.
+
+    Returns None when the cookie is absent, is a session cookie
+    (``expires_utc == 0`` / non-persistent), or the cookie DB is unreadable.
+    """
+    try:
+        with _open_cookie_db_ro(db) as conn:
+            row = conn.execute(
+                f"SELECT expires_utc, is_persistent FROM cookies "
+                f"WHERE name = ? AND host_key IN {_QWEN_HOSTS_SQL} LIMIT 1",
+                (cookie_name,),
+            ).fetchone()
         if row is None:
             return None
         expires_utc, is_persistent = row
@@ -75,9 +103,34 @@ def _cookie_expires_at_utc(db: Path, cookie_name: str) -> float | None:
         return float(expires_utc) / 1_000_000 - _CHROMIUM_EPOCH_OFFSET_SEC
     except (sqlite3.Error, OSError):
         return None
-    finally:
-        if conn is not None:
-            conn.close()
+
+
+def cookie_presence_for_profile(profile_dir: Path) -> CookiePresence:
+    """Reports row-existence only — a present-but-expired cookie still returns
+    True; use ``is_refresh_token_valid`` / ``is_auth_session_expired`` for
+    validity.
+
+    Both values are False when the cookie DB is absent or unreadable (corrupt
+    file, failed copy-into-memory fallback). A DB locked by a running browser
+    is still read successfully via the copy-into-memory fallback, so it
+    reports true row-existence when rows are present.
+    """
+    db = find_cookie_db(profile_dir)
+    if db is None:
+        return {"has_refresh_token": False, "has_auth_session": False}
+    try:
+        with _open_cookie_db_ro(db) as conn:
+            rows = conn.execute(
+                f"SELECT DISTINCT name FROM cookies WHERE name IN (?, ?) AND host_key IN {_QWEN_HOSTS_SQL}",
+                (REFRESH_TOKEN_COOKIE, AUTH_SESSION_COOKIE),
+            ).fetchall()
+        found = {row[0] for row in rows}
+    except (sqlite3.Error, OSError):
+        found = set()
+    return {
+        "has_refresh_token": REFRESH_TOKEN_COOKIE in found,
+        "has_auth_session": AUTH_SESSION_COOKIE in found,
+    }
 
 
 def is_refresh_token_valid(profile_dir: Path, *, now: datetime | None = None) -> bool:
@@ -132,6 +185,7 @@ def renewal_is_possible(profile_dir: Path, *, now: datetime | None = None) -> bo
 __all__ = [
     "AUTH_SESSION_COOKIE",
     "REFRESH_TOKEN_COOKIE",
+    "cookie_presence_for_profile",
     "find_cookie_db",
     "is_auth_session_expired",
     "is_refresh_token_valid",

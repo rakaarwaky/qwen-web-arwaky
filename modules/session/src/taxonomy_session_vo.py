@@ -216,6 +216,11 @@ class SessionPool:
 #: rather than a bare list primitive (AES402).
 SessionList = NewType("SessionList", list[SessionInfo])
 
+#: Closed-key presence flags for the two qwen credential cookies. The PR-1
+#: contract pins the inner shape to ``dict[str, bool]``; the alias makes
+#: the key vocabulary closed and visible to type checkers.
+CookiePresence: TypeAlias = dict[str, bool]
+
 
 @dataclass(frozen=True)
 class RotatorRequest:
@@ -382,6 +387,7 @@ class SessionResponse:
 
 __all__ = [
     "BraveProfileInfo",
+    "CookiePresence",
     "HealthReason",
     "RotatorRequest",
     "RotatorResponse",
