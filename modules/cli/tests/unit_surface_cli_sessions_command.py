@@ -77,7 +77,7 @@ class InMemorySessions:
         self.syncs: int = 0
         self.deletes: list[str] = []
         self.cookie_presence: dict[str, CookiePresence] = {}
-        self.sync_report: SyncReport = SyncReport()
+        self.sync_report: SyncReport | None = SyncReport()
 
     def execute(self, request: SessionRequest) -> SessionResponse:
         self.requests.append(request)
@@ -471,7 +471,7 @@ def test_sync_failure_is_the_fixed_envelope(capsys) -> None:
 
 def test_sync_missing_report_fails_cleanly(capsys) -> None:
     aggregate = InMemorySessions()
-    aggregate.sync_report = None  # type: ignore[assignment]
+    aggregate.sync_report = None
     assert cmd_sync(aggregate, json_output=True) == EXIT_FAILURE
     payload = json.loads(capsys.readouterr().out)
     assert payload["success"] is False
