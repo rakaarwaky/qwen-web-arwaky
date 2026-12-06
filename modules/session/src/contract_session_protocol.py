@@ -13,7 +13,7 @@ Seams:
 - ``ISessionRotatorProtocol``       → ``SessionRotator``         (round-robin selection)
 - ``ISessionRenewalProtocol``       → ``SessionRenewer``        (token renewal, self-heal)
 - ``ISessionBraveDiscoveryProtocol`` → ``SessionBraveDiscovery`` (discover Brave browser profiles)
-- ``ISessionPoolSyncProtocol``       → ``SessionPoolSyncer``     (mirror Brave profiles into the pool, drop non-Brave)
+- ``ISessionPoolSyncProtocol``       → ``SessionPoolSync``     (mirror Brave profiles into the pool, drop non-Brave)
 
 The outward export surface for outer layers is ``ISessionAggregate``
 (validate/delete) in ``contract_session_aggregate.py``. Rotation has no
@@ -311,8 +311,8 @@ class ISessionPoolSyncProtocol(ABC):
     as ones created via ``qwa session add`` or an old ``qwa session login``),
     then registers every discovered Brave master profile into the pool.
     Removals are guarded by a backup generation, mirroring the
-    ``delete_session_profile`` contract; a failed sync still persists a
-    partial report with ``error`` set rather than raising. No verb invokes
+    ``delete_session_profile`` contract. A failed sync never raises: it
+    persists a partial report with ``error`` set instead. No verb invokes
     this seam yet — the implementor lands in a follow-up PR (the ``sync``
     verb, then the CLI/TUI surface).
     """
@@ -331,10 +331,8 @@ class ISessionPoolSyncProtocol(ABC):
         ``added``/``removed`` count the pool entries this sync changed,
         ``total`` is the post-sync pool size, ``message`` is a
         human-readable summary, and ``error`` is set when the sync failed.
-        On failure the method returns the report with ``error`` set and
-        ``added``/``removed`` left at 0 — it does not raise.
-
-        :raises QwenCliError: When the pool file cannot be read or written.
+        The method never raises: on failure it returns the report with
+        ``error`` set and ``added``/``removed`` left at 0.
         """
         ...
 
