@@ -2,12 +2,10 @@
 
 Every modal the TUI opens must render as a centered dialog box with a frame,
 not a full-screen fill with children stacked at the left edge. This file locks
-the two modals fixed alongside ``ConfirmModal`` (see
-``unit_tui_confirm_modal_layout.py``): the add-session dialog and the prompt
-template picker.
+the prompt template picker alongside ``ConfirmModal`` (see
+``unit_tui_confirm_modal_layout.py``).
 
 Covered pop-ups:
-- ``AddSessionModal`` (ctrl+l / session-setup)
 - ``TemplatePickerModal`` (the Templates pill on the chat console)
 """
 
@@ -18,7 +16,7 @@ import asyncio
 from textual.app import App
 from textual.screen import ModalScreen
 
-from modules.tui.src.surface_tui_component import AddSessionModal, TemplatePickerModal
+from modules.tui.src.surface_tui_component import TemplatePickerModal
 from modules.tui.src.surface_tui_css_view import TUI_CSS
 
 _OPTIONS = [
@@ -49,39 +47,6 @@ def _assert_centered_box(screen: object, box_id: str, width: int, height: int) -
     assert box.y > 0, f"modal is not centered vertically: {box}"
     assert box.right < width, f"modal overflows the right edge: {box}"
     assert box.bottom < height, f"modal overflows the bottom edge: {box}"
-
-
-class TestAddSessionModalCentering:
-    """The add-session dialog renders as a centered box."""
-
-    def test_modal_box_is_centered_on_screen(self) -> None:
-        """The dialog box sits at the center of the terminal, not a
-        full-screen fill."""
-
-        async def _run() -> None:
-            app = _ModalHost(AddSessionModal())
-            async with app.run_test(size=(80, 24)):
-                _assert_centered_box(app.screen, "#add-session-container", 80, 24)
-
-        asyncio.run(_run())
-
-    def test_modal_children_are_centered_in_the_box(self) -> None:
-        """The Start Login / Cancel button group sits on the dialog's
-        center axis."""
-
-        async def _run() -> None:
-            app = _ModalHost(AddSessionModal())
-            async with app.run_test(size=(80, 24)):
-                box = app.screen.query_one("#add-session-container").region
-                buttons = list(app.screen.query("#add-session-btn-row Button"))
-                assert {b.id for b in buttons} == {"btn-start-login", "btn-cancel"}
-                row = buttons[0].region.union(buttons[1].region)
-                group_center = row.center[0]
-                # Textual aligns to whole cells, so the group center can sit
-                # half a cell off the box center for odd-width groups.
-                assert abs(group_center - box.center[0]) <= 0.5, f"button group is not centered in the dialog: {row}"
-
-        asyncio.run(_run())
 
 
 class TestTemplatePickerModalCentering:

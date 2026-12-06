@@ -91,7 +91,6 @@ class QwenTuiApp(
         Binding("ctrl+r", "run_active_slot", "Run"),
         Binding("ctrl+x", "cancel_active_slot", "Cancel Slot"),  # A8
         Binding("ctrl+c", "copy_active_log", "Copy Log"),
-        Binding("ctrl+l", "login_action", "Login"),
         Binding("ctrl+i", "init_action", "Init"),
         Binding("ctrl+q", "request_quit", "Quit"),
         Binding("escape", "request_quit", "Exit"),
@@ -101,7 +100,7 @@ class QwenTuiApp(
         # tab is active, so they stay harmless on every other screen.
         Binding("up", "sessions_up", "Row Up"),
         Binding("down", "sessions_down", "Row Down"),
-        Binding("a", "session_add_new", "Add Session"),
+        Binding("a", "session_sync", "Sync Sessions"),
         Binding("r", "session_refresh", "Refresh"),
         Binding("e", "session_edit", "Edit / Health"),
         Binding("d", "session_delete", "Delete"),

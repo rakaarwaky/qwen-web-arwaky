@@ -571,11 +571,6 @@ TemplatePickerModal {
     background: rgba(15, 19, 28, 0.85);
 }
 
-AddSessionModal {
-    align: center middle;
-    background: rgba(15, 19, 28, 0.85);
-}
-
 #template-picker-container {
     width: 60;
     max-width: 90%;
