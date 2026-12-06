@@ -298,8 +298,8 @@ class TestSessionsPaneLayout:
         await pilot.pause(0.4)
         await pilot.pause(0.4)
 
-    def test_exactly_one_add_session_button(self) -> None:
-        """One full-width '⊕ ADD SESSION' control, #btn-session-add."""
+    def test_exactly_one_sync_sessions_button(self) -> None:
+        """One '↻ SYNC SESSIONS' control, #btn-session-add."""
         from textual.widgets import Button
 
         app = self._app()
@@ -307,13 +307,13 @@ class TestSessionsPaneLayout:
         async def _run() -> None:
             async with app.run_test(size=(150, 44)) as pilot:
                 await self._open_sessions(app, pilot)
-                adds = [b for b in app.query(Button) if "add session" in str(b.label).lower()]
-                assert len(adds) == 1, f"expected 1 Add Session button, got {len(adds)}"
-                add = adds[0]
-                assert add.id == "btn-session-add"
+                syncs = [b for b in app.query(Button) if "sync sessions" in str(b.label).lower()]
+                assert len(syncs) == 1, f"expected 1 Sync Sessions button, got {len(syncs)}"
+                sync = syncs[0]
+                assert sync.id == "btn-session-add"
                 # Contained button hugging the table panel's top-right (problem 5),
                 # not a full-width band.
-                assert add.has_class("btn-session-add-contained"), list(add.classes)
+                assert sync.has_class("btn-session-add-contained"), list(sync.classes)
 
         asyncio.run(_run())
 

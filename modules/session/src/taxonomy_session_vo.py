@@ -6,12 +6,9 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, NewType, TypeAlias
+from typing import NewType, TypeAlias
 
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 
 class SessionStatus(str, Enum):
@@ -216,6 +213,11 @@ class SessionPool:
 #: rather than a bare list primitive (AES402).
 SessionList = NewType("SessionList", list[SessionInfo])
 
+#: Closed-key presence flags for the two qwen credential cookies. The PR-1
+#: contract pins the inner shape to ``dict[str, bool]``; the alias makes
+#: the key vocabulary closed and visible to type checkers.
+CookiePresence: TypeAlias = dict[str, bool]
+
 
 @dataclass(frozen=True)
 class RotatorRequest:
@@ -256,22 +258,34 @@ class RotatorResponse:
 
 
 @dataclass(frozen=True)
+class PruneReport:
+    """Result of dropping pool entries whose paths resolve under ``SESSIONS_DIR``.
+
+    ``dropped`` is the count of pool rows removed (qwen-managed writable
+    clones and legacy login profiles); ``kept`` is the post-drop pool size
+    (Brave masters registered read-only whose paths live outside
+    ``SESSIONS_DIR``). Carries the drop count at the contract boundary so
+    the signature speaks in a taxonomy VO rather than a bare primitive
+    (AES402).
+    """
+
+    dropped: int = 0
+    kept: int = 0
+
+
+@dataclass(frozen=True)
 class SessionRequest:
     """One session verb plus everything the agent needs to run it.
 
     ``validate`` reads ``session_path`` to locate the profile;
     ``delete`` reads it and ``force`` to bypass the no-backup guard that
-    protects the master profile from accidental deletion; ``login`` reads
-    ``session_path`` (or ``name`` under ``SESSIONS_DIR``) and
-    ``wait_for_confirmation``; ``list_sessions`` returns the whole pool in
-    pool order; ``remove_session`` reads ``session_path`` (or ``name``) and
-    ``force``. Fields the chosen verb does not read stay
-    at their defaults, so no verb passes arguments another ignores.
-
-    ``browser_headless`` is read only by the ``login`` verb. Manual login
-    must always open a visible browser, so the orchestrator ignores this
-    flag on that path; it is kept in the shape for forward compatibility
-    with other verbs that may prefer a headless browser.
+    protects the master profile from accidental deletion; ``sync`` reads
+    none of these fields and performs a session-pool sync;
+    ``status`` reads none of these fields and reports cookie presence;
+    ``list_sessions`` returns the whole pool in pool order;
+    ``remove_session`` reads ``session_path`` (or ``name``) and ``force``.
+    Fields the chosen verb does not read stay at their defaults, so no
+    verb passes arguments another ignores.
 
     ``exclude_ids`` is read only by the ``rotate`` verb, which forwards it
     to the rotator so sessions already tried in this turn are skipped.
@@ -288,20 +302,32 @@ class SessionRequest:
     #: ``brave_import`` verb: the Brave master profile directory to import
     #: into the session pool as an AUTH_REQUIRED session.
     brave_profile_path: Path | None = None
-    #: Named account the ``login`` verb registers in the pool. ``delete``
-    #: also resolves it through the pool when no ``session_path`` is set, so
-    #: a deletion target is always explicit; ignored by ``validate``.
+    #: Named account the ``delete`` verb resolves through the pool when no
+    #: ``session_path`` is set, so a deletion target is always explicit;
+    #: ignored by ``validate``.
     name: str = "default"
-    #: Wait loop for the interactive login flow. The agent consults this
-    #: while the headed browser is still live; ``None`` ends the loop at
-    #: the first valid-session signal.
-    wait_for_confirmation: Callable[[], bool] | None = None
-    #: Login verb: always ``False`` in practice — the manual-login path
-    #: forces a visible browser regardless of this flag.
-    browser_headless: bool = False
     #: Rotate verb: session IDs a caller already attempted in this turn,
     #: forwarded to the rotator as the exclusion set.
     exclude_ids: tuple[SessionId, ...] = ()
+
+
+@dataclass(frozen=True)
+class SyncReport:
+    """Result of a session-pool sync operation.
+
+    ``added``/``removed`` count the pool entries this sync changed;
+    ``total`` is the post-sync pool size (distinct from
+    ``added + removed``: removed legacy entries and added Brave profiles
+    are different sets). ``message`` is the human-readable outcome and
+    ``error`` the failure reason; producers fill ``error`` on failure and
+    leave ``added``/``removed`` at 0.
+    """
+
+    added: int = 0
+    removed: int = 0
+    total: int = 0
+    message: str = ""
+    error: str | None = None
 
 
 @dataclass(frozen=True)
@@ -316,20 +342,27 @@ class SessionResponse:
     the human-readable outcome of any verb; ``deleted`` reports whether
     ``delete`` removed a profile. ``error`` names the reason a request could
     not be answered at all. ``profile_path`` carries the resolved profile
-    directory after a successful ``login`` so callers that receive the
-    response without reading the exception can still locate the persisted
-    session. ``sessions`` carries the pool listing for ``list_sessions``;
+    directory after a verb that resolves one (``delete``, ``remove_session``,
+    ``brave_import``) so callers that receive the response without reading
+    the exception can still locate the persisted session. ``sessions``
+    carries the pool listing for ``list_sessions``;
     ``removed`` reports whether ``remove_session`` dropped a pool entry.
     ``throttled`` reports whether the ``rotate`` verb found every pooled
     session rate-limited. ``brave_profiles`` carries the discovered Brave
-    profile list for the ``brave_list`` verb.
+    profile list for the ``brave_list`` verb. ``cookie_presence`` carries
+    a per-session-id cookie presence map for the ``status`` verb;
+    ``sync_report`` carries the sync outcome. If a third verb-specific
+    payload lands here, revisit whether verb-specific responses should be
+    per-verb types (as ``RotatorResponse`` already is) rather than fields
+    on this shared class.
     """
 
     valid: bool = False
     message: str = ""
     deleted: bool = False
     error: str | None = None
-    #: Resolved profile directory, set on a successful ``login``.
+    #: Resolved profile directory, set by verbs that resolve one
+    #: (``delete``, ``remove_session``, ``brave_import``).
     profile_path: Path | str | None = None
     #: Pool listing in pool order, set by the ``list_sessions`` verb.
     sessions: SessionList | None = None
@@ -348,11 +381,18 @@ class SessionResponse:
     throttled: bool = False
     #: Discovered Brave profiles, set by the ``brave_list`` verb.
     brave_profiles: list[BraveProfileInfo] | None = None
+    #: Per-session cookie presence map (keys are the manager's session ids),
+    #: set by the ``status`` verb.
+    cookie_presence: dict[SessionId, CookiePresence] | None = None
+    #: Sync outcome, set by the ``sync`` verb.
+    sync_report: SyncReport | None = None
 
 
 __all__ = [
     "BraveProfileInfo",
+    "CookiePresence",
     "HealthReason",
+    "PruneReport",
     "RotatorRequest",
     "RotatorResponse",
     "SessionHealthResult",
@@ -362,6 +402,7 @@ __all__ = [
     "SessionRequest",
     "SessionResponse",
     "SessionStatus",
+    "SyncReport",
     "SessionId",
     "SessionName",
     "SessionReason",

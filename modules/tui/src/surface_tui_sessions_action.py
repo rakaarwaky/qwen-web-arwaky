@@ -53,7 +53,7 @@ class _TuiSessionsHandlerMixin:
     exit: Any
     call_from_thread: Any
     notify: Any
-    action_session_add_new: Any
+    action_session_sync: Any
     _session: Any
     _session_manager: Any
     _refresh_sessions_table: Any
@@ -64,9 +64,6 @@ class _TuiSessionsHandlerMixin:
     _updater: Any
     _update_orchestrator: Any
     _setup: Any
-
-    # Stubs for methods provided by _TuiSessionsWorkerMixin.
-    start_add_session_login: Any
 
     _toggle_headless: Any
 
@@ -220,8 +217,8 @@ class _TuiSessionsHandlerMixin:
             self._move_session_row(1)
 
     def action_session_add(self) -> None:
-        """a: add a new session — same as the ADD SESSION button."""
-        self.action_session_add_new()
+        """a: sync the session pool with on-disk browser profiles."""
+        self.action_session_sync()
 
     def action_session_refresh(self) -> None:
         """r: reload the pool (problem 6 / req C).

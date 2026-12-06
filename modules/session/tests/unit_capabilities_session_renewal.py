@@ -26,6 +26,7 @@ from modules.browser.src.contract_browser_protocol import (
 )
 from modules.session.src.capabilities_session_renewal import SessionRenewer
 from modules.session.src.utility_session_renewal_cookie_probe import (
+    cookie_presence_for_profile,
     is_auth_session_expired,
     is_refresh_token_valid,
     renewal_is_possible,
@@ -120,6 +121,120 @@ def test_missing_profile_reports_expired_and_not_renewable(tmp_path: Path) -> No
     assert is_auth_session_expired(tmp_path / "absent") is True
     assert is_refresh_token_valid(tmp_path / "absent") is False
     assert renewal_is_possible(tmp_path / "absent") is False
+    assert cookie_presence_for_profile(tmp_path / "absent") == {
+        "has_refresh_token": False,
+        "has_auth_session": False,
+    }
+
+
+def test_cookie_presence_ignores_expiry(tmp_path: Path) -> None:
+    _make_cookie_db(tmp_path, auth_future=False, refresh_future=False)
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": True,
+        "has_auth_session": True,
+    }
+
+
+def test_cookie_presence_live_cookies(tmp_path: Path) -> None:
+    """Both cookies live: presence is True, pinning the found-state on the
+    live side to complement the expired-state in ``test_cookie_presence_ignores_expiry``."""
+    _make_cookie_db(tmp_path, auth_future=True, refresh_future=True)
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": True,
+        "has_auth_session": True,
+    }
+
+
+def test_cookie_presence_partial(tmp_path: Path) -> None:
+    """Only the auth-session row is present: refresh_token reports False."""
+    _make_cookie_db(tmp_path, auth_future=True, refresh_future=True)
+    # Remove the refresh_token row to create a partial state.
+    db = tmp_path / "Default" / "Cookies"
+    conn = sqlite3.connect(str(db))
+    conn.execute("DELETE FROM cookies WHERE name = ?", ("refresh_token",))
+    conn.commit()
+    conn.close()
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": False,
+        "has_auth_session": True,
+    }
+
+
+def test_cookie_presence_empty_table(tmp_path: Path) -> None:
+    """DB exists but the cookies table is empty: both values are False."""
+    cookie_dir = tmp_path / "Default"
+    cookie_dir.mkdir(parents=True)
+    db = cookie_dir / "Cookies"
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE cookies (name TEXT NOT NULL, host_key TEXT NOT NULL)")
+    conn.commit()
+    conn.close()
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": False,
+        "has_auth_session": False,
+    }
+
+
+def test_cookie_presence_vs_validity_divergence(tmp_path: Path) -> None:
+    """Cross-check: the same expired DB yields presence=True for both cookies
+    while the validity functions report expired/invalid — pinning the
+    presence ≠ validity boundary on one fixture.
+
+    Also tests the mixed case: auth expired, refresh live. Presence reports
+    both True (rows exist) while ``is_auth_session_expired`` is True and
+    ``is_refresh_token_valid`` is True, showing the two presence booleans
+    are independent of the validity verdicts.
+    """
+    # Both expired: presence True for both, validity diverges.
+    _make_cookie_db(tmp_path, auth_future=False, refresh_future=False)
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": True,
+        "has_auth_session": True,
+    }
+    assert is_refresh_token_valid(tmp_path) is False
+    assert is_auth_session_expired(tmp_path) is True
+
+    # Mixed: auth expired, refresh live.
+    _make_cookie_db(tmp_path, auth_future=False, refresh_future=True)
+    assert cookie_presence_for_profile(tmp_path) == {
+        "has_refresh_token": True,
+        "has_auth_session": True,
+    }
+    assert is_auth_session_expired(tmp_path) is True
+    assert is_refresh_token_valid(tmp_path) is True
+
+
+def test_copy_into_memory_fallback_on_locked_db(tmp_path: Path) -> None:
+    """Pins the copy-into-memory fallback: when the read-only connect raises
+    ``OperationalError`` (as it does under an exclusive writer lock), the
+    helper falls back to copying the on-disk file into a temp file and
+    reading from there. Both cookie rows must still be found.
+
+    The patch makes ``sqlite3.connect`` with ``?mode=ro`` raise
+    ``OperationalError`` so the except branch fires; the fallback path then
+    opens the real on-disk file (which is readable) via
+    ``tempfile.mkstemp()`` + ``sqlite3.connect(tmp_path)``.
+    """
+    _make_cookie_db(tmp_path, auth_future=False, refresh_future=False)
+    probe_mod = "modules.session.src.utility_session_renewal_cookie_probe"
+
+    real_connect = sqlite3.connect
+
+    def _ro_connect_deny(*args, **kwargs):
+        # Simulate the locked-DB path: any connect that requests mode=ro
+        # raises OperationalError, forcing the copy-into-memory fallback.
+        if kwargs.get("uri") and "mode=ro" in str(args[0] if args else kwargs.get("database", "")):
+            raise sqlite3.OperationalError("database is locked")
+        return real_connect(*args, **kwargs)
+
+    with patch(f"{probe_mod}.sqlite3.connect", side_effect=_ro_connect_deny):
+        assert cookie_presence_for_profile(tmp_path) == {
+            "has_refresh_token": True,
+            "has_auth_session": True,
+        }
+        # The expiry helper must also survive the same fallback.
+        assert is_refresh_token_valid(tmp_path) is False  # expired, not unreadable
+        assert is_auth_session_expired(tmp_path) is True
 
 
 # ── SessionRenewer tests ────────────────────────────────────────────────────
@@ -180,7 +295,7 @@ def test_browser_renewal_failure_raises_auth_required(tmp_path: Path) -> None:
     with pytest.raises(AuthRequiredError) as excinfo:
         renewer.renew_session_if_stale(_cfg(tmp_path))
     assert excinfo.value.session_expired is True
-    assert "login" in str(excinfo.value).lower()
+    assert "session sync" in str(excinfo.value).lower()
 
 
 def test_missing_refresh_cookie_raises_auth_required(tmp_path: Path) -> None:

@@ -71,6 +71,16 @@ The session feature is Done. `uv run python -m pytest modules/session/tests/ -v`
 | Risk | None |
 | Updated | 2026-10-25 |
 
+### FR-Session-008: Cookie-presence read
+
+| Aspect | Detail |
+| --- | --- |
+| State | In Progress |
+| Done | `modules/session/src/utility_session_renewal_cookie_probe.py` — `cookie_presence_for_profile` added; `_open_cookie_db_ro` context manager extracted; `_QWEN_COOKIE_HOSTS` constant + `IN` predicate replacing `LIKE`; `CookiePresence` TypeAlias = dict[str, bool] added in taxonomy; single-query presence check (one DB open for both cookies); copy-into-memory fallback test; live/partial/empty presence tests; presence-vs-validity cross-check test. |
+| In Progress | No surface consumer yet. The first consumer is the `check_health` verb enhancement in the session module, which will call `cookie_presence_for_profile` and populate `SessionResponse.cookie_presence`. Until then this utility is a forward-looking leaf consistent with the PR sequence (PR 1 added the `SessionResponse.cookie_presence` field; PR 3 adds the utility; the consumer verb lands next). |
+| Risk | None — the utility is additive; no existing caller is changed. |
+| Updated | 2026-12-06 |
+
 ### FR-Session-007: Brave session sourcing
 
 | Aspect | Detail |

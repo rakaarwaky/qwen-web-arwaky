@@ -53,7 +53,7 @@ A smart surface (AES406) for `qwen-web-arwaky`: command modules and controllers 
 | Saturated pool | Worker pool refused a job submit | `cli-429` | `JobQueueFullError`, retry hint |
 | Unhandled runtime failure | Default from `error_response` | `cli-500` | generic runbook |
 | Update-specific failure | Check or rollback machinery errored | `cli-502` | update runbook |
-| Auth required | Session expired | `auth-required` | `session login` |
+| Auth required | Session expired | `auth-required` | `session sync` |
 
 ### DS-CLI-006: Shared Flags
 

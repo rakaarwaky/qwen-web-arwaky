@@ -92,6 +92,7 @@ def test_concurrent_mark_limited_and_add_session_lose_no_updates(
         "mark_used",
         "remove_session",
         "remove_session_by_name",
+        "remove_non_brave_entries",
     ],
 )
 def test_every_mutating_path_holds_one_advisory_lock(
@@ -125,6 +126,8 @@ def test_every_mutating_path_holds_one_advisory_lock(
             manager.add_session("beta", pool_home / "beta")
             acquisitions.clear()
             manager.remove_session_by_name("beta")
+        elif mutate == "remove_non_brave_entries":
+            manager.remove_non_brave_entries()
         else:  # pragma: no cover - parametrize is the allow-list
             raise AssertionError(f"unknown mutate {mutate}")
 

@@ -10,10 +10,12 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
-from modules.session.src import utility_core_session_backup
+import modules.session.src.utility_core_session_backup as utility_core_session_backup
 from modules.session.src.contract_session_protocol import ISessionBraveDiscoveryProtocol, ISessionManagerProtocol
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.taxonomy_session_vo import (
+    CookiePresence,
+    PruneReport,
     SessionInfo,
     SessionList,
     SessionPool,
@@ -22,6 +24,7 @@ from modules.session.src.taxonomy_session_vo import (
 )
 from modules.session.src.utility_session_brave_paths import is_brave_profile_path
 from modules.session.src.utility_session_guard import is_safe_session_target
+from modules.session.src.utility_session_renewal_cookie_probe import cookie_presence_for_profile
 from modules.shared.src.taxonomy_core_constant import DEFAULT_SESSION_OLD, POOL_FILE, SESSIONS_DIR
 from modules.shared.src.taxonomy_core_error import QwenCliError
 from modules.shared.src.utility_io_writer import exclusive_file_lock
@@ -358,6 +361,58 @@ class SessionManager(ISessionManagerProtocol):
     def is_brave_profile(self, path: Path) -> bool:
         """True when *path* is a Brave master profile directory."""
         return is_brave_profile_path(path)
+
+    def check_cookie_presence(self, session: SessionInfo) -> CookiePresence:
+        """Read-only, lock-free: delegates to ``cookie_presence_for_profile`` on
+        ``session.path``. Returns a :data:`CookiePresence` map; both flags are
+        False when the cookie DB is absent or unreadable.
+        """
+        return cookie_presence_for_profile(session.path)
+
+    def remove_non_brave_entries(self) -> PruneReport:
+        """Drop pool entries whose path resolves under ``SESSIONS_DIR``; return
+        the :class:`PruneReport`.
+
+        Per D3 only the pool row is dropped — no ``delete_session_profile``.
+        Each dropped entry's id, name, and path are logged so the operator can
+        clean the orphaned dir with ``session remove``.
+        """
+        with self._pool_lock():
+            pool = self._load_pool_under_lock()
+            # Guard against a fresh host where SESSIONS_DIR has not been
+            # created yet: ``expanduser`` touches no filesystem, so the
+            # lock never holds across a ``resolve()`` that could raise.
+            sessions_dir = SESSIONS_DIR.expanduser()
+            if not sessions_dir.is_dir():
+                log.warning("non_brave_entries_skipped sessions_dir=%s absent", sessions_dir)
+                return PruneReport(dropped=0, kept=len(pool.sessions))
+            # ``is_dir`` above proved the dir exists, so ``resolve`` is safe.
+            # Both sides of ``is_relative_to`` must be canonically resolved:
+            # ``s.path.resolve()`` canonicalises symlinks, so an unresolved
+            # dir would silently fail the predicate when SESSIONS_DIR (or a
+            # parent) traverses a symlink.
+            sessions_dir = sessions_dir.resolve()
+            # Drop is path-based: any entry under SESSIONS_DIR is a
+            # qwen-managed clone/legacy profile and is removed even when it
+            # carries marker files that is_brave_profile would recognise.
+            dropped = [s for s in pool.sessions if s.path.resolve().is_relative_to(sessions_dir)]
+            for s in dropped:
+                log.debug(
+                    "non_brave_entry_dropped session_id=%s name=%s path=%s — dir now orphaned; "
+                    "clean with session remove <path>",
+                    s.session_id,
+                    s.name,
+                    s.path,
+                )
+            kept = len(pool.sessions) - len(dropped)
+            if dropped:
+                dropped_ids = {s.session_id for s in dropped}
+                pool.sessions = [s for s in pool.sessions if s.session_id not in dropped_ids]
+                self.save_pool(pool)
+                log.info("non_brave_entries_removed total_dropped=%d kept=%d", len(dropped), kept)
+            else:
+                log.debug("non_brave_entries_removed total_dropped=0 kept=%d", kept)
+            return PruneReport(dropped=len(dropped), kept=kept)
 
     def find_pool_profile_with_content(self) -> Path | None:
         """Return the first pool session path holding real Chromium content.

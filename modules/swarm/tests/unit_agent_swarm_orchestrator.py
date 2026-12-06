@@ -185,7 +185,7 @@ def test_swarm_marks_non_retryable_error_failed_immediately(monkeypatch, tmp_pat
         remaining = aggregate.failures.get(role, 0)
         if remaining > 0:
             aggregate.failures[role] = remaining - 1
-            return ResponseText("ERROR [auth] Login session expired — run qwa session login")
+            return ResponseText("ERROR [auth] Session expired — run qwa session sync")
         return ResponseText(f"Successfully processed {role}")
 
     aggregate.process_prompt_with_attachment = process_with_auth_error
@@ -201,7 +201,7 @@ def test_swarm_marks_non_retryable_error_failed_immediately(monkeypatch, tmp_pat
     # Auth failure is non-retryable → should fail on attempt 1, not 3.
     assert architect.status == "failed"
     assert architect.attempt == 1
-    assert "login" in str(architect.error).lower()
+    assert "session sync" in str(architect.error).lower()
 
 
 def test_swarm_retries_lifecycle_gate_rejection(monkeypatch, tmp_path: Path) -> None:
