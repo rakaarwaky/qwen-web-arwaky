@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [6.7.2] - 2026-12-07
+
+### Changed
+
+- session: the `session` CLI surface is now Brave-profile-only. `session login` is replaced by `session sync`, `session brave-list`, and `session brave-import`, which mirror discovered Brave browser profiles into the session pool. A new `SyncReport` value object (added / removed / total / message / error) is exposed on the session contract and the flat JSON envelope.
+
+### Added
+
+- `SyncReport` VO and `SessionResponse.sync_report` / `cookie_presence` fields so a `session sync` run reports how many profiles were added, removed, and how many remain in the pool.
+- `cookie_presence_for_profile` utility: a read-only cookie-row-exists probe that reports `{has_refresh_token, has_auth_session}` booleans without checking expiry.
+- `ISessionPoolSyncProtocol` contract: a dedicated `sync()` capability seam alongside the existing discovery and manager contracts.
+
 ## [Unreleased]
 
 ### Added
