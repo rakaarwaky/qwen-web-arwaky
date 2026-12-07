@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [6.7.3] - 2026-12-07
+
+### Changed
+
+- chore(mergify): move config to canonical .github/mergify.yml
+
 ## [6.7.2] - 2026-12-07
 
 ### Changed
