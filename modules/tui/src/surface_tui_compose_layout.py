@@ -223,7 +223,8 @@ class _TuiComposeMixin:
                 with Vertical(id="session-table", classes="screen-card"):
                     with Horizontal(classes="session-row session-row-head"):
                         yield Label("NAME", classes="session-cell session-cell-name")
-                        yield Label("STATUS", classes="session-cell session-cell-status")
+                        yield Label("LOGIN", classes="session-cell session-cell-status session-cell-login")
+                        yield Label("LIMIT", classes="session-cell session-cell-status session-cell-limit")
                         yield Label("ACTIONS", classes="session-cell session-cell-actions")
                     with Vertical(id="session-rows"):
                         yield Label(

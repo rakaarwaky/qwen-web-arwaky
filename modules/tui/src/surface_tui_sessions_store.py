@@ -139,6 +139,11 @@ class _TuiSessionsWorkerMixin:
     def _refresh_sessions_table(self) -> None:
         """Load and display all sessions in the Sessions tab table.
 
+        Each row carries two status chips (LOGIN for the auth verdict, LIMIT
+        for the rate-limit verdict). The pool checks run on load so the chips
+        start from fresh probes; when the orchestrator has no checker wired
+        the chips fall back to the stored pool status.
+
         ``exclusive=True`` guards against a double-fire when this worker is
         scheduled from two paths in quick succession (e.g. ``_check_session``
         on mount plus a nav-dock click on the same event-loop tick). Without
@@ -150,7 +155,11 @@ class _TuiSessionsWorkerMixin:
             return
         try:
             response = self._session.execute(SessionRequest(verb="list_sessions"))
-            sessions = response.sessions or []
+            sessions = list(response.sessions or [])
+            # Fresh per-session login/limit probes for the two status chips.
+            # Failures are swallowed so the table always paints, with the
+            # stored pool status as the fallback verdict.
+            self._attach_session_verdicts(sessions)
             total = len(sessions)
             healthy = sum(1 for s in sessions if s.is_healthy)
             limited = sum(1 for s in sessions if s.is_limited)
@@ -349,6 +358,34 @@ class _TuiSessionsWorkerMixin:
                 self._log_msg,
                 "[bold {}]SYNC ERROR:[/] {}".format(self._theme["err"], escape(str(exc))),
             )
+
+    def _attach_session_verdicts(self, sessions: list[Any]) -> None:
+        """Run the pool login/limit checks and attach per-session verdicts.
+
+        Each session row shows two chips: the LOGIN verdict (from the login
+        checker) and the LIMIT verdict (from the limit checker). The pool
+        checks run here so the table starts from fresh probes; failures are
+        swallowed so the table always paints, with the stored pool status as
+        the fallback verdict read by ``_session_status_badges``.
+        """
+        try:
+            if getattr(self, "_session", None) is None:
+                return
+            response = self._session.execute(SessionRequest(verb="check_health"))
+        except Exception:
+            return
+        verdicts: dict[str, Any] = {}
+        for hr in response.health_results or []:
+            key = getattr(hr, "session_id", None)
+            if isinstance(key, str):
+                verdicts[key] = hr
+        for s in sessions:
+            sid = getattr(s, "session_id", None)
+            hr = verdicts.get(sid) if isinstance(sid, str) else None
+            if hr is not None:
+                # SessionInfo is a frozen dataclass; the per-session verdicts
+                # ride on an added attribute the card builder reads.
+                object.__setattr__(s, "health_results", [hr])
 
 
 __all__ = ["_TuiSessionsWorkerMixin"]
