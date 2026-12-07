@@ -136,13 +136,15 @@ class _TuiSessionsWorkerMixin:
     # ── Session Pool Management ────────────────────────────────────────
 
     @work(thread=True, group="session-table", exclusive=True)
-    def _refresh_sessions_table(self) -> None:
+    def _refresh_sessions_table(self, *, with_verdicts: bool = False) -> None:
         """Load and display all sessions in the Sessions tab table.
 
         Each row carries two status chips (LOGIN for the auth verdict, LIMIT
-        for the rate-limit verdict). The pool checks run on load so the chips
-        start from fresh probes; when the orchestrator has no checker wired
-        the chips fall back to the stored pool status.
+        for the rate-limit verdict). By default the chips read the stored
+        pool status — no browser probes — so opening the pane, syncing, or
+        refreshing never fans out one Chromium per session. Only an explicit
+        health sweep (the ``e`` key, via ``_run_session_health_check``)
+        refreshes the verdicts and repaints with ``with_verdicts=True``.
 
         ``exclusive=True`` guards against a double-fire when this worker is
         scheduled from two paths in quick succession (e.g. ``_check_session``
@@ -156,10 +158,11 @@ class _TuiSessionsWorkerMixin:
         try:
             response = self._session.execute(SessionRequest(verb="list_sessions"))
             sessions = list(response.sessions or [])
-            # Fresh per-session login/limit probes for the two status chips.
-            # Failures are swallowed so the table always paints, with the
-            # stored pool status as the fallback verdict.
-            self._attach_session_verdicts(sessions)
+            if with_verdicts:
+                # Fresh per-session login/limit probes; failures are
+                # swallowed so the table always paints, with the stored
+                # pool status as the fallback verdict.
+                self._attach_session_verdicts(sessions)
             total = len(sessions)
             healthy = sum(1 for s in sessions if s.is_healthy)
             limited = sum(1 for s in sessions if s.is_limited)
@@ -313,7 +316,7 @@ class _TuiSessionsWorkerMixin:
                 self._log_msg,
                 "[bold {}]HEALTH CHECK:[/] {}/{} sessions healthy.".format(self._theme["ok"], healthy_count, total),
             )
-            self.call_from_thread(self._refresh_sessions_table)
+            self.call_from_thread(self._refresh_sessions_table, with_verdicts=True)
         except Exception as exc:
             self.call_from_thread(
                 self._log_msg,
@@ -363,10 +366,11 @@ class _TuiSessionsWorkerMixin:
         """Run the pool login/limit checks and attach per-session verdicts.
 
         Each session row shows two chips: the LOGIN verdict (from the login
-        checker) and the LIMIT verdict (from the limit checker). The pool
-        checks run here so the table starts from fresh probes; failures are
-        swallowed so the table always paints, with the stored pool status as
-        the fallback verdict read by ``_session_status_badges``.
+        checker) and the LIMIT verdict (from the limit checker). This is the
+        full-pool sweep — one probe per session — so it only runs on an
+        explicit health check (the ``e`` key); failures are swallowed so the
+        table always paints, with the stored pool status as the fallback
+        verdict read by ``_session_status_badges``.
         """
         try:
             if getattr(self, "_session", None) is None:
