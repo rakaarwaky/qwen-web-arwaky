@@ -465,8 +465,9 @@ class TestSessionStatusChips:
       stored ``auth_required`` pool status.
     - LIMIT: OK when not rate-limited, LIMITED on a rate-limit verdict or a
       stored ``limited`` pool status.
-    An unprobed session renders as pending (a dash) for both chips until the
-    pool checks attach a verdict.
+    A session with a stored status paints the chips from that status alone
+    (no browser probes needed on table load); an ACTIVE session shows both
+    chips OK.
     """
 
     @staticmethod
@@ -501,14 +502,15 @@ class TestSessionStatusChips:
         (login, limit) = self._badge(session)
         assert limit[0] == "LIMITED" and limit[1] == "state-limited"
 
-    def test_unprobed_session_renders_pending_dash(self) -> None:
+    def test_active_session_renders_ok_chips_from_stored_status(self) -> None:
+        """An ACTIVE session paints OK chips from the stored status alone."""
         session = MagicMock(spec=["is_healthy", "is_limited", "is_auth_required", "health_results"])
-        session.is_healthy = False
+        session.is_healthy = True
         session.is_limited = False
         session.is_auth_required = False
         session.health_results = None
         (login, limit) = self._badge(session)
-        assert login[0] == "—" and limit[0] == "—"
+        assert login[0] == "OK" and limit[0] == "OK"
 
     def test_health_results_override_pool_status(self) -> None:
         """A fresh pool-check verdict wins over the stored pool status."""
