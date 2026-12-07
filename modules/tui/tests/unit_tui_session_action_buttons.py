@@ -1,7 +1,8 @@
-"""Unit tests for the Sessions-pane account card action buttons.
+"""Unit tests for the Sessions-pane account card action buttons and status chips.
 
-The card foot carries three icon-only buttons — the shipped glyph set is
-↻ / ☐ / × (rendered from ``_GLYPHS`` in
+The card carries two status chips — LOGIN (auth verdict) and LIMIT
+(rate-limit verdict) — and three icon-only action buttons. The shipped
+glyph set for the buttons is ↻ / ☐ / × (rendered from ``_GLYPHS`` in
 ``modules.tui.src.surface_tui_utils_component``), with ASCII fallbacks
 ``r / h / x`` on forced-ascii locale terminals:
 - ↻ (refresh, ``account-refresh-<n>``): reloads the pool from disk and
@@ -13,8 +14,8 @@ The card foot carries three icon-only buttons — the shipped glyph set is
   (``SessionManager.remove_session`` + ``delete_session_profile``),
   guarded by a ``ConfirmModal``.
 
-These tests lock the button labels/names, the event routing, and the
-delete wiring.
+These tests lock the button labels/names, the status-chip rendering, the
+event routing, and the delete wiring.
 """
 
 from __future__ import annotations
@@ -29,24 +30,41 @@ from modules.tui.src.surface_tui_utils_component import _TuiUtilsMixin
 
 
 class TestAccountCardButtons:
-    """The account card renders two icon-only action buttons with the
-    correct names so the event router can address them by position."""
+    """The account card renders two status chips and three action buttons
+    with the correct names so the event router can address them by
+    position."""
 
-    def test_card_carries_flask_and_trash_icons(self) -> None:
-        session = MagicMock(spec=["name", "session_id", "is_healthy", "status", "path"])
+    def test_card_carries_status_chips_and_trash_icons(self) -> None:
+        session = MagicMock(
+            spec=[
+                "name",
+                "session_id",
+                "is_healthy",
+                "is_limited",
+                "is_auth_required",
+                "status",
+                "path",
+                "health_results",
+            ]
+        )
         session.name = "arwaky007"
         session.session_id = "session_1"
         session.is_healthy = True
+        session.is_limited = False
+        session.is_auth_required = False
         session.status = MagicMock()
         session.status.value = "active"
         session.path = MagicMock()
+        session.health_results = None
 
         # Textual only registers children with the widget tree once mounted,
         # so mount the card under a container in a live app before querying.
         from textual.containers import Container
-        from textual.widgets import Button
+        from textual.widgets import Button, Label
 
         from modules.tui.src.surface_tui_app_screen import QwenTuiApp
+
+        card = _TuiUtilsMixin._account_card(session, 1)
 
         app = QwenTuiApp(
             workspace=MagicMock(),
@@ -80,6 +98,12 @@ class TestAccountCardButtons:
                 assert buttons[0].tooltip == "Refresh pool entry 'arwaky007'", buttons[0].tooltip
                 assert buttons[1].tooltip == "Run a health check on 'arwaky007'", buttons[1].tooltip
                 assert buttons[2].tooltip == "Delete session 'arwaky007' (asks confirmation first)", buttons[2].tooltip
+                # Two status chips: LOGIN and LIMIT, both showing OK for a
+                # healthy session.
+                login_chip = card.query_one(".session-cell-login", Label)
+                limit_chip = card.query_one(".session-cell-limit", Label)
+                assert "OK" in str(login_chip.render()), login_chip.render()
+                assert "OK" in str(limit_chip.render()), limit_chip.render()
 
         # The glyph resolver honours the forced-ascii locale fallback so a
         # real terminal without a Nerd Font renders the ASCII set instead of
@@ -88,18 +112,32 @@ class TestAccountCardButtons:
         # needs only a UTF-8 locale.
         with patch.dict(os.environ, {"LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8"}, clear=False):
             os.environ.pop("NO_COLOR", None)
-            card = _TuiUtilsMixin._account_card(session, 1)
             asyncio.run(_run())
 
     def test_card_labels_contain_no_text(self) -> None:
-        """The buttons are icon-only — no 'TEST'/'EXIT'/'DELETE' text labels."""
-        session = MagicMock(spec=["name", "session_id", "is_healthy", "status", "path"])
+        """The action buttons are icon-only — no 'TEST'/'EXIT'/'DELETE'
+        text labels on them."""
+        session = MagicMock(
+            spec=[
+                "name",
+                "session_id",
+                "is_healthy",
+                "is_limited",
+                "is_auth_required",
+                "status",
+                "path",
+                "health_results",
+            ]
+        )
         session.name = "test"
         session.session_id = "s1"
         session.is_healthy = False
+        session.is_limited = True
+        session.is_auth_required = False
         session.status = MagicMock()
         session.status.value = "limited"
         session.path = MagicMock()
+        session.health_results = None
 
         card = _TuiUtilsMixin._account_card(session, 2)
 
@@ -127,6 +165,7 @@ class TestAccountCardButtons:
                     plain = str(b.label)
                     assert "TEST" not in plain.upper(), f"flask button must be icon-only, got {plain!r}"
                     assert "EXIT" not in plain.upper(), f"trash button must be icon-only, got {plain!r}"
+                    assert "DELETE" not in plain.upper(), f"trash button must be icon-only, got {plain!r}"
 
         asyncio.run(_run())
 
@@ -318,20 +357,34 @@ class TestSessionsPaneLayout:
         asyncio.run(_run())
 
     def test_exactly_one_table_with_the_five_columns(self) -> None:
-        """One #session-table; its head row is NAME | STATUS | ACTIONS and
-        each session row carries the three action buttons."""
+        """One #session-table; its head row is NAME | LOGIN | LIMIT | ACTIONS
+        and each session row carries two status chips and three action
+        buttons."""
         from textual.containers import Horizontal, Vertical
         from textual.widgets import Button, Label
 
         app = self._app()
-        session = MagicMock()
+        session = MagicMock(
+            spec=[
+                "name",
+                "session_id",
+                "is_healthy",
+                "is_limited",
+                "is_auth_required",
+                "status",
+                "path",
+                "health_results",
+            ]
+        )
         session.name = "arwaky007"
         session.session_id = "session_1"
         session.is_healthy = True
         session.is_limited = False
+        session.is_auth_required = False
         session.status = MagicMock()
         session.status.value = "active"
         session.path = MagicMock()
+        session.health_results = None
 
         async def _run() -> None:
             async with app.run_test(size=(150, 44)):
@@ -346,17 +399,18 @@ class TestSessionsPaneLayout:
 
                 head = tables[0].query_one(".session-row-head", Horizontal)
                 head_cells = [str(c.render()) for c in head.query(Label)]
-                assert head_cells == ["NAME", "STATUS", "ACTIONS"], head_cells
+                assert head_cells == ["NAME", "LOGIN", "LIMIT", "ACTIONS"], head_cells
 
-                # Mount one session row and check the five columns line up.
+                # Mount one session row and check the four columns line up.
                 rows = app.query_one("#session-rows", Vertical)
                 await rows.mount(app._account_card(session, 1))
                 row = rows.query_one(".session-row", Horizontal)
                 cells = list(row.query(Label))
                 buttons = list(row.query(Button))
-                assert len(cells) == 2, f"expected name+status cells, got {len(cells)}"
+                assert len(cells) == 3, f"expected name+login+limit cells, got {len(cells)}"
                 assert "arwaky007" in str(cells[0].render())
-                assert "ACTIVE" in str(cells[1].render())
+                assert "OK" in str(cells[1].render())
+                assert "OK" in str(cells[2].render())
                 assert len(buttons) == 3, f"expected 3 action buttons, got {len(buttons)}"
                 assert [b.name for b in buttons] == [
                     "account-refresh-1",
@@ -403,9 +457,83 @@ def _sync_cft(app: Any) -> None:
     app.call_from_thread = _cft
 
 
+class TestSessionStatusChips:
+    """The two per-row status chips (LOGIN / LIMIT) reflect the verdict.
+
+    Each chip is a Label with a state colour class:
+    - LOGIN: OK when the auth probe passes, EXPIRED on a failed probe or a
+      stored ``auth_required`` pool status.
+    - LIMIT: OK when not rate-limited, LIMITED on a rate-limit verdict or a
+      stored ``limited`` pool status.
+    A session with a stored status paints the chips from that status alone
+    (no browser probes needed on table load); an ACTIVE session shows both
+    chips OK.
+    """
+
+    @staticmethod
+    def _badge(session: Any) -> tuple[tuple[str, str], tuple[str, str]]:
+        return _TuiUtilsMixin._session_status_badges(session)
+
+    def test_healthy_session_shows_ok_chips(self) -> None:
+        session = MagicMock(spec=["is_healthy", "is_limited", "is_auth_required", "health_results"])
+        session.is_healthy = True
+        session.is_limited = False
+        session.is_auth_required = False
+        session.health_results = None
+        (login, limit) = self._badge(session)
+        assert login[0] == "OK" and login[1] == "state-active"
+        assert limit[0] == "OK" and limit[1] == "state-active"
+
+    def test_expired_session_shows_expired_login_chip(self) -> None:
+        session = MagicMock(spec=["is_healthy", "is_limited", "is_auth_required", "health_results"])
+        session.is_healthy = False
+        session.is_limited = False
+        session.is_auth_required = True
+        session.health_results = None
+        (login, limit) = self._badge(session)
+        assert login[0] == "EXPIRED" and login[1] == "state-expired"
+
+    def test_limited_session_shows_limited_chip(self) -> None:
+        session = MagicMock(spec=["is_healthy", "is_limited", "is_auth_required", "health_results"])
+        session.is_healthy = False
+        session.is_limited = True
+        session.is_auth_required = False
+        session.health_results = None
+        (login, limit) = self._badge(session)
+        assert limit[0] == "LIMITED" and limit[1] == "state-limited"
+
+    def test_active_session_renders_ok_chips_from_stored_status(self) -> None:
+        """An ACTIVE session paints OK chips from the stored status alone."""
+        session = MagicMock(spec=["is_healthy", "is_limited", "is_auth_required", "health_results"])
+        session.is_healthy = True
+        session.is_limited = False
+        session.is_auth_required = False
+        session.health_results = None
+        (login, limit) = self._badge(session)
+        assert login[0] == "OK" and limit[0] == "OK"
+
+    def test_health_results_override_pool_status(self) -> None:
+        """A fresh pool-check verdict wins over the stored pool status."""
+        from modules.session.src.taxonomy_session_vo import SessionHealthResult, SessionStatus
+
+        hr = SessionHealthResult(session_id="session_1", status=SessionStatus.LIMITED)
+        session = MagicMock(spec=["session_id", "is_healthy", "is_limited", "is_auth_required", "health_results"])
+        session.session_id = "session_1"
+        session.is_healthy = True
+        session.is_limited = False
+        session.is_auth_required = False
+        session.health_results = [hr]
+        (login, limit) = self._badge(session)
+        # The limit verdict LIMITED overrides the stored "active" pool status.
+        assert limit[0] == "LIMITED" and limit[1] == "state-limited"
+        # Login passed, so the chip is OK.
+        assert login[0] == "OK"
+
+
 __all__ = [
     "TestAccountCardButtons",
     "TestAccountButtonRouting",
     "TestDeleteSessionWorker",
     "TestSessionsPaneLayout",
+    "TestSessionStatusChips",
 ]

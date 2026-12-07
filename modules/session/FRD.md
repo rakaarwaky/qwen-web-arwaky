@@ -332,7 +332,7 @@ running Brave browser.
 
 #### Business Logic
 
-- `find_brave_profiles()` scans `~/.var/app/com.brave.Browser` (Flatpak) plus any `QWEN_BRAVE_DATA_DIR` override, covering `config/BraveSoftware/Brave-Browser/<profile>/` and `data/web-app-hub/profiles/<hash>/`.
+- `find_brave_profiles()` scans `~/.var/app/com.brave.Browser` (Flatpak) plus the system roots `~/.config/BraveSoftware/Brave-Origin` and `Brave-Origin-headless` (Chromium user-data layout, top-level profile dirs), and any `QWEN_BRAVE_DATA_DIR` override, covering `config/BraveSoftware/Brave-Browser/<profile>/` and `data/web-app-hub/profiles/<hash>/`.
 - A profile directory matches when it carries `Default/Cookies`, `Local State`, or root-level `Cookies` (regular Brave profiles keep the cookie jar at the profile root).
 - `brave_profile_name()` reads the display name from `Local State` (`profile.info.<dir>.name`), falling back to the directory name.
 - Discovered profiles are reported via `ISessionBraveDiscoveryProtocol.discover()` returning `list[BraveProfileInfo]` (path, name, source, is_regular_browser, is_web_app_hub). Best-effort: missing directories return an empty list and never raise.

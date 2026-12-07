@@ -15,6 +15,7 @@ from modules.session.src.capabilities_session_brave_discovery import SessionBrav
 from modules.session.src.taxonomy_session_brave_vo import BraveProfileInfo
 from modules.session.src.utility_session_brave_paths import (
     SOURCE_FLATPAK,
+    SOURCE_SYSTEM,
     brave_profile_name,
     find_brave_profiles,
     is_brave_profile_path,
@@ -66,13 +67,12 @@ def web_app_hub_root(tmp_path: Path) -> Path:
     return root
 
 
-def _discover_with_root(root: Path | None) -> list[BraveProfileInfo]:
+def _discover_with_root(root: Path | None, flatpak_root: Path | None = None) -> list[BraveProfileInfo]:
     """Build a discovery instance rooted at *root* and run discover()."""
     discovery = SessionBraveDiscovery()
-    flatpak_root = root if root is not None else Path("/tmp/no-brave")
     with (
-        patch(f"{UTILS}._brave_data_root", return_value=root),
-        patch(f"{MODULE}.FLATPAK_ROOT", flatpak_root),
+        patch(f"{UTILS}._brave_data_roots", return_value=[root] if root is not None else []),
+        patch(f"{MODULE}.FLATPAK_ROOT", flatpak_root if flatpak_root is not None else Path("/tmp/no-brave")),
     ):
         return discovery.discover()
 
@@ -85,7 +85,7 @@ def test_discover_empty_when_no_brave_dirs() -> None:
 
 def test_discover_flatpak_regular_profiles(flatpak_root: Path) -> None:
     """Regular Flatpak profiles are discovered with source=flatpak."""
-    profiles = _discover_with_root(flatpak_root)
+    profiles = _discover_with_root(flatpak_root, flatpak_root=flatpak_root)
     names = {p.name for p in profiles}
     assert names == {"Arwaky One", "prof1", "Arwaky 90"}
     for p in profiles:
@@ -96,7 +96,7 @@ def test_discover_flatpak_regular_profiles(flatpak_root: Path) -> None:
 
 def test_discover_web_app_hub_profiles(web_app_hub_root: Path) -> None:
     """Web-app-hub PWA profiles are discovered with is_web_app_hub=True."""
-    profiles = _discover_with_root(web_app_hub_root)
+    profiles = _discover_with_root(web_app_hub_root, flatpak_root=web_app_hub_root)
     assert len(profiles) == 1
     p = profiles[0]
     assert p.name == "Qwen Web App"
@@ -123,9 +123,35 @@ def test_is_brave_profile_path_accepts_root_cookies(tmp_path: Path) -> None:
     assert is_brave_profile_path(profile) is True
 
 
+@pytest.fixture()
+def system_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A fake system Brave user-data root with top-level profile dirs."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    root = tmp_path / "config" / "BraveSoftware" / "Brave-Origin"
+    root.mkdir(parents=True)
+    _make_profile(root, "arwaky001", local_state_name="Arwaky 001")
+    _make_profile(root, "arwaky007")
+    # Non-profile dirs without a marker must be skipped.
+    (root / "BrowserMetrics").mkdir()
+    (root / "component_crx_cache").mkdir()
+    return root
+
+
+def test_discover_system_profiles(system_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """System user-data root profiles are discovered with source=system."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    profiles = _discover_with_root(system_root)
+    names = {p.name for p in profiles}
+    assert names == {"Arwaky 001", "arwaky007"}
+    for p in profiles:
+        assert p.source == SOURCE_SYSTEM
+        assert p.is_regular_browser is True
+        assert p.is_web_app_hub is False
+
+
 def test_find_brave_profiles_returns_empty_when_missing() -> None:
     """find_brave_profiles returns [] when no Brave data root exists."""
-    with patch(f"{UTILS}._brave_data_root", return_value=None):
+    with patch(f"{UTILS}._brave_data_roots", return_value=[]):
         assert find_brave_profiles() == []
 
 

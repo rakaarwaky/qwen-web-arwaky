@@ -532,26 +532,68 @@ class _TuiUtilsMixin:
     # ── Sessions: mockup account cards ───────────────────────────────────
 
     @staticmethod
+    def _session_status_badges(session: Any) -> tuple[tuple[str, str], tuple[str, str]]:
+        """Return (login, limit) badge tuples ``(text, css_class)`` for one row.
+
+        Each of the two status chips maps one pool-check verdict to a chip.
+        ``text`` is the human label and ``css_class`` carries the state colour
+        (``state-active`` when the probe passed, otherwise the failure class).
+        An unprobed session renders as pending for both chips.
+        """
+        verdicts: dict[str, Any] = {}
+        for hr in getattr(session, "health_results", None) or []:
+            key = getattr(hr, "session_id", None)
+            if isinstance(key, str):
+                verdicts[key] = hr
+
+        login_text, login_class = "—", ""
+        limit_text, limit_class = "—", ""
+        for hr in verdicts.values():
+            verdict_status = getattr(hr, "status", None)
+            status_value = getattr(verdict_status, "value", None) or str(verdict_status or "")
+            if status_value == "active":
+                limit_text, limit_class = "OK", "state-active"
+            elif status_value == "limited":
+                limit_text, limit_class = "LIMITED", "state-limited"
+            elif status_value == "auth_required":
+                login_text, login_class = "EXPIRED", "state-expired"
+            else:
+                status_str = status_value.lower()
+                if status_str.startswith("login"):
+                    login_text, login_class = "EXPIRED", "state-expired"
+                elif status_str.startswith("limit"):
+                    limit_text, limit_class = "LIMITED", "state-limited"
+
+        if login_text == "—":
+            if session.is_healthy:
+                login_text, login_class = "OK", "state-active"
+            elif session.is_auth_required:
+                login_text, login_class = "EXPIRED", "state-expired"
+        if limit_text == "—":
+            if session.is_limited:
+                limit_text, limit_class = "LIMITED", "state-limited"
+            elif session.is_healthy:
+                limit_text, limit_class = "OK", "state-active"
+        return (login_text, login_class), (limit_text, limit_class)
+
+    @staticmethod
     def _account_card(session: Any, position: int) -> Any:
         """Build one table row for a stored session record.
 
-        The row matches the pane's column head: the account name, its health
-        status, then the three per-row actions. The actions ride on
+        The row matches the pane's column head: the account name, two status
+        chips (LOGIN for the login check, LIMIT for the rate-limit check),
+        then the three per-row actions. The actions ride on
         ``Button.name`` rather than ``id`` so a repaint can rebuild the whole
         list without ever registering a duplicate id. The method keeps its
         historical name because callers, tests, and the worker all address it.
         """
         name = str(getattr(session, "name", "") or getattr(session, "session_id", "") or f"session-{position}")
-        healthy = bool(getattr(session, "is_healthy", False))
-        status = getattr(getattr(session, "status", None), "value", "") or ""
-        if healthy:
-            label, state_class = "ACTIVE", "state-active"
-        else:
-            label, state_class = str(status).upper() or "LIMITED", "state-limited"
+        (login_text, login_class), (limit_text, limit_class) = _TuiUtilsMixin._session_status_badges(session)
         glyph = _TuiUtilsMixin._glyph
         return Horizontal(
             Label(escape(name), classes="session-cell session-cell-name"),
-            Label(f"● {label}", classes=f"session-cell session-cell-status {state_class}"),
+            Label(login_text, classes="session-cell session-cell-status session-cell-login " + login_class),
+            Label(limit_text, classes="session-cell session-cell-status session-cell-limit " + limit_class),
             Horizontal(
                 Button(
                     glyph("refresh"),

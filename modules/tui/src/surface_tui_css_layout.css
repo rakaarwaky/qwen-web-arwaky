@@ -293,9 +293,21 @@
 }
 
 .session-cell-status {
-    width: 12;
+    width: 9;
     color: $fg_muted;
     text-style: bold;
+}
+
+/* Two per-row status chips: LOGIN (auth verdict) and LIMIT (rate-limit
+   verdict). Both are fixed-width so the chips align under their head
+   columns; each carries a state colour class (state-active / state-limited /
+   state-expired) so the verdict is glanceable without a legend. */
+.session-cell-login {
+    width: 9;
+}
+
+.session-cell-limit {
+    width: 9;
 }
 
 .session-row-head .session-cell {
@@ -313,6 +325,10 @@
 }
 
 .session-cell.state-limited {
+    color: $status_err;
+}
+
+.session-cell.state-expired {
     color: $status_err;
 }
 

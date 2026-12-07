@@ -16,6 +16,13 @@ from pathlib import Path
 #: Brave Flatpak data root candidates. The first existing one wins.
 BRAVE_DATA_DIR_CANDIDATES: tuple[str, ...] = (os.path.expanduser("~/.var/app/com.brave.Browser"),)
 
+#: System (non-Flatpak) Brave user-data roots. Scanned as Chromium
+#: user-data dirs whose top-level profile dirs carry a profile marker.
+BRAVE_SYSTEM_DATA_DIR_CANDIDATES: tuple[str, ...] = (
+    os.path.expanduser("~/.config/BraveSoftware/Brave-Origin"),
+    os.path.expanduser("~/.config/BraveSoftware/Brave-Origin-headless"),
+)
+
 #: Environment override for the Brave data root.
 BRAVE_DATA_DIR_ENV = "QWEN_BRAVE_DATA_DIR"
 
@@ -24,19 +31,20 @@ SOURCE_FLATPAK = "flatpak"
 SOURCE_SYSTEM = "system"
 
 
-def _brave_data_root() -> Path | None:
-    """Resolve the Brave data root from env override or Flatpak candidates.
+def _brave_data_roots() -> list[Path]:
+    """Resolve Brave data roots from env override, Flatpak and system candidates.
 
-    Best-effort: returns None when no candidate directory exists.
+    Best-effort: returns an empty list when no candidate directory exists.
     """
+    roots: list[Path] = []
     override = os.environ.get(BRAVE_DATA_DIR_ENV, "").strip()
     if override:
-        return Path(override)
-    for candidate in BRAVE_DATA_DIR_CANDIDATES:
+        roots.append(Path(override))
+    for candidate in (*BRAVE_DATA_DIR_CANDIDATES, *BRAVE_SYSTEM_DATA_DIR_CANDIDATES):
         path = Path(candidate)
         if path.is_dir():
-            return path
-    return None
+            roots.append(path)
+    return roots
 
 
 def _is_flatpak_root(root: Path) -> bool:
@@ -102,15 +110,36 @@ def _web_app_hub_profiles(root: Path) -> list[Path]:
     return profiles
 
 
+def _system_user_data_profiles(root: Path) -> list[Path]:
+    """Yield top-level profile dirs under a system Brave user-data root.
+
+    System layouts (~/.config/BraveSoftware/Brave-Origin) keep Chromium
+    profiles as direct children of the user-data root, each carrying a
+    profile marker (Cookies, Local State, or Default/Cookies).
+    """
+    if not root.is_dir():
+        return []
+    profiles: list[Path] = []
+    for child in sorted(root.iterdir()):
+        if child.is_symlink() or not child.is_dir():
+            continue
+        if _has_profile_marker(child):
+            profiles.append(child)
+    return profiles
+
+
 def find_brave_profiles() -> list[Path]:
     """Return every discovered Brave profile directory.
 
     Best-effort: missing directories return an empty list. Never raises.
     """
-    root = _brave_data_root()
-    if root is None:
-        return []
-    return _config_profiles(root) + _web_app_hub_profiles(root)
+    roots = _brave_data_roots()
+    profiles: list[Path] = []
+    for root in roots:
+        profiles.extend(_config_profiles(root))
+        profiles.extend(_web_app_hub_profiles(root))
+        profiles.extend(_system_user_data_profiles(root))
+    return profiles
 
 
 def brave_profile_name(profile_dir: Path) -> str:
