@@ -17,8 +17,8 @@ qwen-web-arwaky's TUI and CLI share a single design-token contract: a dark, high
 | Secondary text | Captions, placeholders | `text-muted` | `#9AA4B2` |
 | Primary accent | Active selection, focus ring, active marker | `accent` | `#38BDF8` |
 | Success state | ACTIVE / READY / DONE indicators | `success` | `#4ADE80` |
-| Warning state | LIMITED / WARN / EXPIRED indicators | `warning` | `#FACC15` |
-| Danger state | DELETE, error, FAILED indicators | `danger` | `#E5484D` |
+| Warning state | LIMITED / WARN indicators | `warning` | `#FACC15` |
+| Danger state | DELETE, error, FAILED / EXPIRED indicators | `danger` | `#E5484D` |
 
 ### DS-QWEN-WEB-ARWAKY-002: Typography
 
@@ -68,6 +68,5 @@ qwen-web-arwaky's TUI and CLI share a single design-token contract: a dark, high
 | Artifact | Purpose | Link |
 | --- | --- | --- |
 | PRD | Business goals, user stories, and scope | [PRD.md](PRD.md) |
-| Backlog | Task tracking, epics, and implementation status | [BACKLOG.md](BACKLOG.md) |
-| Roadmap | Timeline, phasing, and dependencies | [ROADMAP.md](ROADMAP.md) |
+| Roadmap | Timeline, phasing, dependencies, and implementation status | [ROADMAP.md](ROADMAP.md) |
 | Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](ARCHITECTURE.md) |

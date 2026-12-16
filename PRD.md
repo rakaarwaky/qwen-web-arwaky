@@ -128,17 +128,17 @@ The run does not send the prompt until the document is reported ready; an unusab
 
 | As a | I want | So that | Priority |
 |------|--------|---------|----------|
-| Automation operator | establish, check, and reuse a local authenticated session without exposing its contents in normal output | a valid saved session permits a headless acceptance run, while an invalid session returns an authentication-required outcome with a login action | P0 |
+| Automation operator | establish, check, and reuse a local authenticated session without exposing its contents in normal output | a valid saved session permits a headless acceptance run, while an invalid session returns an authentication-required outcome with an actionable recovery step | P0 |
 
 #### Proposed Solution
 
-A valid saved session permits a headless acceptance run; an invalid session returns an authentication-required outcome with a login action.
+A valid saved session permits a headless acceptance run; an invalid session returns an authentication-required outcome with an actionable recovery step.
 
 #### Main User Flow
 
 1. Establish a local authenticated session.
 2. Reuse the saved session for a headless run.
-3. An invalid session returns an authentication-required outcome with a login action.
+3. An invalid session returns an authentication-required outcome with an actionable recovery step.
 
 ### PR-QWA-005: Isolated conversation context — logging
 

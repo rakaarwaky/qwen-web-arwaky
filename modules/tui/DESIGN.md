@@ -18,8 +18,8 @@ The TUI reads the theme through `THEME` in `modules/tui/src/surface_tui_css_view
 | Hairline | Card and row separators | `border` | `#2E343C` |
 | Primary accent | Actions, focus ring, active tab, live beacon | `accent` | `#38BDF8` |
 | Diagnostic success | READY / DONE / ACTIVE beacons | `success` | `#4ADE80` |
-| Diagnostic warning | LIMITED / EXPIRED / WARN notices | `warning` | `#FACC15` |
-| Diagnostic error | FAILED state, destructive confirm fills | `danger` | `#E5484D` |
+| Diagnostic warning | LIMITED / WARN notices | `warning` | `#FACC15` |
+| Diagnostic error | FAILED state, EXPIRED login chip, destructive confirm fills | `danger` | `#E5484D` |
 | Type roles | Primary text / captions and placeholders | `text` / `text_muted` | `#E5E7EB` / `#9AA4B2` |
 
 Spacing multiplies from the root 4px base unit; rounded and elevation ladders are the root ladders — the TUI applies `0.25rem` to cards and chips, `0.5rem` to modal frames, and layer elevation 0/1/2 to canvas, card, and modal surfaces.
@@ -32,7 +32,7 @@ The terminal cell grid cannot load Inter / JetBrains Mono web fonts or honour `r
 | --- | --- | --- | --- |
 | `headline-*` | Bold, full-width single row, reverse-aware contrast | `.app-brand-title`, `.card-title` | panel/card titles |
 | `body-*` | Default weight, wrapping flow (the only multi-row stop) | `QwenTuiRichLog` stream | event log, override purpose |
-| `label-*` | Bold, uppercase or muted single row, no wrap | `.session-cell-status`, metric tiles | badges and key hints in JetBrains Mono |
+| `label-*` | Bold, uppercase or muted single row, no wrap | `.session-cell-login`, `.session-cell-limit`, metric tiles | badges and key hints in JetBrains Mono |
 
 ### DS-TUI-003: Layout Regions
 
@@ -42,7 +42,7 @@ The app screen is one `TabbedContent` plus one docked footer.
 | --- | --- | --- | --- |
 | Brand row | `>_ QWEN-CLI` title + package version label | in-page | replaces a docked Header |
 | Overview | Telemetry banner, swarm status card, session-pool card, streaming log card | `TabbedContent` pane | telemetry + status |
-| Sessions | Session-pool card, per-account rows, key-hint strip, action deck | `TabbedContent` pane | manage the pool |
+| Sessions | Session-pool card, per-account rows (`NAME` \| `LOGIN` \| `LIMIT` \| `ACTIONS`), key-hint strip, sync action | `TabbedContent` pane | manage the pool |
 | Chat (per slot) | Slot-carousel pills, telemetry header, event log, action pills, composer | `TabbedContent` pane | one console per slot |
 | Swarm | Attachment card, log card, Run / Stop / Restart deck | `TabbedContent` pane | CTA `▶ START` → `↻ RESTART` |
 | Settings | Runtime-override card with Apply / Reset rows | `TabbedContent` pane | env overrides |
@@ -64,7 +64,7 @@ Session-row action buttons render the documented glyphs for Refresh / Health / D
 | --- | --- | --- | --- |
 | Card title | One-line screen-card headline | `screen-card-title` | `label-*` stop |
 | Metric tiles | Raised stat tiles (label + value + unit) | raised tiles | inside the card |
-| Body rows | One per item (session, slot, override) | row status beacon | each row owns its beacon |
+| Body rows | One per item (session, slot, override) | session rows carry LOGIN and LIMIT chips | each row owns its state chips |
 | Action cluster | Trailing buttons or pills | token row per pill | each maps to a token |
 | State layer | Beacon or muted placeholder when empty | success / warning / danger | empty-state rendering |
 
@@ -78,7 +78,6 @@ Textual `notify()` toasts anchor in the toast region above the nav dock and neve
 | Error toast | Empty session name, failed run envelope | `danger` border | hint stays in the slot event log |
 | `FilePickerModal` | File/folder selection | resolves to a path or `None` | dismiss-safe |
 | `TemplatePickerModal` | Role template picker | loads the body into the active slot composer | |
-| `AddSessionModal` | Session name entry | empty name rejected with an error toast | |
 | `ConfirmModal` | Destructive-action confirmation | `danger` fill, elevation layer 2 | |
 | `HelpScreen` | Keybinding reference | dismissible, no state | |
 
@@ -92,8 +91,8 @@ Global bindings from `QwenTuiApp.BINDINGS`; one focused widget at a time, the fo
 | Slot nav | `alt+left` / `alt+right` | previous / next slot tab | |
 | Surface switch | `ctrl+alt+s` / `ctrl+comma` | Swarm / Settings | |
 | Run / cancel | `enter` / `ctrl+r`, `ctrl+x` / `ctrl+c` | run active slot / cancel + copy log | |
-| Lifecycle | `ctrl+l` / `ctrl+i`, `ctrl+q` / `escape` | login / init, quit (escape again within 2s) | |
-| Session actions | `a`, `r` / `e` / `d` | add; Sessions-pane-gated refresh / health / delete | `_sessions_active()` gate |
+| Lifecycle | `ctrl+i`, `ctrl+q` / `escape` | init workspace, quit (escape again within 2s) | |
+| Session actions | `a`, `r` / `e` / `d` | sync, refresh, health, delete (Sessions-pane gated) | `_sessions_active()` gate |
 
 ### DS-TUI-008: Empty and Error States
 
@@ -103,7 +102,7 @@ Global bindings from `QwenTuiApp.BINDINGS`; one focused widget at a time, the fo
 | Idle slot | Chat console | composer placeholder, badge `● READY` | |
 | No swarm file | Swarm card | `swarm-file-name` reads "No file attached" | |
 | Run failed | Chat event log | `danger`-token envelope with hint, badge `FAILED` | |
-| Session expired | Sessions / Chat | `warning`-token EXPIRED badge, re-login from the menu | |
+| Session expired | Sessions / Chat | `EXPIRED` on the LOGIN chip (`.state-expired`, danger token) — re-authenticate in Brave and run `qwa session sync` | |
 
 ## Reference
 

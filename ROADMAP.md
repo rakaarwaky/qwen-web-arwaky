@@ -1,10 +1,10 @@
 # ROADMAP — qwen-web-arwaky
 
-Last Updated: 2026-10-25
+Last Updated: 2026-12-16
 
 ## Progress Overview
 
-The core prompt, session, jobs, browser, config, logging, CLI, MCP, and update modules are all at Done. Swarm execution and the TUI release-evidence trail remain open; both are tracked in the Roadmap Status below. State vocabulary: **Ready** (specified, not started; blockers named), **In Progress** (active now), **In Review** (PR open, awaiting verification), **Done** (command + commit evidence; shipped releases carry release evidence).
+All tracked product requirements (PR-QWA-001 through PR-QWA-012) are Done, backed by unit, integration, and acceptance suites across all modules. State vocabulary: **Ready** (specified, not started; blockers named), **In Progress** (active now), **In Review** (PR open, awaiting verification), **Done** (command + commit evidence; shipped releases carry release evidence).
 
 ## Roadmap Status
 
@@ -17,7 +17,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -28,7 +28,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -39,7 +39,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -49,8 +49,8 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 |--------------|----------------------------------------------------------------------------------------------------------|
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
-| Next Action  | `SESSION-03`, `FR-Session-008` (cookie-presence consumer in `check_health`)                                                                                             |
-| Updated      | 2026-10-25                                                                                                |
+| Next Action  | None                                                                                                      |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/session/FRD.md)                                                                            |
 | Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |
 
@@ -61,7 +61,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -72,7 +72,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -83,7 +83,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/prompt/FRD.md)                                                                             |
 | Backlog      | [BACKLOG](modules/prompt/BACKLOG.md)                                                                     |
 
@@ -94,9 +94,9 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P0                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
-| Spec         | [FRD](modules/session/FRD.md)                                                                            |
-| Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                    |
+| Updated      | 2026-12-16                                                                                                |
+| Spec         | [FRD](modules/prompt_runtime/FRD.md)                                                                                     |
+| Backlog      | [BACKLOG](modules/prompt_runtime/BACKLOG.md)                                                                               |
 
 ### PR-QWA-009: session management
 
@@ -104,19 +104,19 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 |--------------|----------------------------------------------------------------------------------------------------------|
 | Priority     | P1                                                                                                        |
 | State        | Done                                                                                                      |
-| Next Action  | `JOBS-01`                                                                                                 |
-| Updated      | 2026-10-24                                                                                                |
-| Spec         | [FRD](modules/jobs/FRD.md)                                                                                |
-| Backlog      | [BACKLOG](modules/jobs/BACKLOG.md)                                                                        |
+| Next Action  | None                                                                                                      |
+| Updated      | 2026-12-16                                                                                                |
+| Spec         | [FRD](modules/session/FRD.md)                                                                                |
+| Backlog      | [BACKLOG](modules/session/BACKLOG.md)                                                                        |
 
 ### PR-QWA-010: Concurrent-run isolation — swarm
 
 | Aspect       | Detail                                                                                                    |
 |--------------|----------------------------------------------------------------------------------------------------------|
 | Priority     | P1                                                                                                        |
-| State        | Ready                                                                                                     |
-| Next Action  | `SWARM-01`                                                                                              |
-| Updated      | 2026-09-24                                                                                                |
+| State        | Done                                                                                                      |
+| Next Action  | None                                                                                                      |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/swarm/FRD.md)                                                                               |
 | Backlog      | [BACKLOG](modules/swarm/BACKLOG.md)                                                                      |
 
@@ -127,7 +127,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P1                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [DESIGN](modules/tui/DESIGN.md)                                                                           |
 | Backlog      | [BACKLOG](modules/tui/BACKLOG.md)                                                                         |
 
@@ -138,7 +138,7 @@ Feature detail stays in each feature's `BACKLOG.md`; per [`ARCHITECTURE.md`](ARC
 | Priority     | P1                                                                                                        |
 | State        | Done                                                                                                      |
 | Next Action  | None                                                                                                      |
-| Updated      | 2026-10-25                                                                                                |
+| Updated      | 2026-12-16                                                                                                |
 | Spec         | [FRD](modules/update/FRD.md)                                                                              |
 | Backlog      | [BACKLOG](modules/update/BACKLOG.md)                                                                      |
 

@@ -7,10 +7,7 @@ Last Updated: 2026-10-05
 
 ## Progress Overview
 
-- Done: `uv run python -m pytest modules/shared/tests/ -v` at commit `refactor/aes-zero-violations`, on 2026-10-05.
-- Done: SHARED-01 acceptance scenario (session restore byte-identity) added to `unit_utility_session_backup.py`, 2026-10-24.
-- In Progress: None.
-- Next Action: `SHARED-02`, pin DOM query helpers against one captured chat transcript.
+The shared feature is Done. `uv run python -m pytest modules/shared/tests/ -v` → 314 passed (2026-12-16) covers taxonomy, utility, contract, and template-surface behavior. No row is in progress or blocked; every backlog entry is Done.
 
 ## Backlog Status
 

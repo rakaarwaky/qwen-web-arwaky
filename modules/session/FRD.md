@@ -10,7 +10,7 @@ deleting one safely. It owns one aggregate the surfaces call —
 initialization (XDG directories, symlinks, SKILL.md provisioning) lives in
 the config feature; the run-cancel registry lives in the prompt feature.
 The session module holds only the session pool, health checking, rotation,
-renewal, deletion, and login.
+renewal, deletion, and Brave profile discovery and import.
 
 ## Functional Requirements
 
@@ -29,7 +29,7 @@ health verdicts with sub-cause and recovery.
 - Pool file writes are atomic (temp file + `os.replace` swap). A corrupt pool file is quarantined to `sessions.json.corrupt-<timestamp>` and rebuilt from disk.
 - Sessions discovered on disk but missing from the pool file are registered with `SessionStatus.AUTH_REQUIRED` (UNKNOWN remains a deprecated read-only alias for legacy pool files).
 - Session IDs are unique and never reused; pool order is deterministic: the same pool state resolves the same session.
-- A session whose profile no longer authenticates is first offered a transparent token renewal (while the refresh token is still valid); only when renewal is impossible is it reported invalid, so the operator chooses to re-login.
+- A session whose profile no longer authenticates is first offered a transparent token renewal (while the refresh token is still valid); only when renewal is impossible is it reported invalid, so the operator re-authenticates in Brave and refreshes the pool with `qwa session sync`.
 - The session deletion target is always explicit; no wildcard or directory-wide deletion is permitted. A saved Chromium profile is never deleted without a backup, unless the caller passes `force=True`.
 
 #### Edge Cases
@@ -213,7 +213,7 @@ flow, without forcing the user to re-sync the pool from a signed-in Brave profil
 | **Protocol** | `ISessionRenewalProtocol` — the transparent refresh-token renewal seam. |
 | **Method** | `renew_session_if_stale`. |
 | **Event** | `session_renewed` — emitted when a transparent renewal succeeds. |
-| **Error** | Raises `AuthRequiredError` when renewal is impossible or fails — the caller must fall back to manual login. |
+| **Error** | Raises `AuthRequiredError` when renewal is impossible or fails — the operator must re-authenticate in Brave and run `qwa session sync` to refresh the pool before retrying. |
 
 #### Test
 
@@ -236,7 +236,7 @@ Path.
 
 #### Business Logic
 
-- In login mode, the master session path is yielded directly so credentials persist.
+- In login mode, the master session path is yielded directly so credentials persist — except for Brave masters, which are always cloned ephemerally even in login mode (FR-Session-007).
 - In any other mode, the master is cloned into an ephemeral temp dir so multiple browser processes can run concurrently without SingletonLock conflicts.
 - The browser capability never clones the profile itself (AES201); this capability owns the decision.
 - A missing master session path results in an empty (but valid) ephemeral dir.
@@ -269,23 +269,77 @@ Path.
 | --- | --- |
 | Mode→clone decision correctness | 100% |
 
+### FR-Session-007: Source login sessions from Brave browser profiles
+
+**Description:**
+
+Discover existing Brave browser profiles (Flatpak and system installs) and
+register them as qwen-web-arwaky browser-session sources. Brave profiles are
+read-only masters: qwen never writes to a live Brave profile. Importing
+clones the master to an ephemeral temp dir so qwen writes never land in a
+running Brave browser.
+
+#### Business Logic
+
+- `find_brave_profiles()` scans `~/.var/app/com.brave.Browser` (Flatpak) plus the system roots `~/.config/BraveSoftware/Brave-Origin` and `Brave-Origin-headless` (Chromium user-data layout, top-level profile dirs), and any `QWEN_BRAVE_DATA_DIR` override, covering `config/BraveSoftware/Brave-Browser/<profile>/` and `data/web-app-hub/profiles/<hash>/`.
+- A profile directory matches when it carries `Default/Cookies`, `Local State`, or root-level `Cookies` (regular Brave profiles keep the cookie jar at the profile root).
+- `brave_profile_name()` reads the display name from `Local State` (`profile.info.<dir>.name`), falling back to the directory name.
+- Discovered profiles are reported via `ISessionBraveDiscoveryProtocol.discover()` returning `list[BraveProfileInfo]` (path, name, source, is_regular_browser, is_web_app_hub). Best-effort: missing directories return an empty list and never raise.
+- `SessionManager.register_brave_profile()` records the Brave master path as the session path with `SessionStatus.AUTH_REQUIRED` until validated. Idempotent by path.
+- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `qwa session sync`.
+- The profile preparer forces an ephemeral clone for Brave masters even in login mode (never exposes the live Brave path as writable).
+- CLI exposes `session brave-list` and `session brave-import --name <name> --brave-profile <path>`, and `session sync` refreshes the pool from discovered Brave profiles.
+
+#### Edge Cases
+
+- No Brave installation → `discover()` returns an empty list.
+- A Brave profile whose path is already registered → name updated in place, no duplicate row.
+- A non-Brave path passed to `brave-import` → error `brave profile not discovered`.
+
+#### Technical Specification
+
+| Aspect | Detail |
+| --- | --- |
+| **Input** | A Brave profile path (or none for `brave_list`, which lists all discovered profiles). |
+| **Output** | `brave_list`: `list[BraveProfileInfo]`. `brave_import`: the registered `SessionInfo` (path = Brave master, status `AUTH_REQUIRED`). |
+| **Protocol** | `ISessionBraveDiscoveryProtocol` — `discover() -> list[BraveProfileInfo]`. |
+| **Method** | `discover`, `register_brave_profile`, `discover_brave_profiles`, `is_brave_profile`. |
+| **Event** | `brave_profile_registered` — logged when a Brave profile is added to the pool. |
+| **Error** | Renewal against a live Brave path raises `AuthRequiredError`; unknown Brave path on import returns an error response. |
+
+#### Test
+
+| Context | When Action | Then Observable Result |
+| --- | --- | --- |
+| No Brave data root | `discover()` runs | Returns an empty list, never raises |
+| Flatpak Brave profiles exist | `discover()` runs | Returns each profile with `source=flatpak` |
+| A Brave profile is imported | `register_brave_profile` runs | Pool entry with `path` = Brave master, `status=AUTH_REQUIRED` |
+| A Brave master is prepared in login mode | `prepare` runs | Yields an ephemeral clone, not the live Brave path |
+| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `qwa session sync` |
+
+#### Metric
+
+| Target Metric | Value |
+| --- | --- |
+| Brave discovery correctness on this machine | 100% |
+
 ### FR-Session-008: Cookie-presence read for session health
 
 **Description:**
 
 Report whether the two qwen credential cookies (``auth-session``,
 ``refresh_token``) are present in a profile's Chromium cookie store,
-independent of expiry. This backs the upcoming ``check_health`` verb
-enhancement that surfaces credential state to the operator.
+independent of expiry. The presence map is surfaced to the operator by the
+`status` verb and by `session status` in the CLI.
 
 #### Business Logic
 
 - ``cookie_presence_for_profile`` opens the cookie DB once and runs a single
   row-existence query for both cookie names; expiry is irrelevant.
 - Both values are ``False`` when the cookie DB is absent or unreadable.
-- The function is a utility-leaf; no surface (CLI, MCP, capability) calls it
-  yet. The first real consumer lands with the ``check_health`` verb
-  enhancement in the session module.
+- `SessionManager.check_cookie_presence` calls `cookie_presence_for_profile`.
+  The `status` verb builds a per-session presence map and returns it in
+  `SessionResponse.cookie_presence`, which `session status` renders for the operator.
 
 #### Edge Cases
 
@@ -320,60 +374,6 @@ enhancement that surfaces credential state to the operator.
 | --- | --- |
 | Row-existence probe correctness | 100% |
 
-### FR-Session-007: Source login sessions from Brave browser profiles
-
-**Description:**
-
-Discover existing Brave browser profiles (Flatpak and system installs) and
-register them as qwen-web-arwaky login sessions. Brave profiles are
-read-only masters: qwen never writes to a live Brave profile. Importing
-clones the master to an ephemeral temp dir so qwen writes never land in a
-running Brave browser.
-
-#### Business Logic
-
-- `find_brave_profiles()` scans `~/.var/app/com.brave.Browser` (Flatpak) plus the system roots `~/.config/BraveSoftware/Brave-Origin` and `Brave-Origin-headless` (Chromium user-data layout, top-level profile dirs), and any `QWEN_BRAVE_DATA_DIR` override, covering `config/BraveSoftware/Brave-Browser/<profile>/` and `data/web-app-hub/profiles/<hash>/`.
-- A profile directory matches when it carries `Default/Cookies`, `Local State`, or root-level `Cookies` (regular Brave profiles keep the cookie jar at the profile root).
-- `brave_profile_name()` reads the display name from `Local State` (`profile.info.<dir>.name`), falling back to the directory name.
-- Discovered profiles are reported via `ISessionBraveDiscoveryProtocol.discover()` returning `list[BraveProfileInfo]` (path, name, source, is_regular_browser, is_web_app_hub). Best-effort: missing directories return an empty list and never raise.
-- `SessionManager.register_brave_profile()` records the Brave master path as the session path with `SessionStatus.AUTH_REQUIRED` until validated. Idempotent by path.
-- Validation/check_health may probe a Brave path headless (read-only OK), but renewal MUST NOT run against a live Brave profile — it raises `AuthRequiredError` directing the operator to `qwa session sync`.
-- The profile preparer forces an ephemeral clone for Brave masters even in login mode (never exposes the live Brave path as writable).
-- CLI exposes `session brave-list` and `session brave-import --name <name> --brave-profile <path>`.
-
-#### Edge Cases
-
-- No Brave installation → `discover()` returns an empty list.
-- A Brave profile whose path is already registered → name updated in place, no duplicate row.
-- A non-Brave path passed to `brave-import` → error `brave profile not discovered`.
-
-#### Technical Specification
-
-| Aspect | Detail |
-| --- | --- |
-| **Input** | A Brave profile path (or none for `brave_list`, which lists all discovered profiles). |
-| **Output** | `brave_list`: `list[BraveProfileInfo]`. `brave_import`: the registered `SessionInfo` (path = Brave master, status `AUTH_REQUIRED`). |
-| **Protocol** | `ISessionBraveDiscoveryProtocol` — `discover() -> list[BraveProfileInfo]`. |
-| **Method** | `discover`, `register_brave_profile`, `discover_brave_profiles`, `is_brave_profile`. |
-| **Event` | `brave_profile_registered` — logged when a Brave profile is added to the pool. |
-| **Error` | Renewal against a live Brave path raises `AuthRequiredError`; unknown Brave path on import returns an error response. |
-
-#### Test
-
-| Context | When Action | Then Observable Result |
-| --- | --- | --- |
-| No Brave data root | `discover()` runs | Returns an empty list, never raises |
-| Flatpak Brave profiles exist | `discover()` runs | Returns each profile with `source=flatpak` |
-| A Brave profile is imported | `register_brave_profile` runs | Pool entry with `path` = Brave master, `status=AUTH_REQUIRED` |
-| A Brave master is prepared in login mode | `prepare` runs | Yields an ephemeral clone, not the live Brave path |
-| Renewal targets a Brave path | `renew_session_if_stale` runs | Raises `AuthRequiredError` directing to `qwa session sync` |
-
-#### Metric
-
-| Target Metric | Value |
-| --- | --- |
-| Brave discovery correctness on this machine | 100% |
-
 ## Public Interface
 
 | Aspect | Detail |
@@ -381,8 +381,8 @@ running Brave browser.
 | Agent | `SessionOrchestrator` |
 | Aggregate | `ISessionAggregate` |
 | Method | `execute` |
-| Request | `SessionRequest` — verbs `check_health`, `rotate`, `delete`, `login`, `brave_list`, `brave_import` |
-| Response | `SessionResponse` — carries the valid flag, health verdicts, per-session reasons, the reasoned `no_eligible_session` outcome, and discovered/imported Brave profiles |
+| Request | `SessionRequest` — verbs `validate`, `delete`, `inspect`, `sync`, `status`, `list_sessions`, `remove_session`, `check_health`, `rotate`, `brave_list`, `brave_import` |
+| Response | `SessionResponse` — carries the valid flag, health verdicts, per-session reasons, the reasoned `no_eligible_session` outcome, discovered/imported Brave profiles, the per-session `cookie_presence` map, and the `sync_report` |
 
 ## Reference
 

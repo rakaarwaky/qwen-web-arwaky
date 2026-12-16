@@ -11,7 +11,7 @@ qwen-web-arwaky is a production-grade Python CLI and MCP server that automates `
 - Git 2.39 or newer.
 - Python 3.10 or newer (CI runs Python 3.12 and 3.13).
 - Internet access to download Python packages and Playwright Chromium, and to reach `chat.qwen.ai`.
-- A Qwen account for the one-time interactive login.
+- A signed-in Brave browser profile (qwen-web-arwaky reuses its Chromium profile for `chat.qwen.ai` sessions).
 
 No Node.js installation or Qwen API key is required.
 
@@ -23,7 +23,7 @@ No Node.js installation or Qwen API key is required.
 | 2 | Install immutably to XDG directories | `./scripts/install.sh` |
 | 3 | Confirm the entry point prints | `qwa --help` |
 | 4 | Provision the working directory | `qwen-web-arwaky init` |
-| 5 | Authenticate once (interactive) | `qwen-web-arwaky session login --name personal` |
+| 5 | Sync the session pool from signed-in Brave profiles | `qwen-web-arwaky session sync` |
 | 6 | Verify session and environment health | `qwen-web-arwaky doctor` |
 | 7 | Send an inline prompt and save the response | `qwen-web-arwaky prompt direct -t "Explain this repository" -o output.md` |
 
@@ -45,7 +45,7 @@ Success looks like this:
 
 - `pip` ends with `Successfully installed ... qwen-web-arwaky`.
 - Playwright reports that Chromium was downloaded or is already installed.
-- The final command prints `Automate chat.qwen.ai without an API key.` and lists actions such as `doctor`, `init`, and `session login`.
+- The final command prints `Automate chat.qwen.ai without an API key.` and lists actions such as `doctor`, `init`, and `session sync`.
 
 On Windows PowerShell, create and activate the environment with:
 
@@ -61,10 +61,10 @@ Then run the remaining `python ...` and `qwen-web-arwaky --help` commands from t
 | Command | Purpose | How to confirm success |
 | --- | --- | --- |
 | `qwen-web-arwaky` | Open the terminal dashboard. | The Textual dashboard renders. |
-| `qwen-web-arwaky --help` | List the supported CLI actions. | Help includes `doctor`, `init`, and `session login`. |
+| `qwen-web-arwaky --help` | List the supported CLI actions. | Help includes `doctor`, `init`, and `session sync`. |
 | `qwen-web-arwaky doctor` | Check browser, session, and environment health. | Diagnostics print and the process exits with status 0. |
 | `qwen-web-arwaky init` | Create workspace skills and runtime links. | Created or existing workspace paths are reported. |
-| `qwen-web-arwaky session login --name personal` | Open the interactive one-time Qwen login. | The CLI confirms that the session was saved. |
+| `qwen-web-arwaky session sync` | Sync the session pool from signed-in Brave browser profiles. | The sync report prints added/removed counts and the new pool size. |
 | `qwen-web-arwaky session list` | List registered sessions with health state. | The session pool table prints. |
 | `qwen-web-arwaky session health` | Ping every session with a live headless probe. | Each session reports healthy or limited. |
 | `qwen-web-arwaky session remove <id-or-name>` | Drop a session entry and its Chromium profile. Prompts for confirmation on an interactive TTY; `--force`/`--json` skip the prompt. | The pool entry and profile are removed. |

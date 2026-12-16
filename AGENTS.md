@@ -83,7 +83,7 @@ qwen-web-arwaky
 qwen-web-arwaky prompt direct -t "Hello" -o output.md --headless
 qwen-web-arwaky prompt file -i prompt.md -o output.md --headless
 qwen-web-arwaky prompt attach -i p.md -a att.file --headless
-qwen-web-arwaky session login
+qwen-web-arwaky session sync
 qwen-web-mcp
 ```
 
