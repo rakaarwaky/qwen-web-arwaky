@@ -20,8 +20,9 @@ A smart surface (AES406) for `qwen-web-arwaky`: command modules and controllers 
 | `qwen-web-arwaky` (no args, TTY) | Delegates to the TUI surface | `surface_cli_interactive_controller` | TUI import deferred into `run()` |
 | `init` | Workspace bootstrap under `--dir` | `surface_cli_init_command` | creates `.agents/skills`, `.qwen-web-arwaky` |
 | `doctor` | Environment and session-pool health; `--smoke`, `--deep` | `surface_cli_doctor_command` | pool is the single source of truth |
-| `session` | `list`, `login`, `health`, `remove`, `status` | `surface_cli_sessions_command` | `remove` confirms on a TTY |
+| `session` | `list`, `health`, `remove`, `status`, `sync`, `brave-list`, `brave-import` | `surface_cli_sessions_command` | `remove` confirms on a TTY |
 | `prompt` | `direct` (`-t`), `file` (`-i`), `attach` (`-i -a`) | `surface_cli_run_command` | inline, file-only, file+attachment |
+| `folder` | `<path>` (compile folder to Markdown without a Qwen round-trip) | `surface_cli_folder_command` | `--json` supported |
 | `job` | `submit`, `status`, `list`, `cleanup` | `surface_cli_jobs_command` | `--json` on all |
 | `swarm` | `start`, `status`, `cancel` | `surface_cli_swarm_command` | `--json` on all |
 | `update` | `--check`, `--force`, `--rollback` | `surface_cli_update_command` | `--json` |

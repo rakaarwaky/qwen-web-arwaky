@@ -16,7 +16,7 @@ A smart surface (AES406) for `qwen-web-mcp`: it exposes the Core aggregate as a 
 
 ### DS-MCP-002: Tool Registry
 
-Nine tools. Each row: tool name → `McpToolCommand` method → delegate aggregate. The `TOOLS` list in `surface_mcp_tool_command.py` is the authoritative registry.
+Eight tools. Each row: tool name → `McpToolCommand` method → delegate aggregate. The `TOOLS` list in `modules/root_mcp_main_entry.py` is the authoritative registry; `surface_mcp_tool_command.py` implements the mapped methods.
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |
