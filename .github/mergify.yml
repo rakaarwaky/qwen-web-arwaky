@@ -14,10 +14,11 @@
 #   mergify config simulate https://github.com/rakaarwaky/qwen-web-arwaky/pull/<N>
 #
 # Note: this repo's CI runs per-job check runs (there is no single "verify"
-# check), so queue/merge gate on the concrete check-run names produced by
-# .github/workflows/ci.yml: the "Tests (pytest) (3.13)" matrix check run
-# (the single, latest-supported Python interpreter) and the "Self-Lint
-# (lint-arwaky-cli)" job (AD-05 template hygiene).
+# check), so queue/merge gate on every concrete check-run name produced by
+# .github/workflows/ci.yml: Format (ruff format), Lint (ruff check + mypy),
+# Build package, the "Tests (pytest) (3.13)" matrix check run (the single,
+# latest-supported Python interpreter) and the "Self-Lint (lint-arwaky-cli)"
+# job (AD-05 template hygiene).
 #
 # In-place checks: the protect-main ruleset sets
 # strict_required_status_checks_policy: true, which means checks must run
@@ -34,11 +35,17 @@ queue_rules:
     queue_conditions:
       - base=main
       - -draft
+      - check-success=Format (ruff format)
+      - check-success=Lint (ruff check + mypy)
+      - check-success=Build package
       - check-success=Tests (pytest) (3.13)
       - check-success=Self-Lint (lint-arwaky-cli)
     merge_conditions:
       - base=main
       - -draft
+      - check-success=Format (ruff format)
+      - check-success=Lint (ruff check + mypy)
+      - check-success=Build package
       - check-success=Tests (pytest) (3.13)
       - check-success=Self-Lint (lint-arwaky-cli)
     merge_method: squash
@@ -66,6 +73,9 @@ pull_request_rules:
   - name: auto-queue-on-ci-green
     description: Queue a PR to main when checks are green
     conditions:
+      - check-success=Format (ruff format)
+      - check-success=Lint (ruff check + mypy)
+      - check-success=Build package
       - check-success=Tests (pytest) (3.13)
       - check-success=Self-Lint (lint-arwaky-cli)
       - -draft
@@ -81,6 +91,9 @@ pull_request_rules:
     conditions:
       - base=main
       - -draft
+      - check-success=Format (ruff format)
+      - check-success=Lint (ruff check + mypy)
+      - check-success=Build package
       - check-success=Tests (pytest) (3.13)
       - check-success=Self-Lint (lint-arwaky-cli)
     actions:
