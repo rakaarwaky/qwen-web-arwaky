@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [6.7.4] - 2026-12-28
+
+### Changed
+
+- chore: align Mergify gates with CI and drop racing auto-merge workflow (#837)
+- chore(deps): bump the python group with 4 updates
+- chore(deps-ci): bump softprops/action-gh-release from 3.0.6 to 3.1.0 in the actions group
+- chore(deps-ci): bump softprops/action-gh-release from 3.0.5 to 3.0.6 in the actions group
+- chore(deps): bump the python group with 2 updates
+- docs: sync spec docs with live source (planner-sweep 2026-12-16)
+- chore(deps): bump the python group with 4 updates
+- chore(deps-ci): bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the actions group
+
 ## [6.7.3] - 2026-12-07
 
 ### Changed
